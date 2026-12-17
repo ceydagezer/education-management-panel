@@ -1675,3 +1675,9 @@
     min-width: 0;
   }
 }
+
+@media (min-width: 751px) {
+  .finance-recent-records-row {
+    align-items: center;
+  }
+}

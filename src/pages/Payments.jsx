@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
+import RecentRecordsReportLink from '../components/RecentRecordsReportLink'
 import RequiredStar from '../components/RequiredStar'
 import { queryClient } from '../lib/queryClient'
 
@@ -97,19 +98,16 @@ function setCachedPackagePayments(
   )
 }
 
-const getPaymentMovementsQueryKey = ({
-  page,
-  pageSize,
-  filters,
-  sortOption
-}) => [
+/*
+ * Tahsilat sayfasında yalnız son hareketler gösterilir.
+ * Filtreli ve sayfalı tüm liste Raporlar > Tahsilat Hareketleri
+ * raporundadır.
+ */
+const RECENT_MOVEMENT_LIMIT = 10
+
+const PAYMENT_MOVEMENTS_QUERY_KEY = [
   'payment-movements',
-  {
-    page,
-    pageSize,
-    filters,
-    sortOption
-  }
+  'recent'
 ]
 
 const roundMoney = (value) => {
@@ -130,7 +128,8 @@ const moneyToCents = (value) =>
 function Payments({
   students = [],
   setStudents = () => {},
-  unsavedChanges
+  unsavedChanges,
+  onOpenReport
 }) {
   const today = getTodayKey()
 
@@ -179,18 +178,8 @@ function Payments({
       [today]
     )
 
-  const emptyFilters = {
-    searchText: '',
-    status: '',
-    paymentMethod: '',
-    startDate: '',
-    endDate: ''
-  }
-
   const [paymentForm, setPaymentForm] =
     useState(emptyPaymentForm)
-  const [filters, setFilters] = useState(emptyFilters)
-  const [sortOption, setSortOption] = useState('newest')
 
   const [payments, setPayments] =
     useState([])
@@ -217,12 +206,6 @@ function Payments({
 
   const [movementPayments, setMovementPayments] =
     useState([])
-  const [movementTotal, setMovementTotal] =
-    useState(0)
-  const [movementPage, setMovementPage] =
-    useState(1)
-  const [movementPageSize, setMovementPageSize] =
-    useState(10)
   const [movementLoading, setMovementLoading] =
     useState(true)
   const [movementError, setMovementError] =
@@ -357,12 +340,7 @@ function Payments({
     let isMounted = true
 
     const queryKey =
-      getPaymentMovementsQueryKey({
-        page: movementPage,
-        pageSize: movementPageSize,
-        filters,
-        sortOption
-      })
+      PAYMENT_MOVEMENTS_QUERY_KEY
 
     const cachedResult =
       queryClient.getQueryData(queryKey)
@@ -375,9 +353,6 @@ function Payments({
       setMovementPayments(
         cachedResult.data
       )
-      setMovementTotal(
-        Number(cachedResult.total || 0)
-      )
       setMovementLoading(false)
     } else {
       setMovementLoading(true)
@@ -385,7 +360,7 @@ function Payments({
 
     setMovementError('')
 
-    const timeoutId = window.setTimeout(
+    const loadRecentMovements =
       async () => {
         try {
           const result =
@@ -393,11 +368,10 @@ function Payments({
               queryKey,
               queryFn: () =>
                 getPaymentMovementsPage({
-                  page: movementPage,
+                  page: 1,
                   pageSize:
-                    movementPageSize,
-                  filters,
-                  sortOption
+                    RECENT_MOVEMENT_LIMIT,
+                  sortOption: 'newest'
                 }),
               staleTime:
                 PAYMENT_QUERY_STALE_TIME
@@ -407,30 +381,8 @@ function Payments({
             return
           }
 
-          const calculatedTotalPages =
-            Math.max(
-              1,
-              Math.ceil(
-                result.total /
-                  movementPageSize
-              )
-            )
-
-          if (
-            movementPage >
-            calculatedTotalPages
-          ) {
-            setMovementPage(
-              calculatedTotalPages
-            )
-            return
-          }
-
           setMovementPayments(
             result.data
-          )
-          setMovementTotal(
-            result.total
           )
         } catch (error) {
           console.error(
@@ -478,21 +430,14 @@ function Payments({
             setMovementLoading(false)
           }
         }
-      },
-      filters.searchText.trim()
-        ? 350
-        : 0
-    )
+      }
+
+    loadRecentMovements()
 
     return () => {
       isMounted = false
-      window.clearTimeout(timeoutId)
     }
   }, [
-    movementPage,
-    movementPageSize,
-    filters,
-    sortOption,
     movementReloadKey
   ])
 
@@ -1178,116 +1123,6 @@ function Payments({
     }
   }
 
-  const formatDateInputValue = (date) => {
-    const year = date.getFullYear()
-    const month = String(
-      date.getMonth() + 1
-    ).padStart(2, '0')
-    const day = String(
-      date.getDate()
-    ).padStart(2, '0')
-
-    return `${year}-${month}-${day}`
-  }
-
-  const applyQuickDateFilter = (rangeName) => {
-    const currentDate = new Date(
-      `${today}T12:00:00`
-    )
-
-    let startDate = ''
-    let endDate = ''
-
-    if (rangeName === 'today') {
-      startDate = today
-      endDate = today
-    }
-
-    if (rangeName === 'thisWeek') {
-      const dayOfWeek =
-        currentDate.getDay() || 7
-
-      const weekStart =
-        new Date(currentDate)
-
-      weekStart.setDate(
-        currentDate.getDate() -
-          dayOfWeek +
-          1
-      )
-
-      startDate =
-        formatDateInputValue(
-          weekStart
-        )
-      endDate = today
-    }
-
-    if (rangeName === 'thisMonth') {
-      const monthStart =
-        new Date(
-          currentDate.getFullYear(),
-          currentDate.getMonth(),
-          1
-        )
-
-      startDate =
-        formatDateInputValue(
-          monthStart
-        )
-      endDate = today
-    }
-
-    if (rangeName === 'lastMonth') {
-      const lastMonthStart =
-        new Date(
-          currentDate.getFullYear(),
-          currentDate.getMonth() - 1,
-          1
-        )
-
-      const lastMonthEnd =
-        new Date(
-          currentDate.getFullYear(),
-          currentDate.getMonth(),
-          0
-        )
-
-      startDate =
-        formatDateInputValue(
-          lastMonthStart
-        )
-      endDate =
-        formatDateInputValue(
-          lastMonthEnd
-        )
-    }
-
-    setMovementPage(1)
-
-    setFilters((current) => ({
-      ...current,
-      startDate,
-      endDate
-    }))
-  }
-
-  const handleFilterChange = (event) => {
-    const { name, value } = event.target
-
-    setMovementPage(1)
-
-    setFilters((current) => ({
-      ...current,
-      [name]: value
-    }))
-  }
-
-  const clearFilters = () => {
-    setFilters(emptyFilters)
-    setMovementPage(1)
-  }
-
   const togglePaymentDetails = (paymentId) => {
     setExpandedPaymentId((current) =>
       String(current) === String(paymentId)
@@ -1568,80 +1403,6 @@ function Payments({
       setDeletingPaymentId(null)
     }
   }
-
-  const movementTotalPages = Math.max(
-    1,
-    Math.ceil(
-      movementTotal /
-        movementPageSize
-    )
-  )
-
-  const movementFirstRecord =
-    movementTotal === 0
-      ? 0
-      : (movementPage - 1) *
-          movementPageSize +
-        1
-
-  const movementLastRecord =
-    Math.min(
-      movementPage *
-        movementPageSize,
-      movementTotal
-    )
-
-  const movementPaginationItems =
-    useMemo(() => {
-      if (movementTotalPages <= 7) {
-        return Array.from(
-          {
-            length:
-              movementTotalPages
-          },
-          (_, index) =>
-            index + 1
-        )
-      }
-
-      const items = [1]
-      const startPage = Math.max(
-        2,
-        movementPage - 1
-      )
-      const endPage = Math.min(
-        movementTotalPages - 1,
-        movementPage + 1
-      )
-
-      if (startPage > 2) {
-        items.push('start-ellipsis')
-      }
-
-      for (
-        let pageNumber = startPage;
-        pageNumber <= endPage;
-        pageNumber += 1
-      ) {
-        items.push(pageNumber)
-      }
-
-      if (
-        endPage <
-        movementTotalPages - 1
-      ) {
-        items.push('end-ellipsis')
-      }
-
-      items.push(
-        movementTotalPages
-      )
-
-      return items
-    }, [
-      movementPage,
-      movementTotalPages
-    ])
 
   /*
    * Finansal özet artık yalnızca seçilen öğrenci-paket
@@ -2010,212 +1771,22 @@ function Payments({
       </section>
 
       <section className="lesson-table-card payment-list-card">
-        <div className="payment-list-top">
-          <div className="payment-filter-header">
-            <div>
-              <h2>Tahsilat Hareketleri</h2>
-              <p>
-                Kayıtları öğrenci, dönem, yöntem,
-                tarih veya duruma göre süzün.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="cancel-button"
-              onClick={clearFilters}
-            >
-              Filtreleri Temizle
-            </button>
-          </div>
-
-          <div className="payment-quick-date-row">
-            <span>Hızlı Tarih</span>
-
-            <div className="payment-quick-date-buttons">
-              <button
-                type="button"
-                onClick={() =>
-                  applyQuickDateFilter('today')
-                }
-              >
-                Bugün
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  applyQuickDateFilter('thisWeek')
-                }
-              >
-                Bu Hafta
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  applyQuickDateFilter('thisMonth')
-                }
-              >
-                Bu Ay
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  applyQuickDateFilter('lastMonth')
-                }
-              >
-                Geçen Ay
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  applyQuickDateFilter('all')
-                }
-              >
-                Tüm Zamanlar
-              </button>
-            </div>
-          </div>
-
-          <div className="payment-filter-grid">
-            <div className="form-group">
-              <label>Öğrenci / Paket / Dönem Ara</label>
-              <input
-                name="searchText"
-                value={filters.searchText}
-                onChange={handleFilterChange}
-                placeholder="Arama yapın"
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Durum</label>
-              <select
-                name="status"
-                value={filters.status}
-                onChange={handleFilterChange}
-              >
-                <option value="">Tümü</option>
-                <option value="Kısmi Ödeme">
-                  Kısmi Ödeme
-                </option>
-                <option value="Tamamlandı">
-                  Tamamlandı
-                </option>
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label>Ödeme Yöntemi</label>
-              <select
-                name="paymentMethod"
-                value={filters.paymentMethod}
-                onChange={handleFilterChange}
-              >
-                <option value="">Tümü</option>
-                <option value="Nakit">Nakit</option>
-                <option value="Havale / EFT">
-                  Havale / EFT
-                </option>
-                <option value="Kredi Kartı">
-                  Kredi Kartı
-                </option>
-                <option value="Banka Kartı">
-                  Banka Kartı
-                </option>
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label>Başlangıç Tarihi</label>
-              <input
-                type="date"
-                name="startDate"
-                value={filters.startDate}
-                onChange={handleFilterChange}
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Bitiş Tarihi</label>
-              <input
-                type="date"
-                name="endDate"
-                value={filters.endDate}
-                onChange={handleFilterChange}
-              />
-            </div>
-          </div>
-        </div>
-
         <div className="table-head payment-list-head">
           <div>
-            <h3>Tahsilat Listesi</h3>
-            <p>Öğrencilerden alınan ödeme hareketleri</p>
+            <h2>Son Tahsilatlar</h2>
+            <p className="recent-records-note">
+              En son girilen {RECENT_MOVEMENT_LIMIT} tahsilat
+              hareketi. Tarih aralığı ve filtrelerle tüm
+              kayıtlar için Raporlar sayfasını kullanın.
+            </p>
           </div>
 
-          <div className="payment-list-tools">
-            <div className="payment-sort-box">
-              <label>Sırala</label>
-              <select
-                value={sortOption}
-                onChange={(event) => {
-                  setSortOption(
-                    event.target.value
-                  )
-                  setMovementPage(1)
-                }}
-              >
-                <option value="newest">
-                  En yeni tarih
-                </option>
-                <option value="oldest">
-                  En eski tarih
-                </option>
-                <option value="studentAsc">
-                  Öğrenci adı A-Z
-                </option>
-                <option value="studentDesc">
-                  Öğrenci adı Z-A
-                </option>
-                <option value="amountDesc">
-                  Tutar yüksek-düşük
-                </option>
-                <option value="amountAsc">
-                  Tutar düşük-yüksek
-                </option>
-              </select>
-            </div>
-            <div className="payment-page-size-box">
-              <label>Sayfa başına</label>
-              <select
-                value={movementPageSize}
-                onChange={(event) => {
-                  setMovementPageSize(
-                    Number(
-                      event.target.value
-                    )
-                  )
-                  setMovementPage(1)
-                }}
-              >
-                <option value="10">10</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-              </select>
-            </div>
-
-            <button
-              className="lesson-count"
-              type="button"
-            >
-              {movementLoading
-                ? renderValueSkeleton('4.5rem')
-                : `${movementTotal} kayıt`}
-            </button>
-          </div>
+          <RecentRecordsReportLink
+            reportId="payment-movements"
+            onOpenReport={
+              onOpenReport
+            }
+          />
         </div>
 
         <div className="payment-table-wrapper">
@@ -2257,8 +1828,8 @@ function Payments({
                     colSpan="7"
                     className="empty-table"
                   >
-                    Filtrelere uygun tahsilat
-                    hareketi bulunmamaktadır.
+                    Henüz tahsilat hareketi
+                    bulunmamaktadır.
                   </td>
                 </tr>
               ) : (
@@ -2436,89 +2007,6 @@ function Payments({
           </table>
         </div>
 
-        <div className="payment-pagination">
-          <div className="payment-pagination-summary">
-            {movementLoading
-              ? 'Tahsilat hareketleri yükleniyor...'
-              : movementTotal === 0
-                ? 'Gösterilecek kayıt yok'
-                : `${movementFirstRecord}–${movementLastRecord} / ${movementTotal} kayıt`}
-          </div>
-
-          <div className="payment-pagination-controls">
-            <button
-              type="button"
-              className="payment-pagination-button"
-              onClick={() =>
-                setMovementPage(
-                  (current) =>
-                    Math.max(
-                      1,
-                      current - 1
-                    )
-                )
-              }
-              disabled={
-                movementPage === 1 ||
-                movementLoading
-              }
-            >
-              Önceki
-            </button>
-
-            {movementPaginationItems.map(
-              (item) =>
-                typeof item === 'number' ? (
-                  <button
-                    key={item}
-                    type="button"
-                    className={`payment-pagination-button payment-page-number ${
-                      movementPage === item
-                        ? 'active'
-                        : ''
-                    }`}
-                    onClick={() =>
-                      setMovementPage(item)
-                    }
-                    disabled={
-                      movementLoading
-                    }
-                  >
-                    {item}
-                  </button>
-                ) : (
-                  <span
-                    key={item}
-                    className="payment-pagination-ellipsis"
-                  >
-                    …
-                  </span>
-                )
-            )}
-
-            <button
-              type="button"
-              className="payment-pagination-button"
-              onClick={() =>
-                setMovementPage(
-                  (current) =>
-                    Math.min(
-                      movementTotalPages,
-                      current + 1
-                    )
-                )
-              }
-              disabled={
-                movementPage ===
-                  movementTotalPages ||
-                movementLoading ||
-                movementTotal === 0
-              }
-            >
-              Sonraki
-            </button>
-          </div>
-        </div>
       </section>
       {editingPaymentId &&
         editForm &&
