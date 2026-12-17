@@ -16,6 +16,7 @@ import {
   updateLessonOccurrenceStatus
 } from '../services/lessonService'
 import '../styles/status.css'
+import RecentRecordsReportLink from '../components/RecentRecordsReportLink'
 
 import StudentSearchSelect from '../components/StudentSearchSelect'
 
@@ -246,26 +247,24 @@ const formatLongDate = (dateKey) =>
     }
   )
 
+/*
+ * Bu sayfada yalnız son sonuçlanan dersler gösterilir.
+ * Tarih aralığı ve sayfalama ile tüm geçmiş
+ * Raporlar > Ders Geçmişi raporundadır.
+ */
+const RECENT_HISTORY_LIMIT = 10
+
 const getLessonHistoryQueryKey = ({
-  page,
-  pageSize,
   teacherId,
   studentId,
-  status,
-  startDate,
-  endDate,
-  sortOption
+  status
 }) => [
   ...LESSON_HISTORY_QUERY_ROOT,
+  'recent',
   {
-    page,
-    pageSize,
     teacherId,
     studentId,
-    status,
-    startDate,
-    endDate,
-    sortOption
+    status
   }
 ]
 
@@ -310,7 +309,8 @@ function LessonStatusTracking({
   teachers = [],
   students = [],
   packages = [],
-  unsavedChanges
+  unsavedChanges,
+  onOpenReport
 }) {
   const queryClient = useQueryClient()
 
@@ -517,30 +517,6 @@ function LessonStatusTracking({
   const [isSavingBackdated, setIsSavingBackdated] =
     useState(false)
 
-  const [
-    historyPage,
-    setHistoryPage
-  ] = useState(1)
-
-  const [
-    historyPageSize,
-    setHistoryPageSize
-  ] = useState(10)
-
-  const [
-    historyStartDate,
-    setHistoryStartDate
-  ] = useState('')
-
-  const [
-    historyEndDate,
-    setHistoryEndDate
-  ] = useState('')
-
-  const [
-    historySort,
-    setHistorySort
-  ] = useState('newest')
 
   const studentSearchRef = useRef(null)
 
@@ -1194,9 +1170,9 @@ function LessonStatusTracking({
   ].filter(matchesCurrentFilters)
 
   const historyFilters = {
-    page: historyPage,
+    page: 1,
     pageSize:
-      historyPageSize,
+      RECENT_HISTORY_LIMIT,
     teacherId:
       selectedTeacher ===
       'all'
@@ -1209,16 +1185,12 @@ function LessonStatusTracking({
         : selectedStudent,
     status:
       selectedStatus,
-    startDate:
-      historyStartDate,
-    endDate:
-      historyEndDate,
     sortOption:
-      historySort
+      'newest'
   }
 
   /*
-   * Geçmiş tablosunu filtre + sayfa bazında cache'le. Aynı filtreye geri
+   * Son ders kayıtlarını üst filtre bazında cache'le. Aynı filtreye geri
    * dönüldüğünde son gerçek tablo anında görünür. 30 saniye sonrası refetch
    * olursa eski tablo ekranda kalır; yalnız ilk kez açılan sorguda loading
    * gösterilir.
@@ -1237,11 +1209,6 @@ function LessonStatusTracking({
   const historyRows =
     historyQuery.data?.data ?? []
 
-  const historyTotal =
-    Number(
-      historyQuery.data?.total ?? 0
-    )
-
   const historyLoading =
     historyQuery.isPending &&
     historyQuery.data === undefined
@@ -1253,64 +1220,6 @@ function LessonStatusTracking({
           historyQuery.error
         )
       : ''
-
-  useEffect(() => {
-    if (!historyQuery.data) {
-      return
-    }
-
-    const totalPages =
-      Math.max(
-        1,
-        Math.ceil(
-          historyTotal /
-            historyPageSize
-        )
-      )
-
-    if (
-      historyPage >
-      totalPages
-    ) {
-      setHistoryPage(
-        totalPages
-      )
-    }
-  }, [
-    historyPage,
-    historyPageSize,
-    historyQuery.data,
-    historyTotal
-  ])
-
-  const historyTotalPages =
-    Math.max(
-      1,
-      Math.ceil(
-        historyTotal /
-          historyPageSize
-      )
-    )
-
-  const historyFirstRecord =
-    historyTotal === 0
-      ? 0
-      : (
-          historyPage - 1
-        ) *
-          historyPageSize +
-        1
-
-  const historyLastRecord =
-    Math.min(
-      historyPage *
-        historyPageSize,
-      historyTotal
-    )
-
-  const resetHistoryPage = () => {
-    setHistoryPage(1)
-  }
 
   /*
    * Haftalık tablo gün sütunlarından oluşur: her günün dersleri
@@ -1573,7 +1482,6 @@ function LessonStatusTracking({
   const handleStudentSearchChange = (event) => {
     setStudentSearch(event.target.value)
     setSelectedStudent('all')
-    resetHistoryPage()
     setShowStudentSuggestions(true)
   }
 
@@ -1596,7 +1504,6 @@ function LessonStatusTracking({
     setShowStudentSuggestions(false)
     setSelectedStatus('all')
     setOpenMenuId(null)
-    resetHistoryPage()
   }
 
   const performOpenMakeupForm = () => {
@@ -3871,101 +3778,22 @@ function LessonStatusTracking({
       <section className="lesson-table-card status-history-card">
         <div className="table-head status-history-head">
           <div>
-            <h2>Ders Geçmişi</h2>
+            <h2>Son Dersler</h2>
 
-            <p>
-              Sonuçlanmış ders kayıtları
-              Supabase’den sayfa sayfa yüklenir.
+            <p className="recent-records-note">
+              Yukarıdaki filtrelere uyan en son
+              {' '}{RECENT_HISTORY_LIMIT} sonuçlanmış ders.
+              Tarih aralığıyla tüm geçmiş için
+              Raporlar sayfasını kullanın.
             </p>
           </div>
 
-          <span className="lesson-count">
-            {historyLoading
-              ? '— kayıt'
-              : `${historyTotal} kayıt`}
-          </span>
-        </div>
-
-        <div className="status-history-filters">
-          <label>
-            Başlangıç Tarihi
-            <input
-              type="date"
-              value={historyStartDate}
-              onChange={(event) => {
-                setHistoryStartDate(
-                  event.target.value
-                )
-                resetHistoryPage()
-              }}
-            />
-          </label>
-
-          <label>
-            Bitiş Tarihi
-            <input
-              type="date"
-              value={historyEndDate}
-              onChange={(event) => {
-                setHistoryEndDate(
-                  event.target.value
-                )
-                resetHistoryPage()
-              }}
-            />
-          </label>
-
-          <label>
-            Sırala
-            <select
-              value={historySort}
-              onChange={(event) => {
-                setHistorySort(
-                  event.target.value
-                )
-                resetHistoryPage()
-              }}
-            >
-              <option value="newest">
-                En yeni tarih
-              </option>
-              <option value="oldest">
-                En eski tarih
-              </option>
-            </select>
-          </label>
-
-          <label>
-            Sayfa başına
-            <select
-              value={historyPageSize}
-              onChange={(event) => {
-                setHistoryPageSize(
-                  Number(
-                    event.target.value
-                  )
-                )
-                setHistoryPage(1)
-              }}
-            >
-              <option value="10">10</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
-            </select>
-          </label>
-
-          <button
-            type="button"
-            className="status-history-clear"
-            onClick={() => {
-              setHistoryStartDate('')
-              setHistoryEndDate('')
-              setHistorySort('newest')
-              setHistoryPage(1)
-            }}
-          >
-            Tarih Filtrelerini Temizle
-          </button>
+          <RecentRecordsReportLink
+            reportId="lesson-history"
+            onOpenReport={
+              onOpenReport
+            }
+          />
         </div>
 
         {historyError ? (
@@ -4130,60 +3958,6 @@ function LessonStatusTracking({
           </div>
         )}
 
-        <div className="status-history-pagination">
-          <span>
-            {historyLoading
-              ? 'Ders geçmişi yükleniyor...'
-              : historyTotal === 0
-                ? 'Gösterilecek kayıt yok'
-                : `${historyFirstRecord}–${historyLastRecord} / ${historyTotal} kayıt`}
-          </span>
-
-          <div>
-            <button
-              type="button"
-              disabled={
-                historyPage <= 1 ||
-                historyLoading
-              }
-              onClick={() =>
-                setHistoryPage(
-                  (current) =>
-                    Math.max(
-                      1,
-                      current - 1
-                    )
-                )
-              }
-            >
-              Önceki
-            </button>
-
-            <span className="status-history-page">
-              {historyPage} / {historyTotalPages}
-            </span>
-
-            <button
-              type="button"
-              disabled={
-                historyPage >=
-                  historyTotalPages ||
-                historyLoading
-              }
-              onClick={() =>
-                setHistoryPage(
-                  (current) =>
-                    Math.min(
-                      historyTotalPages,
-                      current + 1
-                    )
-                )
-              }
-            >
-              Sonraki
-            </button>
-          </div>
-        </div>
       </section>
     </div>
   )

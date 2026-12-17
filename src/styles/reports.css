@@ -1558,3 +1558,13 @@
 .report-remaining-amount.overpaid {
   color: #b91c1c;
 }
+
+
+/* Tablo hücresinde ikinci satır bilgi (ör. tahsilat dönemi) */
+
+.report-cell-subtext {
+  display: block;
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 12px;
+}

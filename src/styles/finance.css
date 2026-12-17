@@ -1691,3 +1691,9 @@
   background: #fef2f2;
   border-color: #fecaca;
 }
+
+@media (min-width: 751px) {
+  .finance-recent-records-row {
+    align-items: center;
+  }
+}

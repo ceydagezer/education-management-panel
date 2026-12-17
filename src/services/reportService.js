@@ -3000,3 +3000,766 @@ export async function getFinanceIncomeExpenseReportSummary(
   }
 }
 
+
+
+/*
+ * =========================================================
+ * TAHSİLAT HAREKETLERİ RAPORU
+ * =========================================================
+ */
+
+const paymentMovementReportSelect = `
+  id,
+  student_name,
+  package_name,
+  teacher_name,
+  package_price,
+  amount,
+  payment_period,
+  due_date,
+  payment_date,
+  payment_method,
+  reference_number,
+  note,
+  remaining_amount,
+  collection_status,
+  created_at
+`
+
+function mapPaymentMovementReportRow(
+  row
+) {
+  return {
+    paymentId:
+      row.id || '',
+
+    studentName:
+      row.student_name || '',
+
+    packageName:
+      row.package_name || '',
+
+    teacherName:
+      row.teacher_name || '',
+
+    packagePrice:
+      Number(
+        row.package_price || 0
+      ),
+
+    amount:
+      Number(
+        row.amount || 0
+      ),
+
+    paymentPeriod:
+      row.payment_period || '',
+
+    dueDate:
+      row.due_date || '',
+
+    paymentDate:
+      row.payment_date || '',
+
+    paymentMethod:
+      row.payment_method || '',
+
+    referenceNumber:
+      row.reference_number || '',
+
+    note:
+      row.note || '',
+
+    remainingAmount:
+      Number(
+        row.remaining_amount || 0
+      ),
+
+    collectionStatus:
+      row.collection_status || '',
+
+    createdAt:
+      row.created_at || ''
+  }
+}
+
+function applyPaymentMovementReportFilters(
+  query,
+  {
+    searchText = '',
+    collectionStatus = '',
+    paymentMethod = '',
+    startDate = '',
+    endDate = ''
+  } = {}
+) {
+  const cleanedSearchText =
+    cleanSearchValue(
+      searchText
+    )
+
+  if (cleanedSearchText) {
+    const searchPattern =
+      `%${cleanedSearchText}%`
+
+    query = query.or(
+      [
+        `student_name.ilike.${searchPattern}`,
+        `package_name.ilike.${searchPattern}`,
+        `teacher_name.ilike.${searchPattern}`,
+        `payment_period.ilike.${searchPattern}`,
+        `reference_number.ilike.${searchPattern}`
+      ].join(',')
+    )
+  }
+
+  if (collectionStatus) {
+    query = query.eq(
+      'collection_status',
+      collectionStatus
+    )
+  }
+
+  if (paymentMethod) {
+    query = query.eq(
+      'payment_method',
+      paymentMethod
+    )
+  }
+
+  if (startDate) {
+    query = query.gte(
+      'payment_date',
+      startDate
+    )
+  }
+
+  if (endDate) {
+    query = query.lte(
+      'payment_date',
+      endDate
+    )
+  }
+
+  return query
+}
+
+export async function getPaymentMovementsReportPage({
+  page = 1,
+  pageSize = 10,
+  searchText = '',
+  collectionStatus = '',
+  paymentMethod = '',
+  startDate = '',
+  endDate = '',
+  sortOption = 'newest'
+} = {}) {
+  const {
+    safePage,
+    safePageSize,
+    from,
+    to
+  } = getSafePagination(
+    page,
+    pageSize
+  )
+
+  let query = supabase
+    .from(
+      'payment_movements_view'
+    )
+    .select(
+      paymentMovementReportSelect,
+      {
+        count: 'exact'
+      }
+    )
+
+  query =
+    applyPaymentMovementReportFilters(
+      query,
+      {
+        searchText,
+        collectionStatus,
+        paymentMethod,
+        startDate,
+        endDate
+      }
+    )
+
+  const sortSettings = {
+    newest: {
+      column: 'payment_date',
+      ascending: false
+    },
+
+    oldest: {
+      column: 'payment_date',
+      ascending: true
+    },
+
+    amountDesc: {
+      column: 'amount',
+      ascending: false
+    },
+
+    amountAsc: {
+      column: 'amount',
+      ascending: true
+    },
+
+    studentAsc: {
+      column: 'student_name',
+      ascending: true
+    },
+
+    studentDesc: {
+      column: 'student_name',
+      ascending: false
+    }
+  }
+
+  const selectedSort =
+    sortSettings[sortOption] ||
+    sortSettings.newest
+
+  query = query
+    .order(
+      selectedSort.column,
+      {
+        ascending:
+          selectedSort.ascending,
+
+        nullsFirst: false
+      }
+    )
+    .order(
+      'created_at',
+      {
+        ascending: false
+      }
+    )
+    .range(
+      from,
+      to
+    )
+
+  const {
+    data,
+    error,
+    count
+  } = await query
+
+  if (error) {
+    console.error(
+      'Tahsilat hareketleri raporu sorgu hatası:',
+      error
+    )
+
+    throw new Error(
+      `Tahsilat hareketleri raporu alınamadı: ${error.message}`
+    )
+  }
+
+  return {
+    data:
+      (data || []).map(
+        mapPaymentMovementReportRow
+      ),
+
+    total:
+      Number(count || 0),
+
+    page:
+      safePage,
+
+    pageSize:
+      safePageSize
+  }
+}
+
+export async function getAllPaymentMovementsReportRows(
+  filters = {}
+) {
+  const allRows = []
+
+  let currentPage = 1
+  let total = 0
+
+  do {
+    const result =
+      await getPaymentMovementsReportPage({
+        ...filters,
+
+        page:
+          currentPage,
+
+        pageSize:
+          50,
+
+        sortOption:
+          filters.sortOption ||
+          'newest'
+      })
+
+    if (
+      currentPage === 1
+    ) {
+      total =
+        Number(
+          result.total || 0
+        )
+    }
+
+    allRows.push(
+      ...(result.data || [])
+    )
+
+    currentPage += 1
+  } while (
+    allRows.length <
+    total
+  )
+
+  return allRows
+}
+
+
+/*
+ * =========================================================
+ * DERS GEÇMİŞİ RAPORU
+ * =========================================================
+ */
+
+const LESSON_HISTORY_STATUSES = [
+  'Yapıldı',
+  'Telafi yapıldı',
+  'İptal edildi'
+]
+
+const lessonHistoryReportSelect = `
+  id,
+  lesson_plan_id,
+  lesson_date,
+  day,
+  start_time,
+  duration_minutes,
+  status,
+  note,
+  is_makeup,
+  created_at,
+
+  student:students (
+    full_name
+  ),
+
+  package:packages (
+    name,
+
+    specialty:specialties (
+      name
+    )
+  ),
+
+  teacher:teachers (
+    full_name
+  )
+`
+
+function mapLessonHistoryReportRow(
+  row,
+  groupNamesByPlanId
+) {
+  const groupName =
+    groupNamesByPlanId.get(
+      String(
+        row.lesson_plan_id || ''
+      )
+    ) || ''
+
+  return {
+    lessonId:
+      row.id || '',
+
+    lessonDate:
+      row.lesson_date || '',
+
+    day:
+      row.day || '',
+
+    time:
+      String(
+        row.start_time || ''
+      ).slice(0, 5),
+
+    teacherName:
+      row.teacher?.full_name || '',
+
+    studentOrGroupName:
+      groupName ||
+      row.student?.full_name ||
+      '',
+
+    packageName:
+      row.package?.name || '',
+
+    instrument:
+      row.package?.specialty?.name || '',
+
+    status:
+      row.status || '',
+
+    isMakeup:
+      row.is_makeup === true,
+
+    note:
+      row.note || ''
+  }
+}
+
+/*
+ * Grup dersi adları lesson_plans tablosunda tutulur.
+ * Sayfadaki kayıtların planlarını tek sorguda alıp
+ * öğrenci adı yerine grup adını gösteririz.
+ */
+async function getGroupNamesByPlanId(
+  rows
+) {
+  const planIds = [
+    ...new Set(
+      rows
+        .map(
+          (row) =>
+            row.lesson_plan_id
+        )
+        .filter(Boolean)
+        .map(String)
+    )
+  ]
+
+  if (planIds.length === 0) {
+    return new Map()
+  }
+
+  const {
+    data,
+    error
+  } = await supabase
+    .from('lesson_plans')
+    .select(
+      'id, lesson_type, group_name'
+    )
+    .in(
+      'id',
+      planIds
+    )
+
+  if (error) {
+    console.error(
+      'Ders geçmişi grup bilgileri alınamadı:',
+      error
+    )
+
+    return new Map()
+  }
+
+  return new Map(
+    (data || [])
+      .filter(
+        (plan) =>
+          plan.lesson_type ===
+          'group'
+      )
+      .map(
+        (plan) => [
+          String(plan.id),
+          plan.group_name ||
+            'Grup Dersi'
+        ]
+      )
+  )
+}
+
+function applyLessonHistoryReportFilters(
+  query,
+  {
+    teacherId = '',
+    studentId = '',
+    status = '',
+    lessonType = '',
+    startDate = '',
+    endDate = ''
+  } = {}
+) {
+  query = query.in(
+    'status',
+    LESSON_HISTORY_STATUSES.includes(
+      status
+    )
+      ? [status]
+      : LESSON_HISTORY_STATUSES
+  )
+
+  if (teacherId) {
+    query = query.eq(
+      'teacher_id',
+      teacherId
+    )
+  }
+
+  if (studentId) {
+    query = query.eq(
+      'student_id',
+      studentId
+    )
+  }
+
+  if (lessonType === 'makeup') {
+    query = query.eq(
+      'is_makeup',
+      true
+    )
+  }
+
+  if (lessonType === 'regular') {
+    query = query.eq(
+      'is_makeup',
+      false
+    )
+  }
+
+  if (startDate) {
+    query = query.gte(
+      'lesson_date',
+      startDate
+    )
+  }
+
+  if (endDate) {
+    query = query.lte(
+      'lesson_date',
+      endDate
+    )
+  }
+
+  return query
+}
+
+export async function getLessonHistoryReportPage({
+  page = 1,
+  pageSize = 10,
+  teacherId = '',
+  studentId = '',
+  status = '',
+  lessonType = '',
+  startDate = '',
+  endDate = '',
+  sortOption = 'newest'
+} = {}) {
+  const {
+    safePage,
+    safePageSize,
+    from,
+    to
+  } = getSafePagination(
+    page,
+    pageSize
+  )
+
+  let query = supabase
+    .from(
+      'lesson_occurrences'
+    )
+    .select(
+      lessonHistoryReportSelect,
+      {
+        count: 'exact'
+      }
+    )
+
+  query =
+    applyLessonHistoryReportFilters(
+      query,
+      {
+        teacherId,
+        studentId,
+        status,
+        lessonType,
+        startDate,
+        endDate
+      }
+    )
+
+  const ascending =
+    sortOption === 'oldest'
+
+  query = query
+    .order(
+      'lesson_date',
+      {
+        ascending,
+        nullsFirst: false
+      }
+    )
+    .order(
+      'start_time',
+      {
+        ascending
+      }
+    )
+    .order(
+      'created_at',
+      {
+        ascending
+      }
+    )
+    .range(
+      from,
+      to
+    )
+
+  const {
+    data,
+    error,
+    count
+  } = await query
+
+  if (error) {
+    console.error(
+      'Ders geçmişi raporu sorgu hatası:',
+      error
+    )
+
+    throw new Error(
+      `Ders geçmişi raporu alınamadı: ${error.message}`
+    )
+  }
+
+  const rows =
+    data || []
+
+  const groupNamesByPlanId =
+    await getGroupNamesByPlanId(
+      rows
+    )
+
+  return {
+    data:
+      rows.map(
+        (row) =>
+          mapLessonHistoryReportRow(
+            row,
+            groupNamesByPlanId
+          )
+      ),
+
+    total:
+      Number(count || 0),
+
+    page:
+      safePage,
+
+    pageSize:
+      safePageSize
+  }
+}
+
+export async function getAllLessonHistoryReportRows(
+  filters = {}
+) {
+  const allRows = []
+
+  let currentPage = 1
+  let total = 0
+
+  do {
+    const result =
+      await getLessonHistoryReportPage({
+        ...filters,
+
+        page:
+          currentPage,
+
+        pageSize:
+          50,
+
+        sortOption:
+          filters.sortOption ||
+          'newest'
+      })
+
+    if (
+      currentPage === 1
+    ) {
+      total =
+        Number(
+          result.total || 0
+        )
+    }
+
+    allRows.push(
+      ...(result.data || [])
+    )
+
+    currentPage += 1
+  } while (
+    allRows.length <
+    total
+  )
+
+  return allRows
+}
+
+/*
+ * Ders geçmişi raporundaki öğretmen ve öğrenci seçim
+ * listeleri. Pasif kayıtların geçmiş dersleri de
+ * raporlanabilsin diye aktiflik filtresi uygulanmaz.
+ */
+export async function getLessonHistoryReportFilterOptions() {
+  const [
+    teacherResult,
+    studentResult
+  ] = await Promise.all([
+    supabase
+      .from('teachers')
+      .select('id, full_name')
+      .order('full_name'),
+
+    supabase
+      .from('students')
+      .select('id, full_name')
+      .order('full_name')
+  ])
+
+  if (teacherResult.error) {
+    throw new Error(
+      `Öğretmen listesi alınamadı: ${teacherResult.error.message}`
+    )
+  }
+
+  if (studentResult.error) {
+    throw new Error(
+      `Öğrenci listesi alınamadı: ${studentResult.error.message}`
+    )
+  }
+
+  const toOption = (row) => ({
+    id:
+      String(row.id),
+
+    name:
+      row.full_name || '-'
+  })
+
+  return {
+    teachers:
+      (teacherResult.data || []).map(
+        toOption
+      ),
+
+    students:
+      (studentResult.data || []).map(
+        toOption
+      )
+  }
+}
