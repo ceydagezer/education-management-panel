@@ -7,6 +7,9 @@ import {
 import RequiredStar
   from './RequiredStar'
 
+import RecentRecordsReportLink
+  from './RecentRecordsReportLink'
+
 import {
   cancelStaffPayment,
   createStaffPayment,
@@ -35,9 +38,17 @@ const paymentMethods = [
   'Banka Kartı'
 ]
 
+/*
+ * Panelde yalnız son personel ödemeleri gösterilir.
+ * Tarih aralığı ve filtrelerle tüm kayıtlar
+ * Raporlar > Personel Ödemeleri raporundadır.
+ */
+const RECENT_RECORD_LIMIT = 10
+
 function StaffPaymentsPanel({
   onChanged = () => {},
-  unsavedChanges
+  unsavedChanges,
+  onOpenReport
 }) {
   const today = getTodayKey()
 
@@ -76,9 +87,6 @@ function StaffPaymentsPanel({
   const [rows, setRows] =
     useState([])
 
-  const [total, setTotal] =
-    useState(0)
-
   const [loading, setLoading] =
     useState(true)
 
@@ -88,37 +96,10 @@ function StaffPaymentsPanel({
   const [reloadKey, setReloadKey] =
     useState(0)
 
-  const [page, setPage] =
-    useState(1)
-
-  const [pageSize, setPageSize] =
-    useState(10)
-
-  const [searchText, setSearchText] =
-    useState('')
-
-  const [paymentType, setPaymentType] =
-    useState('')
-
-  const [
-    paymentMethod,
-    setPaymentMethod
-  ] = useState('')
-
-  const [startDate, setStartDate] =
-    useState('')
-
-  const [endDate, setEndDate] =
-    useState('')
-
-  const [sortOption, setSortOption] =
-    useState('newest')
-
   useEffect(() => {
     let mounted = true
 
-    const timeoutId =
-      window.setTimeout(
+    const loadRecentPayments =
         async () => {
           setLoading(true)
           setError('')
@@ -126,36 +107,18 @@ function StaffPaymentsPanel({
           try {
             const result =
               await getStaffPaymentsPage({
-                page,
-                pageSize,
-                searchText,
-                paymentType,
-                paymentMethod,
-                startDate,
-                endDate,
-                sortOption
+                page: 1,
+                pageSize:
+                  RECENT_RECORD_LIMIT,
+                sortOption:
+                  'newest'
               })
 
             if (!mounted) {
               return
             }
 
-            const totalPages =
-              Math.max(
-                1,
-                Math.ceil(
-                  result.total /
-                    pageSize
-                )
-              )
-
-            if (page > totalPages) {
-              setPage(totalPages)
-              return
-            }
-
             setRows(result.data)
-            setTotal(result.total)
           } catch (loadError) {
             console.error(
               'Personel ödemeleri alınamadı:',
@@ -174,27 +137,14 @@ function StaffPaymentsPanel({
               setLoading(false)
             }
           }
-        },
-        searchText.trim()
-          ? 350
-          : 0
-      )
+        }
+
+    loadRecentPayments()
 
     return () => {
       mounted = false
-      window.clearTimeout(
-        timeoutId
-      )
     }
   }, [
-    page,
-    pageSize,
-    searchText,
-    paymentType,
-    paymentMethod,
-    startDate,
-    endDate,
-    sortOption,
     reloadKey
   ])
 
@@ -326,7 +276,6 @@ function StaffPaymentsPanel({
           form.note.trim()
       })
 
-      setPage(1)
       setReloadKey(
         (current) =>
           current + 1
@@ -385,25 +334,10 @@ function StaffPaymentsPanel({
           )
         )
 
-        setTotal((current) =>
-          Math.max(
-            0,
-            current - 1
-          )
+        setReloadKey(
+          (current) =>
+            current + 1
         )
-
-        if (
-          rows.length === 1 &&
-          page > 1
-        ) {
-          setPage(
-            (current) =>
-              Math.max(
-                1,
-                current - 1
-              )
-          )
-        }
 
         onChanged()
       } catch (cancelError) {
@@ -421,39 +355,6 @@ function StaffPaymentsPanel({
         setCancellingId(null)
       }
     }
-
-  const totalPages =
-    Math.max(
-      1,
-      Math.ceil(
-        total / pageSize
-      )
-    )
-
-  const firstRecord =
-    total === 0
-      ? 0
-      : (
-          page - 1
-        ) *
-          pageSize +
-        1
-
-  const lastRecord =
-    Math.min(
-      page * pageSize,
-      total
-    )
-
-  const clearFilters = () => {
-    setSearchText('')
-    setPaymentType('')
-    setPaymentMethod('')
-    setStartDate('')
-    setEndDate('')
-    setSortOption('newest')
-    setPage(1)
-  }
 
   return (
     <section className="finance-table-card">
@@ -696,176 +597,16 @@ function StaffPaymentsPanel({
         </form>
       )}
 
-      <div className="finance-income-filter-panel">
-        <div className="finance-income-filter-grid">
-          <div className="form-group">
-            <label>Personel Ödemesi Ara</label>
+      <div className="finance-list-controls finance-recent-records-row">
+        <p className="recent-records-note">
+          En son {RECENT_RECORD_LIMIT} personel ödemesi. Tarih aralığı ve
+          filtrelerle tüm kayıtlar için Personel Ödemeleri raporunu kullanın.
+        </p>
 
-            <input
-              value={searchText}
-              onChange={(event) => {
-                setSearchText(
-                  event.target.value
-                )
-                setPage(1)
-              }}
-              placeholder="Personel, görev, dönem veya not"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Ödeme Türü</label>
-
-            <select
-              value={paymentType}
-              onChange={(event) => {
-                setPaymentType(
-                  event.target.value
-                )
-                setPage(1)
-              }}
-            >
-              <option value="">
-                Tüm türler
-              </option>
-
-              {paymentTypes.map(
-                (type) => (
-                  <option
-                    key={type}
-                    value={type}
-                  >
-                    {type}
-                  </option>
-                )
-              )}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>Ödeme Yöntemi</label>
-
-            <select
-              value={paymentMethod}
-              onChange={(event) => {
-                setPaymentMethod(
-                  event.target.value
-                )
-                setPage(1)
-              }}
-            >
-              <option value="">
-                Tüm yöntemler
-              </option>
-
-              {paymentMethods.map(
-                (method) => (
-                  <option
-                    key={method}
-                    value={method}
-                  >
-                    {method}
-                  </option>
-                )
-              )}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>Başlangıç Tarihi</label>
-
-            <input
-              type="date"
-              value={startDate}
-              onChange={(event) => {
-                setStartDate(
-                  event.target.value
-                )
-                setPage(1)
-              }}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Bitiş Tarihi</label>
-
-            <input
-              type="date"
-              value={endDate}
-              onChange={(event) => {
-                setEndDate(
-                  event.target.value
-                )
-                setPage(1)
-              }}
-            />
-          </div>
-        </div>
-
-        <div className="staff-payment-filter-footer">
-          <button
-            type="button"
-            className="cancel-button"
-            onClick={clearFilters}
-          >
-            Filtreleri Temizle
-          </button>
-
-          <div className="staff-payment-filter-actions">
-            <div className="form-group staff-payment-sort-control">
-              <label>Sırala</label>
-
-              <select
-                value={sortOption}
-                onChange={(event) => {
-                  setSortOption(
-                    event.target.value
-                  )
-                  setPage(1)
-                }}
-              >
-                <option value="newest">
-                  En yeni tarih
-                </option>
-                <option value="oldest">
-                  En eski tarih
-                </option>
-                <option value="amountDesc">
-                  Tutar yüksek-düşük
-                </option>
-                <option value="amountAsc">
-                  Tutar düşük-yüksek
-                </option>
-                <option value="staffAsc">
-                  Personel A-Z
-                </option>
-                <option value="staffDesc">
-                  Personel Z-A
-                </option>
-              </select>
-            </div>
-
-            <div className="form-group staff-payment-page-size-control">
-              <label>Sayfa başına</label>
-
-              <select
-                value={pageSize}
-                onChange={(event) => {
-                  setPageSize(
-                    Number(
-                      event.target.value
-                    )
-                  )
-                  setPage(1)
-                }}
-              >
-                <option value="10">10 kayıt</option>
-                <option value="25">25 kayıt</option>
-                <option value="50">50 kayıt</option>
-              </select>
-            </div>
-          </div>
-        </div>
+        <RecentRecordsReportLink
+          reportId="staff-payments"
+          onOpenReport={onOpenReport}
+        />
       </div>
 
       <div className="payment-table-wrapper">
@@ -979,62 +720,6 @@ function StaffPaymentsPanel({
         </table>
       </div>
 
-      <div className="finance-pagination">
-        <span>
-          {loading
-            ? 'Kayıtlar yükleniyor...'
-            : total === 0
-              ? 'Gösterilecek kayıt yok'
-              : `${firstRecord}–${lastRecord} / ${total} kayıt`}
-        </span>
-
-        <div>
-          <button
-            type="button"
-            className="payment-pagination-button"
-            onClick={() =>
-              setPage(
-                (current) =>
-                  Math.max(
-                    1,
-                    current - 1
-                  )
-              )
-            }
-            disabled={
-              page === 1 ||
-              loading
-            }
-          >
-            Önceki
-          </button>
-
-          <span className="finance-pagination-current">
-            {page} / {totalPages}
-          </span>
-
-          <button
-            type="button"
-            className="payment-pagination-button"
-            onClick={() =>
-              setPage(
-                (current) =>
-                  Math.min(
-                    totalPages,
-                    current + 1
-                  )
-              )
-            }
-            disabled={
-              page === totalPages ||
-              loading ||
-              total === 0
-            }
-          >
-            Sonraki
-          </button>
-        </div>
-      </div>
     </section>
   )
 }

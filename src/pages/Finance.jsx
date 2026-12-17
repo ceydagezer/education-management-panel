@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import RequiredStar from '../components/RequiredStar'
 import StaffPaymentsPanel from '../components/StaffPaymentsPanel'
+import RecentRecordsReportLink from '../components/RecentRecordsReportLink'
 import '../styles/finance.css'
 
 
@@ -65,11 +66,18 @@ const paymentMethods = [
   'Banka Kartı'
 ]
 
+/*
+ * Finans sekmelerindeki listeler yalnız son kayıtları gösterir.
+ * Tarih aralığı, filtre ve sayfalama Raporlar sayfasındadır.
+ */
+const RECENT_RECORD_LIMIT = 10
+
 function Finance({
   teachers = [],
   setOtherIncomes = () => {},
   setExpenses = () => {},
-  unsavedChanges
+  unsavedChanges,
+  onOpenReport
 }) {
   const today = getTodayKey()
 
@@ -118,26 +126,8 @@ function Finance({
   const [showTeacherLessonDetails, setShowTeacherLessonDetails] =
     useState(false)
 
-  const [incomeSearch, setIncomeSearch] = useState('')
-
-  const [incomeSourceFilter, setIncomeSourceFilter] =
-    useState('')
-  const [incomeMethodFilter, setIncomeMethodFilter] =
-    useState('')
-  const [incomeStartDate, setIncomeStartDate] =
-    useState('')
-  const [incomeEndDate, setIncomeEndDate] =
-    useState('')
-  const [incomeSort, setIncomeSort] =
-    useState('newest')
-  const [incomePage, setIncomePage] =
-    useState(1)
-  const [incomePageSize, setIncomePageSize] =
-    useState(10)
   const [incomeRows, setIncomeRows] =
     useState([])
-  const [incomeTotal, setIncomeTotal] =
-    useState(0)
   const [incomeLoading, setIncomeLoading] =
     useState(true)
   const [incomeError, setIncomeError] =
@@ -160,36 +150,8 @@ function Finance({
   ] = useState(
     () => !initialOverviewCache.incomeSummary
   )
-  const [expenseSearch, setExpenseSearch] =
-    useState('')
-  const [
-    expenseCategoryFilter,
-    setExpenseCategoryFilter
-  ] = useState('')
-  const [
-    expenseMethodFilter,
-    setExpenseMethodFilter
-  ] = useState('')
-  const [
-    expenseStartDate,
-    setExpenseStartDate
-  ] = useState('')
-  const [
-    expenseEndDate,
-    setExpenseEndDate
-  ] = useState('')
-  const [expenseSort, setExpenseSort] =
-    useState('newest')
-  const [expensePage, setExpensePage] =
-    useState(1)
-  const [
-    expensePageSize,
-    setExpensePageSize
-  ] = useState(10)
   const [expenseRows, setExpenseRows] =
     useState([])
-  const [expenseTotal, setExpenseTotal] =
-    useState(0)
   const [
     expenseLoading,
     setExpenseLoading
@@ -251,49 +213,10 @@ function Finance({
 
 
   const [
-    teacherHistorySearch,
-    setTeacherHistorySearch
-  ] = useState('')
-
-  const [
-    teacherHistoryMethod,
-    setTeacherHistoryMethod
-  ] = useState('')
-
-  const [
-    teacherHistoryStartDate,
-    setTeacherHistoryStartDate
-  ] = useState('')
-
-  const [
-    teacherHistoryEndDate,
-    setTeacherHistoryEndDate
-  ] = useState('')
-
-  const [
-    teacherHistorySort,
-    setTeacherHistorySort
-  ] = useState('newest')
-
-  const [
-    teacherHistoryPage,
-    setTeacherHistoryPage
-  ] = useState(1)
-
-  const [
-    teacherHistoryPageSize,
-    setTeacherHistoryPageSize
-  ] = useState(10)
-
-  const [
     teacherHistoryRows,
     setTeacherHistoryRows
   ] = useState([])
 
-  const [
-    teacherHistoryTotal,
-    setTeacherHistoryTotal
-  ] = useState(0)
 
   const [
     teacherHistoryLoading,
@@ -461,43 +384,21 @@ function Finance({
 
     let isMounted = true
 
-    const timeoutId = window.setTimeout(
-      async () => {
+    const loadRecentIncomes = async () => {
         setIncomeLoading(true)
         setIncomeError('')
 
         try {
           const result =
             await getFinanceIncomePage({
-              page: incomePage,
-              pageSize: incomePageSize,
-              searchText: incomeSearch,
-              sourceType:
-                incomeSourceFilter,
-              paymentMethod:
-                incomeMethodFilter,
-              startDate: incomeStartDate,
-              endDate: incomeEndDate,
-              sortOption: incomeSort
+              page: 1,
+              pageSize: RECENT_RECORD_LIMIT,
+              sortOption: 'newest'
             })
 
           if (!isMounted) return
 
-          const totalPages = Math.max(
-            1,
-            Math.ceil(
-              result.total /
-                incomePageSize
-            )
-          )
-
-          if (incomePage > totalPages) {
-            setIncomePage(totalPages)
-            return
-          }
-
           setIncomeRows(result.data)
-          setIncomeTotal(result.total)
         } catch (error) {
           console.error(
             'Gelir listesi alınamadı:',
@@ -516,24 +417,15 @@ function Finance({
             setIncomeLoading(false)
           }
         }
-      },
-      incomeSearch.trim() ? 350 : 0
-    )
+      }
+
+    loadRecentIncomes()
 
     return () => {
       isMounted = false
-      window.clearTimeout(timeoutId)
     }
   }, [
     activeTab,
-    incomePage,
-    incomePageSize,
-    incomeSearch,
-    incomeSourceFilter,
-    incomeMethodFilter,
-    incomeStartDate,
-    incomeEndDate,
-    incomeSort,
     incomeReloadKey
   ])
 
@@ -613,8 +505,7 @@ function Finance({
 
     let isMounted = true
 
-    const timeoutId =
-      window.setTimeout(
+    const loadRecentExpenses =
         async () => {
           setExpenseLoading(true)
           setExpenseError('')
@@ -622,51 +513,19 @@ function Finance({
           try {
             const result =
               await getExpensesPage({
-                page: expensePage,
+                page: 1,
                 pageSize:
-                  expensePageSize,
-                searchText:
-                  expenseSearch,
-                category:
-                  expenseCategoryFilter,
-                paymentMethod:
-                  expenseMethodFilter,
-                startDate:
-                  expenseStartDate,
-                endDate:
-                  expenseEndDate,
+                  RECENT_RECORD_LIMIT,
                 sortOption:
-                  expenseSort
+                  'newest'
               })
 
             if (!isMounted) {
               return
             }
 
-            const totalPages =
-              Math.max(
-                1,
-                Math.ceil(
-                  result.total /
-                    expensePageSize
-                )
-              )
-
-            if (
-              expensePage >
-              totalPages
-            ) {
-              setExpensePage(
-                totalPages
-              )
-              return
-            }
-
             setExpenseRows(
               result.data
-            )
-            setExpenseTotal(
-              result.total
             )
           } catch (error) {
             console.error(
@@ -686,28 +545,15 @@ function Finance({
               setExpenseLoading(false)
             }
           }
-        },
-        expenseSearch.trim()
-          ? 350
-          : 0
-      )
+        }
+
+    loadRecentExpenses()
 
     return () => {
       isMounted = false
-      window.clearTimeout(
-        timeoutId
-      )
     }
   }, [
     activeTab,
-    expensePage,
-    expensePageSize,
-    expenseSearch,
-    expenseCategoryFilter,
-    expenseMethodFilter,
-    expenseStartDate,
-    expenseEndDate,
-    expenseSort,
     expenseReloadKey
   ])
 
@@ -797,8 +643,7 @@ useEffect(() => {
 
     let isMounted = true
 
-    const timeoutId =
-      window.setTimeout(
+    const loadRecentTeacherPayments =
         async () => {
           setTeacherHistoryLoading(
             true
@@ -809,20 +654,11 @@ useEffect(() => {
             const result =
               await getTeacherPaymentsPage(
                 {
-                  page:
-                    teacherHistoryPage,
+                  page: 1,
                   pageSize:
-                    teacherHistoryPageSize,
-                  searchText:
-                    teacherHistorySearch,
-                  paymentMethod:
-                    teacherHistoryMethod,
-                  startDate:
-                    teacherHistoryStartDate,
-                  endDate:
-                    teacherHistoryEndDate,
+                    RECENT_RECORD_LIMIT,
                   sortOption:
-                    teacherHistorySort
+                    'newest'
                 }
               )
 
@@ -830,31 +666,8 @@ useEffect(() => {
               return
             }
 
-            const totalPages =
-              Math.max(
-                1,
-                Math.ceil(
-                  result.total /
-                    teacherHistoryPageSize
-                )
-              )
-
-            if (
-              teacherHistoryPage >
-              totalPages
-            ) {
-              setTeacherHistoryPage(
-                totalPages
-              )
-              return
-            }
-
             setTeacherHistoryRows(
               result.data
-            )
-
-            setTeacherHistoryTotal(
-              result.total
             )
           } catch (error) {
             console.error(
@@ -876,27 +689,15 @@ useEffect(() => {
               )
             }
           }
-        },
-        teacherHistorySearch.trim()
-          ? 350
-          : 0
-      )
+        }
+
+    loadRecentTeacherPayments()
 
     return () => {
       isMounted = false
-      window.clearTimeout(
-        timeoutId
-      )
     }
   }, [
     activeTab,
-    teacherHistoryPage,
-    teacherHistoryPageSize,
-    teacherHistorySearch,
-    teacherHistoryMethod,
-    teacherHistoryStartDate,
-    teacherHistoryEndDate,
-    teacherHistorySort,
     teacherHistoryReloadKey
   ])
 
@@ -1033,168 +834,6 @@ useEffect(() => {
 
   const getTeacherBranch = (teacher) =>
     teacher?.branch || '-'
-
-  const incomeTotalPages = Math.max(
-    1,
-    Math.ceil(
-      incomeTotal / incomePageSize
-    )
-  )
-
-  const incomeFirstRecord =
-    incomeTotal === 0
-      ? 0
-      : (incomePage - 1) *
-          incomePageSize +
-        1
-
-  const incomeLastRecord = Math.min(
-    incomePage * incomePageSize,
-    incomeTotal
-  )
-
-  const incomePageItems = useMemo(() => {
-    if (incomeTotalPages <= 7) {
-      return Array.from(
-        { length: incomeTotalPages },
-        (_, index) => index + 1
-      )
-    }
-
-    const items = [1]
-    const startPage = Math.max(
-      2,
-      incomePage - 1
-    )
-    const endPage = Math.min(
-      incomeTotalPages - 1,
-      incomePage + 1
-    )
-
-    if (startPage > 2) {
-      items.push('start-ellipsis')
-    }
-
-    for (
-      let pageNumber = startPage;
-      pageNumber <= endPage;
-      pageNumber += 1
-    ) {
-      items.push(pageNumber)
-    }
-
-    if (endPage < incomeTotalPages - 1) {
-      items.push('end-ellipsis')
-    }
-
-    items.push(incomeTotalPages)
-    return items
-  }, [incomePage, incomeTotalPages])
-
-  const clearIncomeFilters = () => {
-    setIncomeSearch('')
-    setIncomeSourceFilter('')
-    setIncomeMethodFilter('')
-    setIncomeStartDate('')
-    setIncomeEndDate('')
-    setIncomeSort('newest')
-    setIncomePage(1)
-  }
-
-  const expenseTotalPages =
-    Math.max(
-      1,
-      Math.ceil(
-        expenseTotal /
-          expensePageSize
-      )
-    )
-
-  const expenseFirstRecord =
-    expenseTotal === 0
-      ? 0
-      : (expensePage - 1) *
-          expensePageSize +
-        1
-
-  const expenseLastRecord =
-    expenseTotal === 0
-      ? 0
-      : Math.min(
-          expensePage *
-            expensePageSize,
-          expenseTotal
-        )
-
-  const expensePageItems =
-    useMemo(() => {
-      if (expenseTotalPages <= 7) {
-        return Array.from(
-          {
-            length:
-              expenseTotalPages
-          },
-          (_, index) =>
-            index + 1
-        )
-      }
-
-      const items = [1]
-      const startPage =
-        Math.max(
-          2,
-          expensePage - 1
-        )
-      const endPage =
-        Math.min(
-          expenseTotalPages - 1,
-          expensePage + 1
-        )
-
-      if (startPage > 2) {
-        items.push(
-          'expense-start-ellipsis'
-        )
-      }
-
-      for (
-        let pageNumber =
-          startPage;
-        pageNumber <= endPage;
-        pageNumber += 1
-      ) {
-        items.push(pageNumber)
-      }
-
-      if (
-        endPage <
-        expenseTotalPages - 1
-      ) {
-        items.push(
-          'expense-end-ellipsis'
-        )
-      }
-
-      items.push(
-        expenseTotalPages
-      )
-
-      return items
-    }, [
-      expensePage,
-      expenseTotalPages
-    ])
-
-  const clearExpenseFilters =
-    () => {
-      setExpenseSearch('')
-      setExpenseCategoryFilter('')
-      setExpenseMethodFilter('')
-      setExpenseStartDate('')
-      setExpenseEndDate('')
-      setExpenseSort('newest')
-      setExpensePage(1)
-    }
 
   const filteredTeacherSummaries = teacherSummaries.filter(
     (summary) =>
@@ -1623,7 +1262,6 @@ useEffect(() => {
         savedIncome
       ])
 
-      setIncomePage(1)
       setIncomeReloadKey(
         (current) => current + 1
       )
@@ -1721,10 +1359,8 @@ useEffect(() => {
           (expense) =>
             String(expense.id) !== String(savedExpense.id)
         )
-      ].slice(0, expensePageSize))
-      setExpenseTotal((current) => Number(current || 0) + 1)
+      ].slice(0, RECENT_RECORD_LIMIT))
 
-      clearExpenseFilters()
       setExpenseReloadKey(
         (current) => current + 1
       )
@@ -1811,7 +1447,6 @@ useEffect(() => {
           teacherPaymentForm.referenceNumber.trim(),
         note: teacherPaymentForm.note.trim()
       })
-setTeacherHistoryPage(1)
       setTeacherHistoryReloadKey(
         (current) => current + 1
       )
@@ -2315,154 +1950,16 @@ setTeacherHistoryPage(1)
         </form>
       )}
 
-      <div className="finance-income-filter-panel">
-        <div className="finance-income-filter-grid">
-          <div className="form-group">
-            <label>Gelir Kaydı Ara</label>
-            <input
-              value={incomeSearch}
-              onChange={(event) => {
-                setIncomeSearch(
-                  event.target.value
-                )
-                setIncomePage(1)
-              }}
-              placeholder="Başlık, öğrenci, kategori veya belge"
-            />
-          </div>
+      <div className="finance-list-controls finance-recent-records-row">
+        <p className="recent-records-note">
+          En son {RECENT_RECORD_LIMIT} gelir kaydı. Tarih aralığı ve
+          filtrelerle tüm kayıtlar için Gelir-Gider raporunu kullanın.
+        </p>
 
-          <div className="form-group">
-            <label>Kaynak</label>
-            <select
-              value={incomeSourceFilter}
-              onChange={(event) => {
-                setIncomeSourceFilter(
-                  event.target.value
-                )
-                setIncomePage(1)
-              }}
-            >
-              <option value="">Tüm kaynaklar</option>
-              <option value="student-payment">
-                Öğrenci Tahsilatı
-              </option>
-              <option value="other-income">
-                Ek Gelir
-              </option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>Ödeme Yöntemi</label>
-            <select
-              value={incomeMethodFilter}
-              onChange={(event) => {
-                setIncomeMethodFilter(
-                  event.target.value
-                )
-                setIncomePage(1)
-              }}
-            >
-              <option value="">Tüm yöntemler</option>
-              {paymentMethods.map((method) => (
-                <option key={method} value={method}>
-                  {method}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>Başlangıç Tarihi</label>
-            <input
-              type="date"
-              value={incomeStartDate}
-              onChange={(event) => {
-                setIncomeStartDate(
-                  event.target.value
-                )
-                setIncomePage(1)
-              }}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Bitiş Tarihi</label>
-            <input
-              type="date"
-              value={incomeEndDate}
-              onChange={(event) => {
-                setIncomeEndDate(
-                  event.target.value
-                )
-                setIncomePage(1)
-              }}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Sırala</label>
-            <select
-              value={incomeSort}
-              onChange={(event) => {
-                setIncomeSort(
-                  event.target.value
-                )
-                setIncomePage(1)
-              }}
-            >
-              <option value="newest">En yeni</option>
-              <option value="oldest">En eski</option>
-              <option value="amountDesc">
-                Tutar yüksekten düşüğe
-              </option>
-              <option value="amountAsc">
-                Tutar düşükten yükseğe
-              </option>
-              <option value="titleAsc">
-                Başlık A-Z
-              </option>
-              <option value="titleDesc">
-                Başlık Z-A
-              </option>
-            </select>
-          </div>
-        </div>
-
-        <div className="finance-income-filter-actions">
-          <div className="finance-income-page-size">
-            <label>Sayfa başına</label>
-            <select
-              value={incomePageSize}
-              onChange={(event) => {
-                setIncomePageSize(
-                  Number(event.target.value)
-                )
-                setIncomePage(1)
-              }}
-            >
-              <option value="10">10</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
-            </select>
-          </div>
-
-          <button
-            type="button"
-            className="cancel-button"
-            onClick={clearIncomeFilters}
-          >
-            Filtreleri Temizle
-          </button>
-        </div>
-      </div>
-
-      <div className="finance-list-controls finance-income-count-row">
-        <span className="finance-record-count">
-          {incomeLoading
-            ? '— kayıt'
-            : `${incomeTotal} kayıt`}
-        </span>
+        <RecentRecordsReportLink
+          reportId="income-expense"
+          onOpenReport={onOpenReport}
+        />
       </div>
 
       <div className="finance-table-wrapper">
@@ -2551,78 +2048,6 @@ setTeacherHistoryPage(1)
         </table>
       </div>
 
-      <div className="finance-income-pagination">
-        <div className="finance-income-pagination-summary">
-          {incomeLoading
-            ? 'Gelir kayıtları yükleniyor...'
-            : incomeTotal === 0
-              ? 'Gösterilecek kayıt yok'
-              : `${incomeFirstRecord}–${incomeLastRecord} / ${incomeTotal} gelir kaydı`}
-        </div>
-
-        <div className="finance-income-pagination-controls">
-          <button
-            type="button"
-            className="finance-income-page-button"
-            onClick={() =>
-              setIncomePage((current) =>
-                Math.max(1, current - 1)
-              )
-            }
-            disabled={
-              incomePage === 1 ||
-              incomeLoading
-            }
-          >
-            Önceki
-          </button>
-
-          {incomePageItems.map((item) =>
-            typeof item === 'number' ? (
-              <button
-                key={item}
-                type="button"
-                className={`finance-income-page-button ${
-                  incomePage === item
-                    ? 'active'
-                    : ''
-                }`}
-                onClick={() => setIncomePage(item)}
-                disabled={incomeLoading}
-              >
-                {item}
-              </button>
-            ) : (
-              <span
-                key={item}
-                className="finance-income-page-ellipsis"
-              >
-                …
-              </span>
-            )
-          )}
-
-          <button
-            type="button"
-            className="finance-income-page-button"
-            onClick={() =>
-              setIncomePage((current) =>
-                Math.min(
-                  incomeTotalPages,
-                  current + 1
-                )
-              )
-            }
-            disabled={
-              incomePage === incomeTotalPages ||
-              incomeLoading ||
-              incomeTotal === 0
-            }
-          >
-            Sonraki
-          </button>
-        </div>
-      </div>
     </section>
   )
 
@@ -2808,177 +2233,16 @@ setTeacherHistoryPage(1)
         </form>
       )}
 
-      <div className="finance-income-filter-panel">
-        <div className="finance-income-filter-grid">
-          <div className="form-group">
-            <label>Gider Kaydı Ara</label>
-            <input
-              value={expenseSearch}
-              onChange={(event) => {
-                setExpenseSearch(
-                  event.target.value
-                )
-                setExpensePage(1)
-              }}
-              placeholder="Başlık, kategori, firma veya belge"
-            />
-          </div>
+      <div className="finance-list-controls finance-recent-records-row">
+        <p className="recent-records-note">
+          En son {RECENT_RECORD_LIMIT} gider kaydı. Tarih aralığı ve
+          filtrelerle tüm kayıtlar için Gelir-Gider raporunu kullanın.
+        </p>
 
-          <div className="form-group">
-            <label>Kategori</label>
-            <select
-              value={
-                expenseCategoryFilter
-              }
-              onChange={(event) => {
-                setExpenseCategoryFilter(
-                  event.target.value
-                )
-                setExpensePage(1)
-              }}
-            >
-              <option value="">
-                Tüm kategoriler
-              </option>
-              {expenseCategories.map(
-                (category) => (
-                  <option
-                    key={category}
-                    value={category}
-                  >
-                    {category}
-                  </option>
-                )
-              )}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>Ödeme Yöntemi</label>
-            <select
-              value={
-                expenseMethodFilter
-              }
-              onChange={(event) => {
-                setExpenseMethodFilter(
-                  event.target.value
-                )
-                setExpensePage(1)
-              }}
-            >
-              <option value="">
-                Tüm yöntemler
-              </option>
-              {paymentMethods.map(
-                (method) => (
-                  <option
-                    key={method}
-                    value={method}
-                  >
-                    {method}
-                  </option>
-                )
-              )}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>Başlangıç Tarihi</label>
-            <input
-              type="date"
-              value={expenseStartDate}
-              onChange={(event) => {
-                setExpenseStartDate(
-                  event.target.value
-                )
-                setExpensePage(1)
-              }}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Bitiş Tarihi</label>
-            <input
-              type="date"
-              value={expenseEndDate}
-              onChange={(event) => {
-                setExpenseEndDate(
-                  event.target.value
-                )
-                setExpensePage(1)
-              }}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Sırala</label>
-            <select
-              value={expenseSort}
-              onChange={(event) => {
-                setExpenseSort(
-                  event.target.value
-                )
-                setExpensePage(1)
-              }}
-            >
-              <option value="newest">
-                En yeni
-              </option>
-              <option value="oldest">
-                En eski
-              </option>
-              <option value="amountDesc">
-                Tutar yüksekten düşüğe
-              </option>
-              <option value="amountAsc">
-                Tutar düşükten yükseğe
-              </option>
-              <option value="titleAsc">
-                Başlık A-Z
-              </option>
-              <option value="titleDesc">
-                Başlık Z-A
-              </option>
-            </select>
-          </div>
-        </div>
-
-        <div className="finance-income-filter-actions">
-          <div className="finance-income-page-size">
-            <label>Sayfa başına</label>
-            <select
-              value={expensePageSize}
-              onChange={(event) => {
-                setExpensePageSize(
-                  Number(
-                    event.target.value
-                  )
-                )
-                setExpensePage(1)
-              }}
-            >
-              <option value="10">10</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
-            </select>
-          </div>
-
-          <button
-            type="button"
-            className="cancel-button"
-            onClick={clearExpenseFilters}
-          >
-            Filtreleri Temizle
-          </button>
-        </div>
-      </div>
-
-      <div className="finance-list-controls finance-income-count-row">
-        <span className="finance-record-count">
-          {expenseLoading
-            ? '— kayıt'
-            : `${expenseTotal} kayıt`}
-        </span>
+        <RecentRecordsReportLink
+          reportId="income-expense"
+          onOpenReport={onOpenReport}
+        />
       </div>
 
       <div className="finance-table-wrapper">
@@ -3087,196 +2351,8 @@ setTeacherHistoryPage(1)
         </table>
       </div>
 
-      <div className="finance-income-pagination">
-        <div className="finance-income-pagination-summary">
-          {expenseLoading
-            ? 'Gider kayıtları yükleniyor...'
-            : expenseTotal === 0
-              ? 'Gösterilecek kayıt yok'
-              : `${expenseFirstRecord}–${expenseLastRecord} / ${expenseTotal} gider kaydı`}
-        </div>
-
-        <div className="finance-income-pagination-controls">
-          <button
-            type="button"
-            className="finance-income-page-button"
-            onClick={() =>
-              setExpensePage(
-                (current) =>
-                  Math.max(
-                    1,
-                    current - 1
-                  )
-              )
-            }
-            disabled={
-              expensePage === 1 ||
-              expenseLoading
-            }
-          >
-            Önceki
-          </button>
-
-          {expensePageItems.map(
-            (item) =>
-              typeof item ===
-              'number' ? (
-                <button
-                  key={item}
-                  type="button"
-                  className={`finance-income-page-button ${
-                    expensePage === item
-                      ? 'active'
-                      : ''
-                  }`}
-                  onClick={() =>
-                    setExpensePage(item)
-                  }
-                  disabled={
-                    expenseLoading
-                  }
-                >
-                  {item}
-                </button>
-              ) : (
-                <span
-                  key={item}
-                  className="finance-income-page-ellipsis"
-                >
-                  …
-                </span>
-              )
-          )}
-
-          <button
-            type="button"
-            className="finance-income-page-button"
-            onClick={() =>
-              setExpensePage(
-                (current) =>
-                  Math.min(
-                    expenseTotalPages,
-                    current + 1
-                  )
-              )
-            }
-            disabled={
-              expensePage ===
-                expenseTotalPages ||
-              expenseLoading ||
-              expenseTotal === 0
-            }
-          >
-            Sonraki
-          </button>
-        </div>
-      </div>
     </section>
   )
-
-  const teacherHistoryTotalPages =
-    Math.max(
-      1,
-      Math.ceil(
-        teacherHistoryTotal /
-          teacherHistoryPageSize
-      )
-    )
-
-  const teacherHistoryFirstRecord =
-    teacherHistoryTotal === 0
-      ? 0
-      : (
-          teacherHistoryPage -
-          1
-        ) *
-          teacherHistoryPageSize +
-        1
-
-  const teacherHistoryLastRecord =
-    Math.min(
-      teacherHistoryPage *
-        teacherHistoryPageSize,
-      teacherHistoryTotal
-    )
-
-  const teacherHistoryPageItems =
-    useMemo(() => {
-      if (
-        teacherHistoryTotalPages <=
-        7
-      ) {
-        return Array.from(
-          {
-            length:
-              teacherHistoryTotalPages
-          },
-          (_, index) =>
-            index + 1
-        )
-      }
-
-      const items = [1]
-
-      const startPage =
-        Math.max(
-          2,
-          teacherHistoryPage - 1
-        )
-
-      const endPage =
-        Math.min(
-          teacherHistoryTotalPages - 1,
-          teacherHistoryPage + 1
-        )
-
-      if (startPage > 2) {
-        items.push(
-          'start-ellipsis'
-        )
-      }
-
-      for (
-        let pageNumber =
-          startPage;
-        pageNumber <= endPage;
-        pageNumber += 1
-      ) {
-        items.push(
-          pageNumber
-        )
-      }
-
-      if (
-        endPage <
-        teacherHistoryTotalPages - 1
-      ) {
-        items.push(
-          'end-ellipsis'
-        )
-      }
-
-      items.push(
-        teacherHistoryTotalPages
-      )
-
-      return items
-    }, [
-      teacherHistoryPage,
-      teacherHistoryTotalPages
-    ])
-
-  const clearTeacherHistoryFilters =
-    () => {
-      setTeacherHistorySearch('')
-      setTeacherHistoryMethod('')
-      setTeacherHistoryStartDate('')
-      setTeacherHistoryEndDate('')
-      setTeacherHistorySort(
-        'newest'
-      )
-      setTeacherHistoryPage(1)
-    }
 
   const renderTeacherPayments = () => (
     <>
@@ -3768,169 +2844,17 @@ setTeacherHistoryPage(1)
               <span className="finance-section-kicker">
                 İşlem Geçmişi
               </span>
-              <h2>Yapılan Öğretmen Ödemeleri</h2>
+              <h2>Son Öğretmen Ödemeleri</h2>
               <p>
-                Öğretmenlere gerçekleştirilen ödeme işlemlerini tarih, yöntem ve dekont bilgileriyle görüntüleyin.
+                En son {RECENT_RECORD_LIMIT} öğretmen ödemesi. Tarih aralığı ve
+                filtrelerle tüm kayıtlar için Öğretmen Ödemeleri raporunu kullanın.
               </p>
             </div>
 
-            <span className="finance-record-count">
-              {teacherHistoryLoading
-                ? '— kayıt'
-                : `${teacherHistoryTotal} kayıt`}
-            </span>
-          </div>
-
-          <div className="teacher-history-filter-panel">
-            <div className="teacher-history-filter-grid">
-              <div className="form-group">
-                <label>
-                  Öğretmen / Dekont / Not Ara
-                </label>
-                <input
-                  value={
-                    teacherHistorySearch
-                  }
-                  onChange={(event) => {
-                    setTeacherHistorySearch(
-                      event.target.value
-                    )
-                    setTeacherHistoryPage(1)
-                  }}
-                  placeholder="Arama yapın"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>
-                  Ödeme Yöntemi
-                </label>
-                <select
-                  value={
-                    teacherHistoryMethod
-                  }
-                  onChange={(event) => {
-                    setTeacherHistoryMethod(
-                      event.target.value
-                    )
-                    setTeacherHistoryPage(1)
-                  }}
-                >
-                  <option value="">
-                    Tümü
-                  </option>
-                  {paymentMethods.map(
-                    (method) => (
-                      <option
-                        key={method}
-                        value={method}
-                      >
-                        {method}
-                      </option>
-                    )
-                  )}
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label>
-                  Başlangıç Tarihi
-                </label>
-                <input
-                  type="date"
-                  value={
-                    teacherHistoryStartDate
-                  }
-                  onChange={(event) => {
-                    setTeacherHistoryStartDate(
-                      event.target.value
-                    )
-                    setTeacherHistoryPage(1)
-                  }}
-                />
-              </div>
-
-              <div className="form-group">
-                <label>
-                  Bitiş Tarihi
-                </label>
-                <input
-                  type="date"
-                  value={
-                    teacherHistoryEndDate
-                  }
-                  onChange={(event) => {
-                    setTeacherHistoryEndDate(
-                      event.target.value
-                    )
-                    setTeacherHistoryPage(1)
-                  }}
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Sırala</label>
-                <select
-                  value={
-                    teacherHistorySort
-                  }
-                  onChange={(event) => {
-                    setTeacherHistorySort(
-                      event.target.value
-                    )
-                    setTeacherHistoryPage(1)
-                  }}
-                >
-                  <option value="newest">
-                    En yeni tarih
-                  </option>
-                  <option value="oldest">
-                    En eski tarih
-                  </option>
-                  <option value="amountDesc">
-                    Tutar yüksek-düşük
-                  </option>
-                  <option value="amountAsc">
-                    Tutar düşük-yüksek
-                  </option>
-                </select>
-              </div>
-            </div>
-
-            <div className="teacher-history-filter-actions">
-              <div className="teacher-history-page-size">
-                <label>
-                  Sayfa başına
-                </label>
-                <select
-                  value={
-                    teacherHistoryPageSize
-                  }
-                  onChange={(event) => {
-                    setTeacherHistoryPageSize(
-                      Number(
-                        event.target.value
-                      )
-                    )
-                    setTeacherHistoryPage(1)
-                  }}
-                >
-                  <option value="10">10</option>
-                  <option value="25">25</option>
-                  <option value="50">50</option>
-                </select>
-              </div>
-
-              <button
-                type="button"
-                className="cancel-button"
-                onClick={
-                  clearTeacherHistoryFilters
-                }
-              >
-                Filtreleri Temizle
-              </button>
-            </div>
+            <RecentRecordsReportLink
+              reportId="teacher-payments"
+              onOpenReport={onOpenReport}
+            />
           </div>
 
           <div className="finance-table-wrapper">
@@ -3971,7 +2895,7 @@ setTeacherHistoryPage(1)
                       colSpan="5"
                       className="empty-table"
                     >
-                      Filtrelere uygun öğretmen ödeme kaydı bulunmamaktadır.
+                      Öğretmen ödeme kaydı bulunmamaktadır.
                     </td>
                   </tr>
                 ) : (
@@ -4008,91 +2932,6 @@ setTeacherHistoryPage(1)
             </table>
           </div>
 
-          <div className="finance-history-pagination">
-            <div className="finance-history-pagination-summary">
-              {teacherHistoryTotal === 0
-                ? 'Gösterilecek kayıt yok'
-                : `${teacherHistoryFirstRecord}–${teacherHistoryLastRecord} / ${teacherHistoryTotal} kayıt`}
-            </div>
-
-            <div className="finance-history-pagination-controls">
-              <button
-                type="button"
-                className="finance-history-page-button"
-                onClick={() =>
-                  setTeacherHistoryPage(
-                    (current) =>
-                      Math.max(
-                        1,
-                        current - 1
-                      )
-                  )
-                }
-                disabled={
-                  teacherHistoryPage === 1 ||
-                  teacherHistoryLoading
-                }
-              >
-                Önceki
-              </button>
-
-              {teacherHistoryPageItems.map(
-                (item) =>
-                  typeof item ===
-                  'number' ? (
-                    <button
-                      key={item}
-                      type="button"
-                      className={`finance-history-page-button ${
-                        teacherHistoryPage ===
-                        item
-                          ? 'active'
-                          : ''
-                      }`}
-                      onClick={() =>
-                        setTeacherHistoryPage(
-                          item
-                        )
-                      }
-                      disabled={
-                        teacherHistoryLoading
-                      }
-                    >
-                      {item}
-                    </button>
-                  ) : (
-                    <span
-                      key={item}
-                      className="finance-history-page-ellipsis"
-                    >
-                      …
-                    </span>
-                  )
-              )}
-
-              <button
-                type="button"
-                className="finance-history-page-button"
-                onClick={() =>
-                  setTeacherHistoryPage(
-                    (current) =>
-                      Math.min(
-                        teacherHistoryTotalPages,
-                        current + 1
-                      )
-                  )
-                }
-                disabled={
-                  teacherHistoryPage ===
-                    teacherHistoryTotalPages ||
-                  teacherHistoryLoading ||
-                  teacherHistoryTotal === 0
-                }
-              >
-                Sonraki
-              </button>
-            </div>
-          </div>
       </section>
     </>
   )
@@ -4168,6 +3007,7 @@ setTeacherHistoryPage(1)
       {activeTab === 'staff-payments' && (
         <StaffPaymentsPanel
           unsavedChanges={unsavedChanges}
+          onOpenReport={onOpenReport}
           onChanged={() =>
             setStaffPaymentReloadKey(
               (current) =>

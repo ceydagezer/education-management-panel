@@ -11,6 +11,8 @@ import {
 
 import {
   getAllFinanceIncomeExpenseReportRows,
+  getAllLessonHistoryReportRows,
+  getAllPaymentMovementsReportRows,
   getAllStaffPaymentsReportRows,
   getAllStudentPaymentReportRows,
   getAllStudentTrackingReportRows,
@@ -19,6 +21,9 @@ import {
   getAllTeacherTrackingReportRows,
   getFinanceIncomeExpenseReportPage,
   getFinanceIncomeExpenseReportSummary,
+  getLessonHistoryReportFilterOptions,
+  getLessonHistoryReportPage,
+  getPaymentMovementsReportPage,
   getStaffPaymentsReportPage,
   getStudentPaymentReportPage,
   getStudentTrackingReportPage,
@@ -214,6 +219,26 @@ const reportGroups = [
         title: 'Öğrenci Ödeme Raporu',
         description:
           'Öğrencilerin paket ücretlerini, yapılan tahsilatları ve kalan tutarlarını görüntüleyin.'
+      },
+      {
+        id: 'payment-movements',
+        label: 'Tahsilat Hareketleri',
+        title: 'Tahsilat Hareketleri Raporu',
+        description:
+          'Öğrencilerden alınan tek tek tahsilat kayıtlarını tarih aralığı, yöntem ve duruma göre inceleyin.'
+      }
+    ]
+  },
+  {
+    id: 'lesson',
+    label: 'Ders Raporları',
+    items: [
+      {
+        id: 'lesson-history',
+        label: 'Ders Geçmişi',
+        title: 'Ders Geçmişi Raporu',
+        description:
+          'Yapılan, telafi edilen ve iptal edilen dersleri öğretmen, öğrenci ve tarih aralığına göre inceleyin.'
       }
     ]
   },
@@ -7109,6 +7134,1924 @@ function StaffPaymentsReport() {
 }
 
 
+function PaymentMovementsReport() {
+  const [page, setPage] =
+    useState(1)
+
+  const [pageSize, setPageSize] =
+    useState(10)
+
+  const [
+    searchText,
+    setSearchText
+  ] = useState('')
+
+  const [
+    collectionStatus,
+    setCollectionStatus
+  ] = useState('')
+
+  const [
+    paymentMethod,
+    setPaymentMethod
+  ] = useState('')
+
+  const [
+    startDate,
+    setStartDate
+  ] = useState('')
+
+  const [
+    endDate,
+    setEndDate
+  ] = useState('')
+
+  const [
+    sortOption,
+    setSortOption
+  ] = useState('newest')
+
+  const [exporting, setExporting] =
+    useState('')
+
+  const {
+    rows,
+    total,
+    loading,
+    error
+  } = usePagedReportQuery({
+    reportKey:
+      'payment-movements',
+    page,
+    pageSize,
+    filters: {
+      searchText,
+      collectionStatus,
+      paymentMethod,
+      startDate,
+      endDate
+    },
+    sortOption,
+    queryFn:
+      getPaymentMovementsReportPage,
+    setPage,
+    errorMessage:
+      'Tahsilat hareketleri raporu yüklenemedi.',
+    debounce:
+      Boolean(
+        searchText.trim()
+      )
+  })
+
+  const exportFilters = {
+    searchText,
+    collectionStatus,
+    paymentMethod,
+    startDate,
+    endDate,
+    sortOption
+  }
+
+  const clearFilters = () => {
+    setSearchText('')
+    setCollectionStatus('')
+    setPaymentMethod('')
+    setStartDate('')
+    setEndDate('')
+    setSortOption('newest')
+    setPage(1)
+  }
+
+  const exportExcel =
+    async () => {
+      if (exporting) {
+        return
+      }
+
+      setExporting('excel')
+
+      try {
+        const exportRows =
+          await getAllPaymentMovementsReportRows(
+            exportFilters
+          )
+
+        if (
+          exportRows.length === 0
+        ) {
+          alert(
+            'Excel’e aktarılacak tahsilat hareketi bulunmamaktadır.'
+          )
+
+          return
+        }
+
+        const excelModule =
+          await import('exceljs')
+
+        const ExcelJS =
+          excelModule.default ||
+          excelModule
+
+        const workbook =
+          new ExcelJS.Workbook()
+
+        const worksheet =
+          workbook.addWorksheet(
+            'Tahsilat Hareketleri'
+          )
+
+        worksheet.columns = [
+          {
+            header: 'Tahsilat Tarihi',
+            key: 'paymentDate',
+            width: 17
+          },
+          {
+            header: 'Öğrenci',
+            key: 'studentName',
+            width: 26
+          },
+          {
+            header: 'Paket',
+            key: 'packageName',
+            width: 24
+          },
+          {
+            header: 'Öğretmen',
+            key: 'teacherName',
+            width: 24
+          },
+          {
+            header: 'Dönem',
+            key: 'paymentPeriod',
+            width: 16
+          },
+          {
+            header: 'Paket Ücreti',
+            key: 'packagePrice',
+            width: 17
+          },
+          {
+            header: 'Alınan Tutar',
+            key: 'amount',
+            width: 17
+          },
+          {
+            header: 'Güncel Kalan',
+            key: 'remainingAmount',
+            width: 17
+          },
+          {
+            header: 'Ödeme Yöntemi',
+            key: 'paymentMethod',
+            width: 18
+          },
+          {
+            header: 'Durum',
+            key: 'collectionStatus',
+            width: 16
+          },
+          {
+            header: 'Dekont / İşlem No',
+            key: 'referenceNumber',
+            width: 22
+          },
+          {
+            header: 'Not',
+            key: 'note',
+            width: 34
+          }
+        ]
+
+        exportRows.forEach(
+          (row) => {
+            worksheet.addRow({
+              paymentDate:
+                row.paymentDate
+                  ? formatDate(
+                      row.paymentDate
+                    )
+                  : '-',
+
+              studentName:
+                row.studentName ||
+                '-',
+
+              packageName:
+                row.packageName ||
+                '-',
+
+              teacherName:
+                row.teacherName ||
+                '-',
+
+              paymentPeriod:
+                row.paymentPeriod ||
+                '-',
+
+              packagePrice:
+                row.packagePrice,
+
+              amount:
+                row.amount,
+
+              remainingAmount:
+                row.remainingAmount,
+
+              paymentMethod:
+                row.paymentMethod ||
+                '-',
+
+              collectionStatus:
+                row.collectionStatus ||
+                '-',
+
+              referenceNumber:
+                row.referenceNumber ||
+                '-',
+
+              note:
+                row.note ||
+                '-'
+            })
+          }
+        )
+
+        worksheet.getRow(
+          1
+        ).font = {
+          bold: true
+        }
+
+        ;[
+          'packagePrice',
+          'amount',
+          'remainingAmount'
+        ].forEach(
+          (columnKey) => {
+            worksheet.getColumn(
+              columnKey
+            ).numFmt =
+              '#,##0.00 [$₺-tr-TR]'
+          }
+        )
+
+        worksheet.columns.forEach(
+          (column) => {
+            column.alignment = {
+              vertical:
+                'middle',
+
+              horizontal:
+                'center',
+
+              wrapText:
+                true
+            }
+          }
+        )
+
+        worksheet.views = [
+          {
+            state:
+              'frozen',
+
+            ySplit:
+              1
+          }
+        ]
+
+        worksheet.autoFilter = {
+          from:
+            'A1',
+
+          to:
+            'L1'
+        }
+
+        await downloadWorkbook(
+          workbook,
+          `tahsilat-hareketleri-raporu-${getTodayKey()}.xlsx`
+        )
+      } catch (exportError) {
+        console.error(
+          'Tahsilat hareketleri Excel hatası:',
+          exportError
+        )
+
+        alert(
+          exportError instanceof Error
+            ? exportError.message
+            : 'Excel dosyası oluşturulamadı.'
+        )
+      } finally {
+        setExporting('')
+      }
+    }
+
+  const exportPdf =
+    async () => {
+      if (exporting) {
+        return
+      }
+
+      setExporting('pdf')
+
+      try {
+        const exportRows =
+          await getAllPaymentMovementsReportRows(
+            exportFilters
+          )
+
+        if (
+          exportRows.length === 0
+        ) {
+          alert(
+            'PDF’e aktarılacak tahsilat hareketi bulunmamaktadır.'
+          )
+
+          return
+        }
+
+        const pdfMake =
+          await getPdfMake()
+
+        const headers = [
+          'Tarih',
+          'Öğrenci',
+          'Paket',
+          'Öğretmen',
+          'Dönem',
+          'Alınan',
+          'Kalan',
+          'Yöntem',
+          'Durum',
+          'Dekont No'
+        ]
+
+        const tableBody = [
+          headers.map(
+            (header) => ({
+              text:
+                header,
+
+              bold:
+                true
+            })
+          ),
+
+          ...exportRows.map(
+            (row) => [
+              row.paymentDate
+                ? formatDate(
+                    row.paymentDate
+                  )
+                : '-',
+
+              row.studentName ||
+                '-',
+
+              row.packageName ||
+                '-',
+
+              row.teacherName ||
+                '-',
+
+              row.paymentPeriod ||
+                '-',
+
+              formatCurrency(
+                row.amount
+              ),
+
+              formatCurrency(
+                row.remainingAmount
+              ),
+
+              row.paymentMethod ||
+                '-',
+
+              row.collectionStatus ||
+                '-',
+
+              row.referenceNumber ||
+                '-'
+            ]
+          )
+        ]
+
+        pdfMake
+          .createPdf({
+            pageSize:
+              'A4',
+
+            pageOrientation:
+              'landscape',
+
+            pageMargins:
+              [24, 52, 24, 34],
+
+            header: {
+              margin:
+                [24, 16, 24, 0],
+
+              columns: [
+                {
+                  text:
+                    'ARTI AKADEMİ',
+
+                  bold:
+                    true,
+
+                  color:
+                    '#0B84A5'
+                },
+
+                {
+                  text:
+                    'TAHSİLAT HAREKETLERİ RAPORU',
+
+                  alignment:
+                    'right',
+
+                  bold:
+                    true
+                }
+              ]
+            },
+
+            content: [
+              {
+                table: {
+                  headerRows:
+                    1,
+
+                  widths: [
+                    56,
+                    92,
+                    84,
+                    84,
+                    58,
+                    62,
+                    62,
+                    62,
+                    56,
+                    70
+                  ],
+
+                  body:
+                    tableBody,
+
+                  dontBreakRows:
+                    true
+                },
+
+                layout: {
+                  hLineWidth: (
+                    lineIndex
+                  ) =>
+                    lineIndex === 1
+                      ? 0.8
+                      : 0.35,
+
+                  hLineColor: () =>
+                    '#C8D0D6',
+
+                  vLineWidth: () =>
+                    0,
+
+                  paddingLeft: () =>
+                    3,
+
+                  paddingRight: () =>
+                    3,
+
+                  paddingTop: () =>
+                    4,
+
+                  paddingBottom: () =>
+                    4
+                }
+              }
+            ],
+
+            defaultStyle: {
+              font:
+                'Roboto',
+
+              fontSize:
+                8,
+
+              alignment:
+                'center'
+            }
+          })
+          .download(
+            `tahsilat-hareketleri-raporu-${getTodayKey()}.pdf`
+          )
+      } catch (exportError) {
+        console.error(
+          'Tahsilat hareketleri PDF hatası:',
+          exportError
+        )
+
+        alert(
+          exportError instanceof Error
+            ? exportError.message
+            : 'PDF dosyası oluşturulamadı.'
+        )
+      } finally {
+        setExporting('')
+      }
+    }
+
+  return (
+    <>
+      <ReportExportButtons
+        exporting={
+          exporting
+        }
+        loading={
+          loading
+        }
+        onExcel={
+          exportExcel
+        }
+        onPdf={
+          exportPdf
+        }
+      />
+
+      <div className="report-toolbar">
+        <div className="report-filter-grid">
+          <div className="form-group">
+            <label>
+              Tahsilat Ara
+            </label>
+
+            <input
+              value={
+                searchText
+              }
+              onChange={(event) => {
+                setSearchText(
+                  event.target.value
+                )
+
+                setPage(1)
+              }}
+              placeholder="Öğrenci, paket, öğretmen, dönem veya dekont"
+            />
+          </div>
+
+          <div className="form-group">
+            <label>
+              Durum
+            </label>
+
+            <select
+              value={
+                collectionStatus
+              }
+              onChange={(event) => {
+                setCollectionStatus(
+                  event.target.value
+                )
+
+                setPage(1)
+              }}
+            >
+              <option value="">
+                Tüm durumlar
+              </option>
+
+              <option value="Kısmi Ödeme">
+                Kısmi Ödeme
+              </option>
+
+              <option value="Tamamlandı">
+                Tamamlandı
+              </option>
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label>
+              Ödeme Yöntemi
+            </label>
+
+            <select
+              value={
+                paymentMethod
+              }
+              onChange={(event) => {
+                setPaymentMethod(
+                  event.target.value
+                )
+
+                setPage(1)
+              }}
+            >
+              <option value="">
+                Tüm yöntemler
+              </option>
+
+              <option value="Nakit">
+                Nakit
+              </option>
+
+              <option value="Havale / EFT">
+                Havale / EFT
+              </option>
+
+              <option value="Kredi Kartı">
+                Kredi Kartı
+              </option>
+
+              <option value="Banka Kartı">
+                Banka Kartı
+              </option>
+            </select>
+          </div>
+
+          <div
+            style={{
+              gridColumn:
+                '1 / 3',
+
+              display:
+                'grid',
+
+              gridTemplateColumns:
+                'repeat(2, minmax(0, 1fr))',
+
+              gap:
+                '14px'
+            }}
+          >
+            <div className="form-group">
+              <label>
+                Başlangıç Tarihi
+              </label>
+
+              <input
+                type="date"
+                value={
+                  startDate
+                }
+                max={
+                  endDate ||
+                  undefined
+                }
+                onChange={(event) => {
+                  setStartDate(
+                    event.target.value
+                  )
+
+                  setPage(1)
+                }}
+              />
+            </div>
+
+            <div className="form-group">
+              <label>
+                Bitiş Tarihi
+              </label>
+
+              <input
+                type="date"
+                value={
+                  endDate
+                }
+                min={
+                  startDate ||
+                  undefined
+                }
+                onChange={(event) => {
+                  setEndDate(
+                    event.target.value
+                  )
+
+                  setPage(1)
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="report-toolbar-footer">
+          <button
+            type="button"
+            className="cancel-button"
+            onClick={
+              clearFilters
+            }
+          >
+            Filtreleri Temizle
+          </button>
+
+          <div className="report-toolbar-actions">
+            <select
+              value={
+                sortOption
+              }
+              onChange={(event) => {
+                setSortOption(
+                  event.target.value
+                )
+
+                setPage(1)
+              }}
+            >
+              <option value="newest">
+                En yeni tahsilat
+              </option>
+
+              <option value="oldest">
+                En eski tahsilat
+              </option>
+
+              <option value="amountDesc">
+                Tutar yüksek-düşük
+              </option>
+
+              <option value="amountAsc">
+                Tutar düşük-yüksek
+              </option>
+
+              <option value="studentAsc">
+                Öğrenci A-Z
+              </option>
+
+              <option value="studentDesc">
+                Öğrenci Z-A
+              </option>
+            </select>
+
+            <select
+              value={
+                pageSize
+              }
+              onChange={(event) => {
+                setPageSize(
+                  Number(
+                    event.target.value
+                  )
+                )
+
+                setPage(1)
+              }}
+            >
+              <option value="10">
+                10 kayıt
+              </option>
+
+              <option value="25">
+                25 kayıt
+              </option>
+
+              <option value="50">
+                50 kayıt
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div className="report-table-wrapper">
+        <table className="report-table">
+          <thead>
+            <tr>
+              {[
+                'Tahsilat Tarihi',
+                'Öğrenci',
+                'Paket / Dönem',
+                'Öğretmen',
+                'Alınan Tutar',
+                'Güncel Kalan',
+                'Ödeme Yöntemi',
+                'Durum',
+                'Dekont / Not'
+              ].map(
+                (header) => (
+                  <th
+                    key={
+                      header
+                    }
+                  >
+                    {header}
+                  </th>
+                )
+              )}
+            </tr>
+          </thead>
+
+          <tbody>
+            {loading ? (
+              <tr>
+                <td
+                  colSpan="9"
+                  className="empty-table"
+                >
+                  Tahsilat hareketleri yükleniyor...
+                </td>
+              </tr>
+            ) : error ? (
+              <tr>
+                <td
+                  colSpan="9"
+                  className="empty-table"
+                >
+                  {error}
+                </td>
+              </tr>
+            ) : rows.length === 0 ? (
+              <tr>
+                <td
+                  colSpan="9"
+                  className="empty-table"
+                >
+                  Filtrelere uygun tahsilat hareketi bulunamadı.
+                </td>
+              </tr>
+            ) : (
+              rows.map(
+                (row) => (
+                  <tr
+                    key={
+                      row.paymentId
+                    }
+                  >
+                    <td>
+                      {row.paymentDate
+                        ? formatDate(
+                            row.paymentDate
+                          )
+                        : '-'}
+                    </td>
+
+                    <td>
+                      <strong>
+                        {row.studentName ||
+                          '-'}
+                      </strong>
+                    </td>
+
+                    <td>
+                      {row.packageName ||
+                        '-'}
+
+                      {row.paymentPeriod && (
+                        <small className="report-cell-subtext">
+                          {
+                            row.paymentPeriod
+                          }
+                        </small>
+                      )}
+                    </td>
+
+                    <td>
+                      {row.teacherName ||
+                        '-'}
+                    </td>
+
+                    <td>
+                      <strong className="report-paid-amount">
+                        {formatCurrency(
+                          row.amount
+                        )}
+                      </strong>
+                    </td>
+
+                    <td>
+                      {formatCurrency(
+                        row.remainingAmount
+                      )}
+                    </td>
+
+                    <td>
+                      {row.paymentMethod ||
+                        '-'}
+                    </td>
+
+                    <td>
+                      <span
+                        className={`report-status-badge ${
+                          row.collectionStatus ===
+                          'Tamamlandı'
+                            ? 'active'
+                            : 'passive'
+                        }`}
+                      >
+                        {row.collectionStatus ||
+                          '-'}
+                      </span>
+                    </td>
+
+                    <td className="report-long-text-cell">
+                      {[
+                        row.referenceNumber,
+                        row.note
+                      ]
+                        .filter(Boolean)
+                        .join(' • ') ||
+                        '-'}
+                    </td>
+                  </tr>
+                )
+              )
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <ReportPagination
+        total={
+          total
+        }
+        page={
+          page
+        }
+        pageSize={
+          pageSize
+        }
+        loading={
+          loading
+        }
+        onPageChange={
+          setPage
+        }
+      />
+    </>
+  )
+}
+
+
+function LessonHistoryReport() {
+  const [page, setPage] =
+    useState(1)
+
+  const [pageSize, setPageSize] =
+    useState(10)
+
+  const [
+    teacherId,
+    setTeacherId
+  ] = useState('')
+
+  const [
+    studentId,
+    setStudentId
+  ] = useState('')
+
+  const [
+    status,
+    setStatus
+  ] = useState('')
+
+  const [
+    lessonType,
+    setLessonType
+  ] = useState('')
+
+  const [
+    startDate,
+    setStartDate
+  ] = useState('')
+
+  const [
+    endDate,
+    setEndDate
+  ] = useState('')
+
+  const [
+    sortOption,
+    setSortOption
+  ] = useState('newest')
+
+  const [exporting, setExporting] =
+    useState('')
+
+  const filterOptionsQuery =
+    useQuery({
+      queryKey: [
+        'reports',
+        'lesson-history',
+        'filter-options'
+      ],
+      queryFn:
+        getLessonHistoryReportFilterOptions,
+      staleTime:
+        5 * 60 * 1000,
+      gcTime:
+        REPORT_CACHE_GC_TIME
+    })
+
+  const teacherOptions =
+    filterOptionsQuery.data
+      ?.teachers || []
+
+  const studentOptions =
+    filterOptionsQuery.data
+      ?.students || []
+
+  const {
+    rows,
+    total,
+    loading,
+    error
+  } = usePagedReportQuery({
+    reportKey:
+      'lesson-history',
+    page,
+    pageSize,
+    filters: {
+      teacherId,
+      studentId,
+      status,
+      lessonType,
+      startDate,
+      endDate
+    },
+    sortOption,
+    queryFn:
+      getLessonHistoryReportPage,
+    setPage,
+    errorMessage:
+      'Ders geçmişi raporu yüklenemedi.'
+  })
+
+  const exportFilters = {
+    teacherId,
+    studentId,
+    status,
+    lessonType,
+    startDate,
+    endDate,
+    sortOption
+  }
+
+  const clearFilters = () => {
+    setTeacherId('')
+    setStudentId('')
+    setStatus('')
+    setLessonType('')
+    setStartDate('')
+    setEndDate('')
+    setSortOption('newest')
+    setPage(1)
+  }
+
+  const getLessonName = (row) =>
+    [
+      row.instrument,
+      row.packageName
+    ]
+      .filter(Boolean)
+      .join(' • ') ||
+    '-'
+
+  const exportExcel =
+    async () => {
+      if (exporting) {
+        return
+      }
+
+      setExporting('excel')
+
+      try {
+        const exportRows =
+          await getAllLessonHistoryReportRows(
+            exportFilters
+          )
+
+        if (
+          exportRows.length === 0
+        ) {
+          alert(
+            'Excel’e aktarılacak ders kaydı bulunmamaktadır.'
+          )
+
+          return
+        }
+
+        const excelModule =
+          await import('exceljs')
+
+        const ExcelJS =
+          excelModule.default ||
+          excelModule
+
+        const workbook =
+          new ExcelJS.Workbook()
+
+        const worksheet =
+          workbook.addWorksheet(
+            'Ders Geçmişi'
+          )
+
+        worksheet.columns = [
+          {
+            header: 'Tarih',
+            key: 'lessonDate',
+            width: 14
+          },
+          {
+            header: 'Gün',
+            key: 'day',
+            width: 13
+          },
+          {
+            header: 'Saat',
+            key: 'time',
+            width: 10
+          },
+          {
+            header: 'Öğretmen',
+            key: 'teacherName',
+            width: 24
+          },
+          {
+            header: 'Öğrenci / Grup',
+            key: 'studentOrGroupName',
+            width: 26
+          },
+          {
+            header: 'Ders',
+            key: 'lessonName',
+            width: 28
+          },
+          {
+            header: 'Ders Türü',
+            key: 'lessonType',
+            width: 13
+          },
+          {
+            header: 'Durum',
+            key: 'status',
+            width: 16
+          },
+          {
+            header: 'Not',
+            key: 'note',
+            width: 36
+          }
+        ]
+
+        exportRows.forEach(
+          (row) => {
+            worksheet.addRow({
+              lessonDate:
+                row.lessonDate
+                  ? formatDate(
+                      row.lessonDate
+                    )
+                  : '-',
+
+              day:
+                row.day ||
+                '-',
+
+              time:
+                row.time ||
+                '-',
+
+              teacherName:
+                row.teacherName ||
+                '-',
+
+              studentOrGroupName:
+                row.studentOrGroupName ||
+                '-',
+
+              lessonName:
+                getLessonName(
+                  row
+                ),
+
+              lessonType:
+                row.isMakeup
+                  ? 'Telafi'
+                  : 'Normal',
+
+              status:
+                getReadableLessonStatus(
+                  row.status
+                ),
+
+              note:
+                row.note ||
+                '-'
+            })
+          }
+        )
+
+        worksheet.getRow(
+          1
+        ).font = {
+          bold: true
+        }
+
+        worksheet.columns.forEach(
+          (column) => {
+            column.alignment = {
+              vertical:
+                'middle',
+
+              horizontal:
+                'center',
+
+              wrapText:
+                true
+            }
+          }
+        )
+
+        worksheet.views = [
+          {
+            state:
+              'frozen',
+
+            ySplit:
+              1
+          }
+        ]
+
+        worksheet.autoFilter = {
+          from:
+            'A1',
+
+          to:
+            'I1'
+        }
+
+        await downloadWorkbook(
+          workbook,
+          `ders-gecmisi-raporu-${getTodayKey()}.xlsx`
+        )
+      } catch (exportError) {
+        console.error(
+          'Ders geçmişi Excel hatası:',
+          exportError
+        )
+
+        alert(
+          exportError instanceof Error
+            ? exportError.message
+            : 'Excel dosyası oluşturulamadı.'
+        )
+      } finally {
+        setExporting('')
+      }
+    }
+
+  const exportPdf =
+    async () => {
+      if (exporting) {
+        return
+      }
+
+      setExporting('pdf')
+
+      try {
+        const exportRows =
+          await getAllLessonHistoryReportRows(
+            exportFilters
+          )
+
+        if (
+          exportRows.length === 0
+        ) {
+          alert(
+            'PDF’e aktarılacak ders kaydı bulunmamaktadır.'
+          )
+
+          return
+        }
+
+        const pdfMake =
+          await getPdfMake()
+
+        const headers = [
+          'Tarih',
+          'Gün',
+          'Saat',
+          'Öğretmen',
+          'Öğrenci / Grup',
+          'Ders',
+          'Tür',
+          'Durum',
+          'Not'
+        ]
+
+        const tableBody = [
+          headers.map(
+            (header) => ({
+              text:
+                header,
+
+              bold:
+                true
+            })
+          ),
+
+          ...exportRows.map(
+            (row) => [
+              row.lessonDate
+                ? formatDate(
+                    row.lessonDate
+                  )
+                : '-',
+
+              row.day ||
+                '-',
+
+              row.time ||
+                '-',
+
+              row.teacherName ||
+                '-',
+
+              row.studentOrGroupName ||
+                '-',
+
+              getLessonName(
+                row
+              ),
+
+              row.isMakeup
+                ? 'Telafi'
+                : 'Normal',
+
+              getReadableLessonStatus(
+                row.status
+              ),
+
+              row.note ||
+                '-'
+            ]
+          )
+        ]
+
+        pdfMake
+          .createPdf({
+            pageSize:
+              'A4',
+
+            pageOrientation:
+              'landscape',
+
+            pageMargins:
+              [24, 52, 24, 34],
+
+            header: {
+              margin:
+                [24, 16, 24, 0],
+
+              columns: [
+                {
+                  text:
+                    'ARTI AKADEMİ',
+
+                  bold:
+                    true,
+
+                  color:
+                    '#0B84A5'
+                },
+
+                {
+                  text:
+                    'DERS GEÇMİŞİ RAPORU',
+
+                  alignment:
+                    'right',
+
+                  bold:
+                    true
+                }
+              ]
+            },
+
+            content: [
+              {
+                table: {
+                  headerRows:
+                    1,
+
+                  widths: [
+                    56,
+                    52,
+                    36,
+                    92,
+                    100,
+                    110,
+                    44,
+                    62,
+                    '*'
+                  ],
+
+                  body:
+                    tableBody,
+
+                  dontBreakRows:
+                    true
+                },
+
+                layout: {
+                  hLineWidth: (
+                    lineIndex
+                  ) =>
+                    lineIndex === 1
+                      ? 0.8
+                      : 0.35,
+
+                  hLineColor: () =>
+                    '#C8D0D6',
+
+                  vLineWidth: () =>
+                    0,
+
+                  paddingLeft: () =>
+                    3,
+
+                  paddingRight: () =>
+                    3,
+
+                  paddingTop: () =>
+                    4,
+
+                  paddingBottom: () =>
+                    4
+                }
+              }
+            ],
+
+            defaultStyle: {
+              font:
+                'Roboto',
+
+              fontSize:
+                8,
+
+              alignment:
+                'center'
+            }
+          })
+          .download(
+            `ders-gecmisi-raporu-${getTodayKey()}.pdf`
+          )
+      } catch (exportError) {
+        console.error(
+          'Ders geçmişi PDF hatası:',
+          exportError
+        )
+
+        alert(
+          exportError instanceof Error
+            ? exportError.message
+            : 'PDF dosyası oluşturulamadı.'
+        )
+      } finally {
+        setExporting('')
+      }
+    }
+
+  return (
+    <>
+      <ReportExportButtons
+        exporting={
+          exporting
+        }
+        loading={
+          loading
+        }
+        onExcel={
+          exportExcel
+        }
+        onPdf={
+          exportPdf
+        }
+      />
+
+      <div className="report-toolbar">
+        <div className="report-filter-grid">
+          <div className="form-group">
+            <label>
+              Öğretmen
+            </label>
+
+            <select
+              value={
+                teacherId
+              }
+              onChange={(event) => {
+                setTeacherId(
+                  event.target.value
+                )
+
+                setPage(1)
+              }}
+            >
+              <option value="">
+                {filterOptionsQuery.isPending
+                  ? 'Yükleniyor...'
+                  : 'Tüm öğretmenler'}
+              </option>
+
+              {teacherOptions.map(
+                (teacher) => (
+                  <option
+                    key={
+                      teacher.id
+                    }
+                    value={
+                      teacher.id
+                    }
+                  >
+                    {teacher.name}
+                  </option>
+                )
+              )}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label>
+              Öğrenci
+            </label>
+
+            <select
+              value={
+                studentId
+              }
+              onChange={(event) => {
+                setStudentId(
+                  event.target.value
+                )
+
+                setPage(1)
+              }}
+            >
+              <option value="">
+                {filterOptionsQuery.isPending
+                  ? 'Yükleniyor...'
+                  : 'Tüm öğrenciler'}
+              </option>
+
+              {studentOptions.map(
+                (student) => (
+                  <option
+                    key={
+                      student.id
+                    }
+                    value={
+                      student.id
+                    }
+                  >
+                    {student.name}
+                  </option>
+                )
+              )}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label>
+              Durum
+            </label>
+
+            <select
+              value={
+                status
+              }
+              onChange={(event) => {
+                setStatus(
+                  event.target.value
+                )
+
+                setPage(1)
+              }}
+            >
+              <option value="">
+                Tüm durumlar
+              </option>
+
+              <option value="Yapıldı">
+                Yapıldı
+              </option>
+
+              <option value="Telafi yapıldı">
+                Telafi yapıldı
+              </option>
+
+              <option value="İptal edildi">
+                İptal edildi
+              </option>
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label>
+              Ders Türü
+            </label>
+
+            <select
+              value={
+                lessonType
+              }
+              onChange={(event) => {
+                setLessonType(
+                  event.target.value
+                )
+
+                setPage(1)
+              }}
+            >
+              <option value="">
+                Tüm dersler
+              </option>
+
+              <option value="regular">
+                Normal ders
+              </option>
+
+              <option value="makeup">
+                Telafi dersi
+              </option>
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label>
+              Başlangıç Tarihi
+            </label>
+
+            <input
+              type="date"
+              value={
+                startDate
+              }
+              max={
+                endDate ||
+                undefined
+              }
+              onChange={(event) => {
+                setStartDate(
+                  event.target.value
+                )
+
+                setPage(1)
+              }}
+            />
+          </div>
+
+          <div className="form-group">
+            <label>
+              Bitiş Tarihi
+            </label>
+
+            <input
+              type="date"
+              value={
+                endDate
+              }
+              min={
+                startDate ||
+                undefined
+              }
+              onChange={(event) => {
+                setEndDate(
+                  event.target.value
+                )
+
+                setPage(1)
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="report-toolbar-footer">
+          <button
+            type="button"
+            className="cancel-button"
+            onClick={
+              clearFilters
+            }
+          >
+            Filtreleri Temizle
+          </button>
+
+          <div className="report-toolbar-actions">
+            <select
+              value={
+                sortOption
+              }
+              onChange={(event) => {
+                setSortOption(
+                  event.target.value
+                )
+
+                setPage(1)
+              }}
+            >
+              <option value="newest">
+                En yeni ders
+              </option>
+
+              <option value="oldest">
+                En eski ders
+              </option>
+            </select>
+
+            <select
+              value={
+                pageSize
+              }
+              onChange={(event) => {
+                setPageSize(
+                  Number(
+                    event.target.value
+                  )
+                )
+
+                setPage(1)
+              }}
+            >
+              <option value="10">
+                10 kayıt
+              </option>
+
+              <option value="25">
+                25 kayıt
+              </option>
+
+              <option value="50">
+                50 kayıt
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div className="report-table-wrapper">
+        <table className="report-table">
+          <thead>
+            <tr>
+              {[
+                'Tarih',
+                'Gün',
+                'Saat',
+                'Öğretmen',
+                'Öğrenci / Grup',
+                'Ders',
+                'Ders Türü',
+                'Durum',
+                'Not'
+              ].map(
+                (header) => (
+                  <th
+                    key={
+                      header
+                    }
+                  >
+                    {header}
+                  </th>
+                )
+              )}
+            </tr>
+          </thead>
+
+          <tbody>
+            {loading ? (
+              <tr>
+                <td
+                  colSpan="9"
+                  className="empty-table"
+                >
+                  Ders geçmişi yükleniyor...
+                </td>
+              </tr>
+            ) : error ? (
+              <tr>
+                <td
+                  colSpan="9"
+                  className="empty-table"
+                >
+                  {error}
+                </td>
+              </tr>
+            ) : rows.length === 0 ? (
+              <tr>
+                <td
+                  colSpan="9"
+                  className="empty-table"
+                >
+                  Filtrelere uygun ders kaydı bulunamadı.
+                </td>
+              </tr>
+            ) : (
+              rows.map(
+                (row) => (
+                  <tr
+                    key={
+                      row.lessonId
+                    }
+                  >
+                    <td>
+                      {row.lessonDate
+                        ? formatDate(
+                            row.lessonDate
+                          )
+                        : '-'}
+                    </td>
+
+                    <td>
+                      {row.day ||
+                        '-'}
+                    </td>
+
+                    <td>
+                      <strong>
+                        {row.time ||
+                          '-'}
+                      </strong>
+                    </td>
+
+                    <td>
+                      {row.teacherName ||
+                        '-'}
+                    </td>
+
+                    <td>
+                      <strong>
+                        {row.studentOrGroupName ||
+                          '-'}
+                      </strong>
+                    </td>
+
+                    <td>
+                      {getLessonName(
+                        row
+                      )}
+                    </td>
+
+                    <td>
+                      {row.isMakeup
+                        ? 'Telafi'
+                        : 'Normal'}
+                    </td>
+
+                    <td>
+                      <span
+                        className={`report-status-badge ${
+                          row.status ===
+                          'İptal edildi'
+                            ? 'passive'
+                            : 'active'
+                        }`}
+                      >
+                        {getReadableLessonStatus(
+                          row.status
+                        )}
+                      </span>
+                    </td>
+
+                    <td className="report-long-text-cell">
+                      {row.note ||
+                        '-'}
+                    </td>
+                  </tr>
+                )
+              )
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <ReportPagination
+        total={
+          total
+        }
+        page={
+          page
+        }
+        pageSize={
+          pageSize
+        }
+        loading={
+          loading
+        }
+        onPageChange={
+          setPage
+        }
+      />
+    </>
+  )
+}
+
+
 function IncomeExpenseReport() {
   const [page, setPage] =
     useState(1)
@@ -8814,6 +10757,20 @@ function Reports() {
     )
   } else if (
     activeReport ===
+    'payment-movements'
+  ) {
+    reportContent = (
+      <PaymentMovementsReport />
+    )
+  } else if (
+    activeReport ===
+    'lesson-history'
+  ) {
+    reportContent = (
+      <LessonHistoryReport />
+    )
+  } else if (
+    activeReport ===
     'teacher-tracking'
   ) {
     reportContent = (
@@ -8878,8 +10835,9 @@ function Reports() {
           </h1>
 
           <p>
-            Öğrenci, öğretmen ve finans bilgilerini
-            ayrı raporlar üzerinden görüntüleyin.
+            Öğrenci, ders, öğretmen ve finans bilgilerini
+            tarih aralığı ve filtrelerle ayrı raporlar
+            üzerinden görüntüleyin.
           </p>
         </div>
       </section>

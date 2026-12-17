@@ -1548,3 +1548,13 @@
   .report-status-badge {
   margin-inline: auto;
 }
+
+
+/* Tablo hücresinde ikinci satır bilgi (ör. tahsilat dönemi) */
+
+.report-cell-subtext {
+  display: block;
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 12px;
+}

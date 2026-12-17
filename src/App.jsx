@@ -1745,6 +1745,25 @@ function App() {
   }
 
   /*
+   * Modül sayfalarındaki "Tümünü Raporlarda Gör" butonları
+   * Raporlar sayfasını ilgili rapor seçili olarak açar.
+   */
+  const openReport = (
+    reportId
+  ) => {
+    requestUnsavedAction(
+      () => {
+        localStorage.setItem(
+          'arti-akademi-active-report',
+          reportId
+        )
+
+        setActivePage('reports')
+      }
+    )
+  }
+
+  /*
    * =========================================================
    * ÇIKIŞ İŞLEMİ
    * =========================================================
@@ -2173,6 +2192,9 @@ function App() {
                 'lesson-status',
                 'Ders durumu işlemleri'
               )}
+              onOpenReport={
+                openReport
+              }
             />
           )
         )}
@@ -2221,6 +2243,9 @@ function App() {
                 'payments',
                 'Tahsilat işlemleri'
               )}
+              onOpenReport={
+                openReport
+              }
             />
           )
         )}
@@ -2241,6 +2266,9 @@ function App() {
               'finance',
               'Finans işlemleri'
             )}
+            onOpenReport={
+              openReport
+            }
           />
         )}
 
