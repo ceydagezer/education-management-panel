@@ -57,6 +57,14 @@ const sortGroupsByName = (items) =>
     )
   )
 
+/*
+ * Grup seçili değilken ya da öğrenciler henüz yüklenmemişken her
+ * çizimde yeni bir [] üretmek, ona bağlı useMemo/useEffect zincirini
+ * her çizimde yeniden çalıştırıp sonsuz güncelleme döngüsüne yol
+ * açıyordu. Boş liste için tek, sabit bir dizi kullanılır.
+ */
+const EMPTY_GROUP_STUDENTS = []
+
 function LessonGroups({
   specialties = [],
   teachers = [],
@@ -230,8 +238,8 @@ function LessonGroups({
 
   const groupStudents =
     selectedGroupId
-      ? (groupStudentsQuery.data ?? [])
-      : []
+      ? (groupStudentsQuery.data ?? EMPTY_GROUP_STUDENTS)
+      : EMPTY_GROUP_STUDENTS
 
   const groupStudentsLoading =
     Boolean(selectedGroupId) &&
