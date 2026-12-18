@@ -1,5 +1,3 @@
-import academyLogo from '../assets/LOGO.JPG'
-
 function Login({
   email,
   password,
@@ -13,17 +11,9 @@ function Login({
     <div className="login-page">
       <div className="login-card">
         <div className="login-brand">
-          <div className="login-logo-frame">
-            <img
-              src={academyLogo}
-              alt="Artı Bilim ve Sanat Akademisi"
-              className="login-logo-image"
-            />
-          </div>
-
           <div className="login-brand-text">
             <h1>
-              Artı Bilim ve Sanat Akademisi
+              Eğitim Yönetim Paneli
             </h1>
 
             <p>
@@ -43,7 +33,7 @@ function Login({
           <input
             id="login-email"
             type="email"
-            placeholder="ornek@artibilimsanat.com"
+            placeholder="ornek@kurum.com"
             value={email}
             onChange={(event) =>
               setEmail(event.target.value)

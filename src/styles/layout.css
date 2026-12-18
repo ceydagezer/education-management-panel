@@ -78,6 +78,26 @@
   padding: 0 1px;
 }
 
+/* Genel panel simgesi (kurum logosu yerine) */
+
+.brand-mark {
+  display: flex;
+
+  flex: 0 0 48px;
+
+  width: 48px;
+  height: 48px;
+
+  align-items: center;
+  justify-content: center;
+
+  color: #0369a1;
+
+  background: #e0f2fe;
+
+  border-radius: 50%;
+}
+
 .brand-logo-frame {
   position: relative;
 
@@ -465,6 +485,24 @@
     align-items: center;
 
     gap: 10px;
+  }
+
+  .mobile-topbar-mark {
+    display: flex;
+
+    flex: 0 0 30px;
+
+    width: 30px;
+    height: 30px;
+
+    align-items: center;
+    justify-content: center;
+
+    color: #0369a1;
+
+    background: #e0f2fe;
+
+    border-radius: 50%;
   }
 
   .mobile-topbar-logo {

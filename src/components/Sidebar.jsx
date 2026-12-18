@@ -1,4 +1,3 @@
-import academyLogo from '../assets/LOGO.JPG'
 
 import { useEffect, useState } from 'react'
 
@@ -182,13 +181,17 @@ function Sidebar({
         </button>
 
         <div className="mobile-topbar-title">
-          <img
-            src={academyLogo}
-            alt=""
-            className="mobile-topbar-logo"
-          />
+          <span
+            className="mobile-topbar-mark"
+            aria-hidden="true"
+          >
+            <GraduationCap
+              size={18}
+              strokeWidth={2}
+            />
+          </span>
           <span>
-            {activeItem?.label || 'Artı Akademi'}
+            {activeItem?.label || 'Eğitim Yönetimi'}
           </span>
         </div>
       </header>
@@ -208,16 +211,18 @@ function Sidebar({
         aria-label="Ana menü"
       >
         <div className="brand">
-          <div className="brand-logo-frame">
-            <img
-              src={academyLogo}
-              alt="Artı Akademi"
-              className="brand-logo-image"
+          <div
+            className="brand-mark"
+            aria-hidden="true"
+          >
+            <GraduationCap
+              size={24}
+              strokeWidth={2}
             />
           </div>
 
           <div className="brand-text">
-            <h2>Artı Akademi</h2>
+            <h2>Eğitim Yönetimi</h2>
             <p>Yönetici Paneli</p>
           </div>
 
