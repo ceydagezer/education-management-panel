@@ -1144,7 +1144,7 @@ function StudentTrackingReport({
               columns: [
                 {
                   text:
-                    t('ARTI AKADEMİ'),
+                    t('EĞİTİM YÖNETİM PANELİ'),
 
                   bold: true,
 
@@ -2030,7 +2030,7 @@ function StudentPaymentReport() {
               columns: [
                 {
                   text:
-                    t('ARTI AKADEMİ'),
+                    t('EĞİTİM YÖNETİM PANELİ'),
 
                   bold: true,
 
@@ -3334,7 +3334,7 @@ function TeacherTrackingReport() {
               columns: [
                 {
                   text:
-                    t('ARTI AKADEMİ'),
+                    t('EĞİTİM YÖNETİM PANELİ'),
 
                   bold: true,
 
@@ -4899,7 +4899,7 @@ function TeacherEarningsReport() {
               columns: [
                 {
                   text:
-                    t('ARTI AKADEMİ'),
+                    t('EĞİTİM YÖNETİM PANELİ'),
 
                   bold: true,
 
@@ -6057,7 +6057,7 @@ function TeacherPaymentsReport() {
               columns: [
                 {
                   text:
-                    t('ARTI AKADEMİ'),
+                    t('EĞİTİM YÖNETİM PANELİ'),
 
                   bold: true,
 
@@ -6859,7 +6859,7 @@ function StaffPaymentsReport() {
               columns: [
                 {
                   text:
-                    t('ARTI AKADEMİ'),
+                    t('EĞİTİM YÖNETİM PANELİ'),
 
                   bold:
                     true,
@@ -7917,7 +7917,7 @@ function PaymentMovementsReport() {
               columns: [
                 {
                   text:
-                    t('ARTI AKADEMİ'),
+                    t('EĞİTİM YÖNETİM PANELİ'),
 
                   bold:
                     true,
@@ -8870,7 +8870,7 @@ function LessonHistoryReport() {
               columns: [
                 {
                   text:
-                    t('ARTI AKADEMİ'),
+                    t('EĞİTİM YÖNETİM PANELİ'),
 
                   bold:
                     true,
@@ -10401,7 +10401,7 @@ function IncomeExpenseReport() {
               columns: [
                 {
                   text:
-                    t('ARTI AKADEMİ'),
+                    t('EĞİTİM YÖNETİM PANELİ'),
 
                   bold:
                     true,

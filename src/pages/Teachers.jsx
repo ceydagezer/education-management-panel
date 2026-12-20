@@ -1282,7 +1282,7 @@ try {
       margin: [40, 10, 40, 0],
       columns: [
         {
-          text: t('Artı Akademi - Kurum içi öğretmen bilgi formu'),
+          text: t('Eğitim Yönetim Paneli - Kurum içi öğretmen bilgi formu'),
           color: '#94A3B8',
           fontSize: 7.5
         },
@@ -1300,7 +1300,7 @@ try {
           {
             stack: [
               {
-                text: t('ARTI AKADEMİ - BİLİM SANAT'),
+                text: t('EĞİTİM YÖNETİM PANELİ'),
                 color: '#0F766E',
                 bold: true,
                 fontSize: 10

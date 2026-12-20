@@ -2452,10 +2452,10 @@ function Students({
         new ExcelJS.Workbook()
 
       workbook.creator =
-        t('Artı Akademi - Bilim Sanat')
+        t('Eğitim Yönetim Paneli')
 
       workbook.company =
-        t('Artı Akademi - Bilim Sanat')
+        t('Eğitim Yönetim Paneli')
 
       workbook.subject =
         t('Aktif Öğrenci Listesi')
@@ -2509,7 +2509,7 @@ function Students({
         worksheet.getCell('A1')
 
       titleCell.value =
-        t('ARTI AKADEMİ - AKTİF ÖĞRENCİ LİSTESİ')
+        t('EĞİTİM YÖNETİM PANELİ - AKTİF ÖĞRENCİ LİSTESİ')
 
       titleCell.font = {
         name: 'Calibri',
@@ -2640,9 +2640,9 @@ function Students({
       )
 
       worksheet.headerFooter.oddFooter =
-        '&LArtı Akademi - Bilim Sanat' +
-        '&CSayfa &P / &N' +
-        '&RAktif Öğrenci Listesi'
+        '&L' + t('Eğitim Yönetim Paneli') +
+        '&C' + t('Sayfa') + ' &P / &N' +
+        '&R' + t('Aktif Öğrenci Listesi')
 
       const buffer =
         await workbook.xlsx.writeBuffer()
@@ -3120,13 +3120,13 @@ function Students({
                   width: '*',
                   stack: [
                     {
-                      text: t('ARTI AKADEMİ'),
+                      text: t('EĞİTİM YÖNETİM PANELİ'),
                       color: '#0F766E',
                       bold: true,
                       fontSize: 12
                     },
                     {
-                      text: t('BİLİM SANAT ÖĞRENCİ YÖNETİM SİSTEMİ'),
+                      text: t('ÖĞRENCİ BİLGİ FORMU'),
                       color: '#64748B',
                       fontSize: 7,
                       characterSpacing: 0.4,
