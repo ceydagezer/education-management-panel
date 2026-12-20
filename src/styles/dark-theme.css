@@ -3375,6 +3375,15 @@
   color: #e1aba5;
 }
 
+:root[data-theme='dark'] .schedule-weekly-card .table-head {
+  border-radius: 10px 10px 0 0;
+}
+
+:root[data-theme='dark'] .schedule-weekly-filters {
+  border-top: 1px solid #1b1e23;
+  border-bottom: 1px solid #1b1e23;
+}
+
 /* styles/status.css */
 
 :root[data-theme='dark'] .status-filter-grid {

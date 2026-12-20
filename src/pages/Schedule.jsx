@@ -125,6 +125,27 @@ function Schedule({
   const [isSavingLesson, setIsSavingLesson] = useState(false)
   const [deletingLessonId, setDeletingLessonId] = useState(null)
 
+  // Yeni ders formu açılır pencerede gösterilir
+  const [isLessonModalOpen, setIsLessonModalOpen] = useState(false)
+
+  useEffect(() => {
+    if (!isLessonModalOpen) {
+      return undefined
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !isSavingLesson) {
+        setIsLessonModalOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isLessonModalOpen, isSavingLesson])
+
   /*
    * Program ekranından çıkıp geri dönüldüğünde grup/katılımcı
    * verilerini yeniden boş loading durumuna düşürme. Son gerçek veri
@@ -1255,6 +1276,7 @@ function Schedule({
       })
       setLessonStudentSearch('')
       setShowLessonStudentSuggestions(false)
+      setIsLessonModalOpen(false)
     } catch (error) {
       console.error(
         'Ders planı kaydetme hatası:',
@@ -1340,26 +1362,44 @@ function Schedule({
             {t('Bireysel öğrenciler veya kayıtlı ders grupları için haftalık program oluşturun.')}
           </p>
         </div>
-
-        <button className="manage-button" type="button">
-          {scheduleLoading ||
-          groupLinksLoading
-            ? t('— ders')
-            : t('{0} ders', lessonPlans.length)}
-        </button>
       </section>
 
-      <section className="schedule-layout">
+      {isLessonModalOpen && (
+      <div
+        className="payment-edit-modal-backdrop"
+        role="presentation"
+        onMouseDown={(event) => {
+          if (
+            event.target === event.currentTarget &&
+            !isSavingLesson
+          ) {
+            setIsLessonModalOpen(false)
+          }
+        }}
+      >
         <form
-          className="schedule-form-card compact-schedule-form"
+          className="schedule-form-card compact-schedule-form payment-edit-modal schedule-lesson-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="schedule-lesson-modal-title"
           onSubmit={handleLessonSubmit}
         >
-          <div className="schedule-card-heading">
+          <div className="schedule-card-heading schedule-lesson-modal-heading">
             <div>
               <span>{t('Yeni Kayıt')}</span>
-              <h2>{t('Yeni Ders Ekle')}</h2>
+              <h2 id="schedule-lesson-modal-title">{t('Yeni Ders Ekle')}</h2>
               <p>{t('Bireysel öğrenci veya kayıtlı grup seçerek uygun ders saatini belirleyin.')}</p>
             </div>
+
+            <button
+              type="button"
+              className="payment-modal-close-button"
+              onClick={() => setIsLessonModalOpen(false)}
+              disabled={isSavingLesson}
+              aria-label={t('Pencereyi kapat')}
+            >
+              ×
+            </button>
           </div>
 
           <div className="form-grid schedule-form-grid">
@@ -1767,7 +1807,7 @@ function Schedule({
                       </p>
                     ) : (
                       <p className="manual-time-status available">
-                        {getSelectedTimeRange()} uygun.
+                        {t('{0} uygun.', getSelectedTimeRange())}
                       </p>
                     )}
 
@@ -1820,11 +1860,37 @@ function Schedule({
             </button>
           </div>
         </form>
+      </div>
+      )}
 
-      </section>
+      <section className="weekly-schedule-card schedule-weekly-card">
+        <div className="table-head">
+          <div>
+            <h2>{t('Haftalık Ders Programı')}</h2>
+            <p>
+              {t('Tüm dersleri haftalık tablo olarak görüntüleyin. Öğretmen veya öğrenciye göre filtreleyebilirsiniz.')}
+            </p>
+          </div>
 
-      <section className="lesson-table-card schedule-filter-card">
-        <div className="schedule-filter-grid">
+          <div className="schedule-weekly-actions">
+            <span className="lesson-count">
+              {scheduleLoading ||
+              groupLinksLoading
+                ? t('— ders')
+                : t('{0} ders', filteredLessonPlans.length)}
+            </span>
+
+            <button
+              type="button"
+              className="save-button"
+              onClick={() => setIsLessonModalOpen(true)}
+            >
+              {t('+ Yeni Ders Ekle')}
+            </button>
+          </div>
+        </div>
+
+        <div className="schedule-filter-grid schedule-weekly-filters">
           <div className="form-group">
             <label>{t('Öğretmene Göre Filtrele')}</label>
             <select
@@ -1936,23 +2002,6 @@ function Schedule({
               {t('Filtreleri Temizle')}
             </button>
           </div>
-        </div>
-      </section>
-
-      <section className="weekly-schedule-card schedule-weekly-card">
-        <div className="table-head">
-          <div>
-            <h2>{t('Haftalık Ders Programı')}</h2>
-            <p>
-              {t('Tüm dersleri haftalık tablo olarak görüntüleyin. Öğretmen veya öğrenciye göre filtreleyebilirsiniz.')}
-            </p>
-          </div>
-
-          <button className="lesson-count" type="button">
-            {scheduleLoading
-              ? t('— ders')
-              : t('{0} ders', filteredLessonPlans.length)}
-          </button>
         </div>
 
         <div className="weekly-table-wrapper schedule-weekly-wrapper">

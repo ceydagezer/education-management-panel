@@ -1483,3 +1483,63 @@
     min-width: 0;
   }
 }
+
+/* =========================================================
+   TEK KART DÜZENİ
+   Filtreler haftalık programın kartında, tablonun hemen üstünde;
+   yeni ders formu açılır pencerede.
+   ========================================================= */
+
+.schedule-weekly-card {
+  overflow: visible;
+}
+
+.schedule-weekly-card .table-head {
+  border-radius: 20px 20px 0 0;
+}
+
+.schedule-weekly-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.schedule-weekly-actions .lesson-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.schedule-weekly-filters {
+  position: relative;
+  z-index: 5;
+  padding: 16px 26px 20px;
+  border-top: 1px solid #edf2f7;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.schedule-lesson-modal {
+  width: min(960px, 100%);
+}
+
+.schedule-lesson-modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+@media (max-width: 760px) {
+  .schedule-weekly-card .table-head {
+    flex-wrap: wrap;
+  }
+
+  .schedule-weekly-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .schedule-weekly-filters {
+    padding: 14px 16px 16px;
+  }
+}
