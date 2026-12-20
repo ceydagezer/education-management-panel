@@ -6,6 +6,9 @@ import App from './App.jsx'
 import FeedbackHost from './components/FeedbackHost'
 // Ortak tablo hizalaması: sayfa CSS'lerinden sonra yüklenmeli
 import './styles/tables.css'
+// Açık/koyu tema: scripts/generate-themes.mjs ile üretilir
+import './styles/light-theme.css'
+import './styles/dark-theme.css'
 import { queryClient } from './lib/queryClient'
 
 createRoot(document.getElementById('root')).render(

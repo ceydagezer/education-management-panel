@@ -252,3 +252,50 @@
     font-size: 24px;
   }
 }
+
+
+/* =========================================================
+   TEMA SEÇİMİ
+   ========================================================= */
+
+.login-card {
+  position: relative;
+}
+
+.preference-controls-compact {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+
+  display: flex;
+
+  gap: 8px;
+}
+
+.preference-controls-compact button {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  padding: 7px 10px;
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  background: #f1f5f9;
+
+  border: none;
+  border-radius: 10px;
+
+  cursor: pointer;
+}
+
+.preference-controls-compact button:hover {
+  color: #0369a1;
+
+  background: #e0f2fe;
+}

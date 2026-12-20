@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "db:schema": "powershell -ExecutionPolicy Bypass -File scripts/dump-schema.ps1",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "theme:generate": "node scripts/generate-themes.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.7",

@@ -631,3 +631,28 @@
     animation: none;
   }
 }
+
+
+/* =========================================================
+   TEMA SEÇİMİ
+   ========================================================= */
+
+.preference-controls {
+  display: flex;
+
+  flex-direction: column;
+  flex-shrink: 0;
+
+  gap: 4px;
+
+  margin-top: 12px;
+  padding-top: 12px;
+
+  border-top: 1px solid #e2e8f0;
+}
+
+.preference-button:hover {
+  color: #0ea5e9;
+
+  background: #f1f5f9;
+}

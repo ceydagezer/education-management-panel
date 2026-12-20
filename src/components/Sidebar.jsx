@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import PreferenceControls from './PreferenceControls'
 
 import {
   Home,
@@ -301,6 +302,10 @@ function Sidebar({
             )
           })}
         </nav>
+
+        <PreferenceControls
+          collapsed={collapsed}
+        />
 
         <button
           type="button"

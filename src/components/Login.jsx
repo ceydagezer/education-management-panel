@@ -1,3 +1,5 @@
+import PreferenceControls from './PreferenceControls'
+
 function Login({
   email,
   password,
@@ -10,6 +12,8 @@ function Login({
   return (
     <div className="login-page">
       <div className="login-card">
+        <PreferenceControls variant="compact" />
+
         <div className="login-brand">
           <div className="login-brand-text">
             <h1>
