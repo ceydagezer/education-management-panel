@@ -53,6 +53,7 @@ import LessonStatusTracking from './pages/LessonStatusTracking'
 import LessonGroups from './pages/LessonGroups'
 import Reports from './pages/Reports'
 import UserManagement from './pages/UserManagement'
+import StaffMembers from './pages/StaffMembers'
 
 
 import { notify } from './lib/feedback'
@@ -68,8 +69,15 @@ const VALID_PAGES = [
   'payments',
   'finance',
   'reports',
-  'user-management'
+  'user-management',
+  'staff'
 ]
+
+// Yalnız admin kullanıcıların açabileceği sayfalar
+const ADMIN_ONLY_PAGES = new Set([
+  'user-management',
+  'staff'
+])
 
 const FULL_STUDENT_DATA_PAGES = new Set([])
 
@@ -1450,7 +1458,7 @@ function App() {
     }
 
     if (
-      activePage === 'user-management' &&
+      ADMIN_ONLY_PAGES.has(activePage) &&
       !isAdmin
     ) {
       setActivePage('dashboard')
@@ -1780,7 +1788,7 @@ function App() {
     page
   ) => {
     if (
-      page === 'user-management' &&
+      ADMIN_ONLY_PAGES.has(page) &&
       !isAdmin
     ) {
       return
@@ -2324,6 +2332,7 @@ function App() {
             onOpenReport={
               openReport
             }
+            isAdmin={isAdmin}
           />
         )}
 
@@ -2333,7 +2342,14 @@ function App() {
           specialties={specialties}
           packages={packages}
           teachers={teachers}
+          isAdmin={isAdmin}
         />
+      )}
+
+      {activePage ===
+        'staff' &&
+        isAdmin && (
+        <StaffMembers />
       )}
 
       {activePage ===

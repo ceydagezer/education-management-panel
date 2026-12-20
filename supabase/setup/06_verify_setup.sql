@@ -84,7 +84,18 @@ with checks(sira, kontrol, dosya, ok, detay) as (
     (12, 'En az bir admin kullanıcı', '05_make_admin.sql',
       exists (select 1 from public.user_roles where role = 'admin'),
       (select string_agg(u.email || ' (' || r.role || ')', ', ')
-         from auth.users u left join public.user_roles r on r.user_id = u.id))
+         from auth.users u left join public.user_roles r on r.user_id = u.id)),
+
+    (13, 'Personel kartları (yalnız admin) ve ödeme bağlantısı', '07_staff_members.sql',
+      to_regclass('public.staff_members') is not null
+        and exists (select 1 from information_schema.columns
+                    where table_schema = 'public' and table_name = 'staff_payments'
+                      and column_name = 'staff_member_id')
+        and (select count(*) from pg_policies
+              where schemaname = 'public' and tablename = 'staff_members'
+                and policyname like 'staff_members_admin_%') = 3,
+      case when to_regclass('public.staff_members') is not null
+        then (select count(*) from public.staff_members)::text || ' personel' end)
 )
 select
   sira,

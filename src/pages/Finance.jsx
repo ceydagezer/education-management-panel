@@ -84,7 +84,8 @@ function Finance({
   setOtherIncomes = () => {},
   setExpenses = () => {},
   unsavedChanges,
-  onOpenReport
+  onOpenReport,
+  isAdmin = false
 }) {
   const today = getTodayKey()
 
@@ -110,7 +111,7 @@ function Finance({
     'staff-payments'
   ]
 
-  const [activeTab, setActiveTab] = useState(() => {
+  const [storedActiveTab, setActiveTab] = useState(() => {
     const savedTab = localStorage.getItem(
       'arti-akademi-finance-active-tab'
     )
@@ -122,9 +123,20 @@ function Finance({
   useEffect(() => {
     localStorage.setItem(
       'arti-akademi-finance-active-tab',
-      activeTab
+      storedActiveTab
     )
-  }, [activeTab])
+  }, [storedActiveTab])
+
+  /*
+   * Personel ödemeleri maaş bilgisi içerir: yalnız admin. Rol henüz
+   * yüklenmemişken kayıtlı sekme silinmesin diye yalnız ekranda
+   * genel bakışa düşülür.
+   */
+  const activeTab =
+    !isAdmin &&
+    storedActiveTab === 'staff-payments'
+      ? 'overview'
+      : storedActiveTab
 
 
   const [showIncomeForm, setShowIncomeForm] = useState(false)
@@ -3076,6 +3088,7 @@ useEffect(() => {
           {t('Öğretmen Ödemeleri')}
         </button>
 
+        {isAdmin && (
         <button
           type="button"
           className={activeTab === 'staff-payments' ? 'active' : ''}
@@ -3085,6 +3098,7 @@ useEffect(() => {
         >
           {t('Personel Ödemeleri')}
         </button>
+        )}
       </nav>
 
       {activeTab === 'overview' && renderOverview()}
@@ -3094,7 +3108,6 @@ useEffect(() => {
 
       {activeTab === 'staff-payments' && (
         <StaffPaymentsPanel
-          unsavedChanges={unsavedChanges}
           onOpenReport={onOpenReport}
           onChanged={() =>
             setStaffPaymentReloadKey(

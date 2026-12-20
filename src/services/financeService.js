@@ -449,6 +449,14 @@ function getFinanceErrorMessage(
   fallbackMessage
 ) {
   if (
+    /staff_member_id.*(does not exist|could not find|schema cache)/i.test(
+      String(error?.message || '')
+    )
+  ) {
+    return t('Personel kartları için veritabanı güncellemesi (07_staff_members.sql) henüz çalıştırılmamış.')
+  }
+
+  if (
     typeof navigator !==
       'undefined' &&
     !navigator.onLine
@@ -1446,6 +1454,7 @@ export async function cancelTeacherPayment(
 
 const staffPaymentSelect = `
   id,
+  staff_member_id,
   staff_name,
   role_title,
   payment_type,
@@ -1464,6 +1473,7 @@ const staffPaymentSelect = `
 function mapStaffPaymentFromDb(row) {
   return {
     id: row.id,
+    staffMemberId: row.staff_member_id || null,
     staffName: row.staff_name || '',
     roleTitle: row.role_title || '',
     paymentType: row.payment_type || '',
@@ -1728,6 +1738,11 @@ export async function createStaffPayment(
   } = await supabase
     .from('staff_payments')
     .insert({
+      // Personel kartı; ad ve görev o anki hâliyle ayrıca saklanır
+      staff_member_id:
+        cleanOptionalText(
+          form.staffMemberId
+        ),
       staff_name: staffName,
       role_title: roleTitle,
       payment_type: paymentType,

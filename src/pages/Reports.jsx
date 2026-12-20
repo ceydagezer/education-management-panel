@@ -48,6 +48,7 @@ import '../styles/reports.css'
 
 import { notify } from '../lib/feedback'
 import { t, getLocale } from '../i18n'
+import { formatPeriodLabel } from '../services/staffService'
 const LESSON_GROUPS_QUERY_KEY = [
   'lesson-groups',
   'list',
@@ -309,6 +310,11 @@ const reportGroups = [
 const reportTabs = reportGroups.flatMap(
   (group) => group.items
 )
+
+// Maaş bilgisi içeren raporlar: yalnız admin
+const ADMIN_ONLY_REPORTS = new Set([
+  'staff-payments'
+])
 
 function getReadableGender(gender) {
   const normalizedGender =
@@ -6611,8 +6617,9 @@ function StaffPaymentsReport() {
                 '-',
 
               paymentPeriod:
-                row.paymentPeriod ||
-                '-',
+                row.paymentPeriod
+                  ? formatPeriodLabel(row.paymentPeriod)
+                  : '-',
 
               paymentDate:
                 row.paymentDate
@@ -6816,8 +6823,9 @@ function StaffPaymentsReport() {
               t(row.paymentType) ||
                 '-',
 
-              row.paymentPeriod ||
-                '-',
+              row.paymentPeriod
+                ? formatPeriodLabel(row.paymentPeriod)
+                : '-',
 
               row.paymentDate
                 ? formatDate(
@@ -7402,8 +7410,9 @@ function StaffPaymentsReport() {
                           'center'
                       }}
                     >
-                      {row.paymentPeriod ||
-                        '-'}
+                      {row.paymentPeriod
+                        ? formatPeriodLabel(row.paymentPeriod)
+                        : '-'}
                     </td>
 
                     <td
@@ -9410,6 +9419,16 @@ function LessonHistoryReport() {
 }
 
 
+/*
+ * Gelir-gider satır başlığı: personel ödemesinde başlık ödeme türüdür
+ * (Maaş, Avans...) ve çevrilir; diğer kayıtlarda kullanıcının yazdığı
+ * başlık olduğu gibi gösterilir.
+ */
+const getIncomeExpenseTitle = (row) =>
+  row.sourceType === 'staff-payment'
+    ? t(row.title || '')
+    : row.title
+
 function IncomeExpenseReport() {
   const [page, setPage] =
     useState(1)
@@ -9893,7 +9912,7 @@ function IncomeExpenseReport() {
                   '-',
 
                 title:
-                  row.title ||
+                  getIncomeExpenseTitle(row) ||
                   '-',
 
                 category:
@@ -10171,12 +10190,12 @@ function IncomeExpenseReport() {
 
                 row.description
                   ? `${
-                      row.title ||
+                      getIncomeExpenseTitle(row) ||
                       '-'
                     } — ${
                       row.description
                     }`
-                  : row.title ||
+                  : getIncomeExpenseTitle(row) ||
                     '-',
 
                 t(row.category) ||
@@ -10973,7 +10992,7 @@ function IncomeExpenseReport() {
                       }}
                     >
                       <strong>
-                        {row.title ||
+                        {getIncomeExpenseTitle(row) ||
                           '-'}
                       </strong>
                     </td>
@@ -11069,10 +11088,11 @@ function IncomeExpenseReport() {
 function Reports({
   specialties = [],
   packages = [],
-  teachers = []
+  teachers = [],
+  isAdmin = false
 }) {
   const [
-    activeReport,
+    storedActiveReport,
     setActiveReport
   ] = useState(() => {
     const savedReport =
@@ -11091,9 +11111,27 @@ function Reports({
   useEffect(() => {
     localStorage.setItem(
       'arti-akademi-active-report',
-      activeReport
+      storedActiveReport
     )
-  }, [activeReport])
+  }, [storedActiveReport])
+
+  // Rol yüklenmeden kayıtlı seçim silinmesin: yalnız ekranda değişir
+  const activeReport =
+    !isAdmin &&
+    ADMIN_ONLY_REPORTS.has(storedActiveReport)
+      ? 'student-tracking'
+      : storedActiveReport
+
+  const visibleReportGroups = reportGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) =>
+          isAdmin ||
+          !ADMIN_ONLY_REPORTS.has(item.id)
+      )
+    }))
+    .filter((group) => group.items.length > 0)
 
   const selectedReport =
     reportTabs.find(
@@ -11207,7 +11245,7 @@ function Reports({
       </section>
 
       <section className="reports-navigation-card">
-        {reportGroups.map(
+        {visibleReportGroups.map(
           (group) => (
             <div
               className="reports-navigation-group"

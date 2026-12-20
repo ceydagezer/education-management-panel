@@ -14,11 +14,20 @@ içermez.
 | `04b_reset_sample_data.sql` | Örnek verileri temizler |
 | `05_make_admin.sql` | İlk kullanıcıyı admin yapma |
 | `06_verify_setup.sql` | Kurulum kontrol listesi (hiçbir şeyi değiştirmez) |
+| `07_staff_members.sql` | Personel kartları: personeller bir kez tanımlanır, ödemeler karta bağlanır; maaş bilgileri yalnız admin'e açık |
 
 ## Sıfırdan kurulum
 
 SQL Editor'de her dosyayı ayrı sorgu olarak, sırayla çalıştırın:
-`01` → `02` → `03` → `04` → (Auth'ta kullanıcı oluşturun) → `05` → `06`.
+`01` → `02` → `03` → `04` → (Auth'ta kullanıcı oluşturun) → `05` → `07` → `06`.
+
+## Mevcut kuruluma personel kartlarını ekleme
+
+Kurulumu daha önce yapılmış bir projede yalnızca `07_staff_members.sql`
+çalıştırılır, ardından `06_verify_setup.sql` ile 13. satır kontrol edilir.
+Mevcut personel ödemelerindeki kişiler (ad + görev) personel kartına
+dönüştürülür; maaş ve maaş günü en son "Maaş" ödemesinden alınır. Hiçbir
+kayıt silinmez, `staff_payments` erişim kuralları değişmez.
 
 ## `panel-guncellemeleri` kurulumundan geçiş
 
@@ -26,7 +35,8 @@ O dalın kurulumu (01, 02_frontend_compat, 03, 04) yapılmış bir projede yaln�
 şunlar gerekir:
 
 1. `02_post_dump_migrations.sql`
-2. `06_verify_setup.sql` — 12 satırın hepsi `TAMAM` olmalı
+2. `07_staff_members.sql`
+3. `06_verify_setup.sql` — 13 satırın hepsi `TAMAM` olmalı
 
 Örnek veriler korunur. `02_frontend_compat.sql`'in verdiği tahsilat silme
 yetkisi bu adımda kaldırılır; teslim sürümünde tahsilatlar silinmez, gerekçeyle

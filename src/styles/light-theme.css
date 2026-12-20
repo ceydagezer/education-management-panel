@@ -3420,6 +3420,110 @@
   border-bottom: 1px solid #e2ded4;
 }
 
+/* styles/staff.css */
+
+:root[data-theme='light'] .staff-summary > div {
+  background: #fcfbf9;
+  border: 1px solid #e2ded4;
+  border-radius: 6px;
+}
+
+:root[data-theme='light'] .staff-summary span {
+  color: #485464;
+}
+
+:root[data-theme='light'] .staff-summary strong {
+  color: #18273a;
+}
+
+:root[data-theme='light'] .staff-summary strong.attention {
+  color: #775823;
+}
+
+:root[data-theme='light'] .staff-filters {
+  border-top: 1px solid #e2ded4;
+  border-bottom: 1px solid #e2ded4;
+}
+
+:root[data-theme='light'] .staff-filters label,
+:root[data-theme='light'] .staff-member-form label,
+:root[data-theme='light'] .staff-payment-form label {
+  color: #334255;
+}
+
+:root[data-theme='light'] .staff-filters input,
+:root[data-theme='light'] .staff-filters select,
+:root[data-theme='light'] .staff-member-form input,
+:root[data-theme='light'] .staff-member-form textarea,
+:root[data-theme='light'] .staff-payment-form input,
+:root[data-theme='light'] .staff-payment-form select,
+:root[data-theme='light'] .staff-payment-form textarea {
+  color: #18273a;
+  background: #fcfbf9;
+  border: 1px solid #e2ded4;
+}
+
+:root[data-theme='light'] .staff-filters input:focus,
+:root[data-theme='light'] .staff-filters select:focus,
+:root[data-theme='light'] .staff-member-form input:focus,
+:root[data-theme='light'] .staff-member-form textarea:focus,
+:root[data-theme='light'] .staff-payment-form input:focus,
+:root[data-theme='light'] .staff-payment-form select:focus,
+:root[data-theme='light'] .staff-payment-form textarea:focus {
+  border-color: #2e4b70;
+  box-shadow: 0 0 0 3px rgba(46, 75, 112, 0.12);
+}
+
+:root[data-theme='light'] .staff-field-hint {
+  color: #775823;
+}
+
+:root[data-theme='light'] .staff-modal-message.error {
+  color: #7a3129;
+  background: #fbf6f5;
+}
+
+:root[data-theme='light'] .staff-salary-info {
+  background: #fcfbf9;
+  border: 1px solid #e2ded4;
+}
+
+:root[data-theme='light'] .staff-salary-info span {
+  color: #485464;
+}
+
+:root[data-theme='light'] .staff-salary-info strong {
+  color: #18273a;
+}
+
+:root[data-theme='light'] .staff-name {
+  color: #18273a;
+}
+
+:root[data-theme='light'] .staff-inactive-badge {
+  color: #485464;
+  background: #fcfbf9;
+}
+
+:root[data-theme='light'] .staff-row-inactive td {
+  color: #9da5af;
+}
+
+:root[data-theme='light'] .staff-salary-status.paid {
+  color: #2d5f3f;
+  background: #e4f4ea;
+}
+
+:root[data-theme='light'] .staff-salary-status.partial {
+  color: #775823;
+  background: #f3ede2;
+}
+
+:root[data-theme='light'] .staff-salary-status.unpaid {
+  color: #7a3129;
+  background: #f6ebea;
+}
+
 /* styles/status.css */
 
 :root[data-theme='light'] .status-filter-grid {

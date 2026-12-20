@@ -6,6 +6,7 @@ import {
   Home,
   Users,
   GraduationCap,
+  Briefcase,
   Layers,
   CalendarDays,
   ClipboardCheck,
@@ -37,6 +38,13 @@ const menuItems = [
     id: 'teachers',
     label: t('Öğretmenler'),
     icon: GraduationCap
+  },
+  {
+    // Maaş bilgisi içerir: yalnız admin
+    id: 'staff',
+    label: t('Personeller'),
+    icon: Briefcase,
+    adminOnly: true
   },
   {
     id: 'lesson-groups',
@@ -117,7 +125,7 @@ function Sidebar({
 
   const visibleMenuItems = isAdmin
     ? [...menuItems, adminMenuItem]
-    : menuItems
+    : menuItems.filter((item) => !item.adminOnly)
 
   const activeItem =
     visibleMenuItems.find(
