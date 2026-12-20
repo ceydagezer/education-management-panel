@@ -1941,6 +1941,46 @@
   background: #f2f1ed;
 }
 
+/* styles/modal.css */
+
+:root[data-theme='light'] .form-modal-backdrop {
+  background: rgba(17, 27, 40, 0.45);
+}
+
+:root[data-theme='light'] .form-modal {
+  background: #fcfbf9;
+  border: 1px solid #e2ded4;
+  border-radius: 6px;
+  box-shadow: 0 12px 32px rgba(20, 25, 31, 0.14);
+}
+
+:root[data-theme='light'] .form-modal-heading {
+  border-bottom: 1px solid #e2ded4;
+}
+
+:root[data-theme='light'] .form-modal-heading span {
+  color: #2a4467;
+}
+
+:root[data-theme='light'] .form-modal-heading h2 {
+  color: #18273a;
+}
+
+:root[data-theme='light'] .form-modal-heading p {
+  color: #485464;
+}
+
+:root[data-theme='light'] .form-modal-close {
+  color: #3c4959;
+  background: #fcfbf9;
+  border: 1px solid #e2ded4;
+}
+
+:root[data-theme='light'] .form-modal-close:hover:not(:disabled) {
+  color: #18273a;
+  background: #fcfbf9;
+}
+
 /* styles/packages.css */
 
 :root[data-theme='light'] .delete-button {

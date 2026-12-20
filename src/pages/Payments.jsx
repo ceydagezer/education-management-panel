@@ -47,6 +47,7 @@ import {
   notify,
   promptDialog
 } from '../lib/feedback'
+import FormModal from '../components/FormModal'
 import { t, getLocale, tc } from '../i18n'
 const PAYMENT_QUERY_STALE_TIME = 30_000
 
@@ -113,11 +114,66 @@ function setCachedPackagePayments(
 }
 
 /*
- * Tahsilat sayfasında yalnız BUGÜN alınan tahsilatlar gösterilir;
- * bugün tahsilat yoksa liste hiç görünmez. Diğer tüm hareketler
+ * Tahsilat sayfasında BU AY alınan tahsilatlar gösterilir.
+ * Önceki aylar ve filtreli listeler
  * Raporlar > Tahsilat Hareketleri raporundadır.
  */
-const TODAY_MOVEMENT_LIMIT = 50
+const MONTH_MOVEMENT_PAGE_SIZE = 50
+const MONTH_MOVEMENT_MAX_PAGES = 20
+
+// Servis en fazla 50'lik sayfa döndürür; ayın tamamı sayfa sayfa toplanır
+const getMonthMovements = async (
+  startDate,
+  endDate
+) => {
+  const rows = []
+
+  for (
+    let page = 1;
+    page <= MONTH_MOVEMENT_MAX_PAGES;
+    page++
+  ) {
+    const result =
+      await getPaymentMovementsPage({
+        page,
+        pageSize:
+          MONTH_MOVEMENT_PAGE_SIZE,
+        filters: {
+          startDate,
+          endDate
+        },
+        sortOption: 'newest'
+      })
+
+    rows.push(...result.data)
+
+    if (rows.length >= result.total || result.data.length === 0) {
+      break
+    }
+  }
+
+  return { data: rows }
+}
+
+// "2026-12-20" -> ["2026-12-01", "2026-12-31"]
+const getMonthRange = (dateKey) => {
+  const [year, month] = dateKey
+    .split('-')
+    .map(Number)
+
+  const lastDay = new Date(
+    year,
+    month,
+    0
+  ).getDate()
+
+  const monthPrefix = dateKey.slice(0, 8)
+
+  return [
+    `${monthPrefix}01`,
+    `${monthPrefix}${String(lastDay).padStart(2, '0')}`
+  ]
+}
 
 const PAYMENT_MOVEMENTS_QUERY_KEY = [
   'payment-movements',
@@ -146,6 +202,8 @@ function Payments({
   onOpenReport
 }) {
   const today = getTodayKey()
+  const [monthStart, monthEnd] =
+    getMonthRange(today)
 
   /*
    * Ayrılan öğrencilerin kapanmamış alacak / iade kayıtları.
@@ -450,6 +508,10 @@ function Payments({
     setExpandedPaymentId
   ] = useState(null)
 
+  // Yeni tahsilat formu açılır pencerede gösterilir
+  const [isPaymentModalOpen, setIsPaymentModalOpen] =
+    useState(false)
+
   const [isSavingPayment, setIsSavingPayment] =
     useState(false)
 
@@ -569,7 +631,7 @@ function Payments({
 
     const queryKey = [
       ...PAYMENT_MOVEMENTS_QUERY_KEY,
-      today
+      monthStart
     ]
 
     const cachedResult =
@@ -597,16 +659,10 @@ function Payments({
             await queryClient.fetchQuery({
               queryKey,
               queryFn: () =>
-                getPaymentMovementsPage({
-                  page: 1,
-                  pageSize:
-                    TODAY_MOVEMENT_LIMIT,
-                  filters: {
-                    startDate: today,
-                    endDate: today
-                  },
-                  sortOption: 'newest'
-                }),
+                getMonthMovements(
+                  monthStart,
+                  monthEnd
+                ),
               staleTime:
                 PAYMENT_QUERY_STALE_TIME
             })
@@ -673,7 +729,8 @@ function Payments({
     }
   }, [
     movementReloadKey,
-    today
+    monthStart,
+    monthEnd
   ])
 
   const normalizeStudentPackages = (student) => {
@@ -1371,6 +1428,7 @@ function Payments({
       }))
 
       updatePaymentFormDirty(false)
+      setIsPaymentModalOpen(false)
     } catch (error) {
       console.error(
         'Tahsilat kaydetme hatası:',
@@ -1749,7 +1807,517 @@ function Payments({
         </div>
       </section>
 
-      <section className="payment-metric-grid">
+      {(openSettlements.length > 0 ||
+        settlementsQuery.isError) && (
+        <section className="lesson-table-card settlement-list-card">
+          <div className="settlement-list-heading">
+            <div>
+              <h2>{t('Ayrılan Öğrenci Hesapları')}</h2>
+              <p>
+                {t('Pasife alınan öğrencilerden kalan alacaklar ve yapılacak iadeler. Kapanmadan öğrenci silinemez.')}
+              </p>
+            </div>
+          </div>
+
+          {settlementsQuery.isError ? (
+            <p className="settlement-list-error">
+              {settlementsQuery.error?.message ||
+                t('Ayrılan öğrenci hesapları alınamadı.')}
+            </p>
+          ) : (
+            <div className="settlement-table-wrap">
+              <table className="settlement-table">
+                <thead>
+                  <tr>
+                    <th>{t('Öğrenci')}</th>
+                    <th>{t('Paket')}</th>
+                    <th>{t('Alınması Gereken')}</th>
+                    <th>{t('Ödenen')}</th>
+                    <th>{t('Durum')}</th>
+                    <th aria-label={t('İşlemler')} />
+                  </tr>
+                </thead>
+                <tbody>
+                  {openSettlements.map((settlement) => {
+                    const isReceivable =
+                      settlement.balance > 0
+                    const isBusy =
+                      resolvingSettlementId ===
+                      settlement.studentPackageId
+
+                    return (
+                      <tr key={settlement.studentPackageId}>
+                        <td>
+                          <strong>{settlement.studentName}</strong>
+                          {settlement.settledAt && (
+                            <small>
+                              {t('Ayrılış: {0}', formatDate(settlement.settledAt))}
+                            </small>
+                          )}
+                        </td>
+                        <td>
+                          {settlement.packageName}
+                          {settlement.settlementNote && (
+                            <small>{settlement.settlementNote}</small>
+                          )}
+                        </td>
+                        <td>₺{formatPrice(settlement.settlementAmount)}</td>
+                        <td>₺{formatPrice(settlement.paidAmount)}</td>
+                        <td>
+                          <span
+                            className={`settlement-status ${
+                              isReceivable ? 'receivable' : 'refund'
+                            }`}
+                          >
+                            {isReceivable
+                              ? t('Alacak ₺{0}', formatPrice(settlement.balance))
+                              : t('İade ₺{0}', formatPrice(-settlement.balance))}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="settlement-actions">
+                            {isReceivable ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className="save-button"
+                                  onClick={() =>
+                                    openSettlementPayment(settlement)
+                                  }
+                                  disabled={isBusy}
+                                >
+                                  {t('Tahsil Et')}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="cancel-button"
+                                  onClick={() =>
+                                    handleResolveSettlement(
+                                      settlement,
+                                      'Vazgeçildi'
+                                    )
+                                  }
+                                  disabled={isBusy}
+                                >
+                                  {t('Alacaktan Vazgeç')}
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                className="save-button"
+                                onClick={() =>
+                                  handleResolveSettlement(
+                                    settlement,
+                                    'İade edildi'
+                                  )
+                                }
+                                disabled={isBusy}
+                              >
+                                {t('İade Yapıldı')}
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      {settlementPayment && (
+        <div
+          className="payment-edit-modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              !settlementPayment.saving
+            ) {
+              setSettlementPayment(null)
+            }
+          }}
+        >
+          <div
+            className="payment-edit-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settlement-payment-title"
+          >
+            <div className="payment-edit-modal-heading">
+              <div>
+                <span>{t('Kalan Alacak Tahsilatı')}</span>
+                <h2 id="settlement-payment-title">
+                  {settlementPayment.settlement.studentName}
+                </h2>
+                <p>
+                  {settlementPayment.settlement.packageName}
+                  {t(' · Kalan alacak ₺')}
+                  {formatPrice(
+                    settlementPayment.settlement.balance
+                  )}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="payment-modal-close-button"
+                onClick={() => setSettlementPayment(null)}
+                disabled={settlementPayment.saving}
+                aria-label={t('Pencereyi kapat')}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="payment-edit-modal-grid">
+              <div className="form-group">
+                <label>
+                  {t('Alınan Tutar')}{' '}<RequiredStar />
+                </label>
+                <input
+                  type="number"
+                  name="amount"
+                  value={settlementPayment.amount}
+                  onChange={updateSettlementPaymentField}
+                  min="0.01"
+                  step="0.01"
+                />
+              </div>
+
+              <div className="form-group">
+                <label>
+                  {t('Tahsilat Tarihi')}{' '}<RequiredStar />
+                </label>
+                <input
+                  type="date"
+                  name="paymentDate"
+                  value={settlementPayment.paymentDate}
+                  onChange={updateSettlementPaymentField}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>
+                  {t('Ödeme Yöntemi')}{' '}<RequiredStar />
+                </label>
+                <select
+                  name="paymentMethod"
+                  value={settlementPayment.paymentMethod}
+                  onChange={updateSettlementPaymentField}
+                >
+                  <option value="">{t('Seçiniz')}</option>
+                  <option value="Nakit">{t('Nakit')}</option>
+                  <option value="Havale / EFT">{t('Havale / EFT')}</option>
+                  <option value="Kredi Kartı">{t('Kredi Kartı')}</option>
+                  <option value="Banka Kartı">{t('Banka Kartı')}</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>{t('Dekont / İşlem Numarası')}</label>
+                <input
+                  name="referenceNumber"
+                  value={settlementPayment.referenceNumber}
+                  onChange={updateSettlementPaymentField}
+                  placeholder={t('İsteğe bağlı')}
+                />
+              </div>
+
+              <div className="form-group full-width">
+                <label>{t('Not')}</label>
+                <textarea
+                  name="note"
+                  value={settlementPayment.note}
+                  onChange={updateSettlementPaymentField}
+                />
+              </div>
+            </div>
+
+            <div className="payment-edit-modal-actions">
+              <button
+                type="button"
+                className="cancel-button"
+                onClick={() => setSettlementPayment(null)}
+                disabled={settlementPayment.saving}
+              >
+                {tc('düğme', 'İptal')}
+              </button>
+
+              <button
+                type="button"
+                className="save-button"
+                onClick={saveSettlementPayment}
+                disabled={settlementPayment.saving}
+              >
+                {settlementPayment.saving
+                  ? t('Kaydediliyor...')
+                  : t('Tahsilatı Kaydet')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <section className="lesson-table-card payment-list-card">
+            <div className="table-head payment-list-head">
+              <div>
+                <h2>{t('Bu Ayın Tahsilatları')}</h2>
+                <p className="recent-records-note">
+                  {t('Bu ay alınan tahsilatlar. Önceki aylar için Raporlar sayfasını kullanın.')}
+                </p>
+              </div>
+
+              <div className="payment-list-actions">
+                <RecentRecordsReportLink
+                  reportId="payment-movements"
+                  onOpenReport={
+                    onOpenReport
+                  }
+                />
+
+                <button
+                  type="button"
+                  className="save-button"
+                  onClick={() => setIsPaymentModalOpen(true)}
+                >
+                  {t('+ Yeni Tahsilat Ekle')}
+                </button>
+              </div>
+            </div>
+
+            <div className="payment-table-wrapper">
+              <table className="lesson-table payment-table payment-movements-table">
+                <thead>
+                  <tr>
+                    <th>{t('Öğrenci')}</th>
+                    <th>{t('Paket / Dönem')}</th>
+                    <th>{t('Ödeme Özeti')}</th>
+                    <th>{t('Tahsilat Tarihi')}</th>
+                    <th>{t('Ödeme Yöntemi')}</th>
+                    <th>{t('Durum')}</th>
+                    <th>{t('İşlem')}</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {movementLoading ? (
+                    <tr>
+                      <td
+                        colSpan="7"
+                        className="empty-table"
+                      >
+                        {t('Tahsilat hareketleri yükleniyor...')}
+                      </td>
+                    </tr>
+                  ) : movementError ? (
+                    <tr>
+                      <td
+                        colSpan="7"
+                        className="empty-table"
+                      >
+                        {movementError}
+                      </td>
+                    </tr>
+                  ) : movementPayments.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan="7"
+                        className="empty-table"
+                      >
+                        {t('Bu ay alınan tahsilat bulunmamaktadır.')}
+                      </td>
+                    </tr>
+                  ) : (
+                    movementPayments.map((payment) => {
+                      const status =
+                        payment.collectionStatus ===
+                        'Tamamlandı'
+                          ? {
+                              label: t('Tamamlandı'),
+                              className: 'paid'
+                            }
+                          : {
+                              label: t('Kısmi Ödeme'),
+                              className: 'partial'
+                            }
+
+                      return (
+                        <Fragment key={payment.id}>
+                          <tr>
+                          <td>{payment.studentName}</td>
+                          <td>
+                            <div className="payment-package-period">
+                              <strong>
+                                {payment.packageName}
+                              </strong>
+                              <small>
+                                {formatPeriod(
+                                  getPaymentPeriod(payment)
+                                )}
+                              </small>
+                            </div>
+                          </td>
+
+                          <td>
+                            <div className="payment-amount-summary">
+                              <span>
+                                <small>{t('Beklenen')}</small>
+                                <strong>
+                                  ₺{formatPrice(
+                                    payment.packagePrice
+                                  )}
+                                </strong>
+                              </span>
+
+                              <span>
+                                <small>{t('Alınan')}</small>
+                                <strong>
+                                  ₺{formatPrice(
+                                    getPaymentAmount(payment)
+                                  )}
+                                </strong>
+                              </span>
+
+                              <span>
+                                <small>{t('Güncel Kalan')}</small>
+                                <strong>
+                                  ₺{formatPrice(
+                                    payment.remainingAmount
+                                  )}
+                                </strong>
+                              </span>
+                            </div>
+                          </td>
+
+                          <td>
+                            {formatDate(
+                              getPaymentDate(payment)
+                            )}
+                          </td>
+
+                          <td>
+                            {t(payment.paymentMethod) || '-'}
+                          </td>
+
+                          <td>
+                            <span
+                              className={`payment-status ${status.className}`}
+                            >
+                              {status.label}
+                            </span>
+                          </td>
+                          <td>
+                            <div className="payment-action-row">
+                              <button
+                                type="button"
+                                className="detail-mini-button"
+                                onClick={() =>
+                                  togglePaymentDetails(payment.id)
+                                }
+                              >
+                                {String(expandedPaymentId) ===
+                                String(payment.id)
+                                  ? t('Kapat')
+                                  : t('Detay')}
+                              </button>
+
+                              <button
+                                type="button"
+                                className="edit-mini-button"
+                                onClick={() =>
+                                  startEditPayment(payment)
+                                }
+                              >
+                                {t('Düzenle')}
+                              </button>
+
+                              <button
+                                type="button"
+                                className="delete-button"
+                                onClick={() =>
+                                  deletePayment(payment)
+                                }
+                                disabled={
+                                  String(deletingPaymentId) ===
+                                  String(payment.id)
+                                }
+                              >
+                                {String(deletingPaymentId) ===
+                                String(payment.id)
+                                  ? t('İptal ediliyor...')
+                                  : t('İptal Et')}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+
+                        {String(expandedPaymentId) ===
+                          String(payment.id) && (
+                          <tr className="payment-detail-row">
+                            <td colSpan="7">
+                              <div className="payment-detail-panel">
+                                <div>
+                                  <small>{t('Dekont / İşlem No')}</small>
+                                  <strong>
+                                    {payment.referenceNumber || '-'}
+                                  </strong>
+                                </div>
+
+                                <div>
+                                  <small>{t('Öğretmen')}</small>
+                                  <strong>
+                                    {payment.teacherName || '-'}
+                                  </strong>
+                                </div>
+
+                                <div>
+                                  <small>{t('Oluşturulma')}</small>
+                                  <strong>
+                                    {formatDateTime(payment.createdAt)}
+                                  </strong>
+                                </div>
+
+                                <div>
+                                  <small>{t('Son Güncelleme')}</small>
+                                  <strong>
+                                    {formatDateTime(payment.updatedAt)}
+                                  </strong>
+                                </div>
+
+                                <div className="payment-detail-note">
+                                  <small>{t('Not')}</small>
+                                  <strong>
+                                    {payment.note || '-'}
+                                  </strong>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                        </Fragment>
+                      )
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+          </section>
+      {isPaymentModalOpen && (
+        <FormModal
+          eyebrow={t('Tahsilat Yönetimi')}
+          title={t('Yeni Tahsilat Kaydı')}
+          description={t('Tahsilatı öğrencinin açık olan aylık ödeme dönemine kaydedin.')}
+          onClose={() => setIsPaymentModalOpen(false)}
+          closeDisabled={isSavingPayment}
+          size="large"
+        >
+      <div className="payment-metric-grid payment-modal-metrics">
         <div className="payment-metric-card blue">
           <span>{t('Bu Dönem Beklenen')}</span>
           <h3>
@@ -1790,15 +2358,9 @@ function Payments({
             )}
           </h3>
         </div>
-      </section>
+      </div>
 
-      <section className="payment-form-card">
-        <div className="payment-form-heading">
-          <h2>{t('Yeni Tahsilat Kaydı')}</h2>
-          <p>
-            {t('Tahsilatı öğrencinin açık olan aylık ödeme dönemine kaydedin.')}
-          </p>
-        </div>
+      <div className="payment-form-card form-modal-content">
 
         <form onSubmit={handlePaymentSubmit}>
           <div className="form-grid">
@@ -2134,503 +2696,10 @@ function Payments({
             </button>
           </div>
         </form>
-      </section>
-
-      {(openSettlements.length > 0 ||
-        settlementsQuery.isError) && (
-        <section className="lesson-table-card settlement-list-card">
-          <div className="settlement-list-heading">
-            <div>
-              <h2>{t('Ayrılan Öğrenci Hesapları')}</h2>
-              <p>
-                {t('Pasife alınan öğrencilerden kalan alacaklar ve yapılacak iadeler. Kapanmadan öğrenci silinemez.')}
-              </p>
-            </div>
-          </div>
-
-          {settlementsQuery.isError ? (
-            <p className="settlement-list-error">
-              {settlementsQuery.error?.message ||
-                t('Ayrılan öğrenci hesapları alınamadı.')}
-            </p>
-          ) : (
-            <div className="settlement-table-wrap">
-              <table className="settlement-table">
-                <thead>
-                  <tr>
-                    <th>{t('Öğrenci')}</th>
-                    <th>{t('Paket')}</th>
-                    <th>{t('Alınması Gereken')}</th>
-                    <th>{t('Ödenen')}</th>
-                    <th>{t('Durum')}</th>
-                    <th aria-label={t('İşlemler')} />
-                  </tr>
-                </thead>
-                <tbody>
-                  {openSettlements.map((settlement) => {
-                    const isReceivable =
-                      settlement.balance > 0
-                    const isBusy =
-                      resolvingSettlementId ===
-                      settlement.studentPackageId
-
-                    return (
-                      <tr key={settlement.studentPackageId}>
-                        <td>
-                          <strong>{settlement.studentName}</strong>
-                          {settlement.settledAt && (
-                            <small>
-                              {t('Ayrılış: {0}', formatDate(settlement.settledAt))}
-                            </small>
-                          )}
-                        </td>
-                        <td>
-                          {settlement.packageName}
-                          {settlement.settlementNote && (
-                            <small>{settlement.settlementNote}</small>
-                          )}
-                        </td>
-                        <td>₺{formatPrice(settlement.settlementAmount)}</td>
-                        <td>₺{formatPrice(settlement.paidAmount)}</td>
-                        <td>
-                          <span
-                            className={`settlement-status ${
-                              isReceivable ? 'receivable' : 'refund'
-                            }`}
-                          >
-                            {isReceivable
-                              ? t('Alacak ₺{0}', formatPrice(settlement.balance))
-                              : t('İade ₺{0}', formatPrice(-settlement.balance))}
-                          </span>
-                        </td>
-                        <td>
-                          <div className="settlement-actions">
-                            {isReceivable ? (
-                              <>
-                                <button
-                                  type="button"
-                                  className="save-button"
-                                  onClick={() =>
-                                    openSettlementPayment(settlement)
-                                  }
-                                  disabled={isBusy}
-                                >
-                                  {t('Tahsil Et')}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="cancel-button"
-                                  onClick={() =>
-                                    handleResolveSettlement(
-                                      settlement,
-                                      'Vazgeçildi'
-                                    )
-                                  }
-                                  disabled={isBusy}
-                                >
-                                  {t('Alacaktan Vazgeç')}
-                                </button>
-                              </>
-                            ) : (
-                              <button
-                                type="button"
-                                className="save-button"
-                                onClick={() =>
-                                  handleResolveSettlement(
-                                    settlement,
-                                    'İade edildi'
-                                  )
-                                }
-                                disabled={isBusy}
-                              >
-                                {t('İade Yapıldı')}
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+      </div>
+        </FormModal>
       )}
 
-      {settlementPayment && (
-        <div
-          className="payment-edit-modal-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (
-              event.target === event.currentTarget &&
-              !settlementPayment.saving
-            ) {
-              setSettlementPayment(null)
-            }
-          }}
-        >
-          <div
-            className="payment-edit-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="settlement-payment-title"
-          >
-            <div className="payment-edit-modal-heading">
-              <div>
-                <span>{t('Kalan Alacak Tahsilatı')}</span>
-                <h2 id="settlement-payment-title">
-                  {settlementPayment.settlement.studentName}
-                </h2>
-                <p>
-                  {settlementPayment.settlement.packageName}
-                  {t(' · Kalan alacak ₺')}
-                  {formatPrice(
-                    settlementPayment.settlement.balance
-                  )}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                className="payment-modal-close-button"
-                onClick={() => setSettlementPayment(null)}
-                disabled={settlementPayment.saving}
-                aria-label={t('Pencereyi kapat')}
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="payment-edit-modal-grid">
-              <div className="form-group">
-                <label>
-                  {t('Alınan Tutar')}{' '}<RequiredStar />
-                </label>
-                <input
-                  type="number"
-                  name="amount"
-                  value={settlementPayment.amount}
-                  onChange={updateSettlementPaymentField}
-                  min="0.01"
-                  step="0.01"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>
-                  {t('Tahsilat Tarihi')}{' '}<RequiredStar />
-                </label>
-                <input
-                  type="date"
-                  name="paymentDate"
-                  value={settlementPayment.paymentDate}
-                  onChange={updateSettlementPaymentField}
-                />
-              </div>
-
-              <div className="form-group">
-                <label>
-                  {t('Ödeme Yöntemi')}{' '}<RequiredStar />
-                </label>
-                <select
-                  name="paymentMethod"
-                  value={settlementPayment.paymentMethod}
-                  onChange={updateSettlementPaymentField}
-                >
-                  <option value="">{t('Seçiniz')}</option>
-                  <option value="Nakit">{t('Nakit')}</option>
-                  <option value="Havale / EFT">{t('Havale / EFT')}</option>
-                  <option value="Kredi Kartı">{t('Kredi Kartı')}</option>
-                  <option value="Banka Kartı">{t('Banka Kartı')}</option>
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label>{t('Dekont / İşlem Numarası')}</label>
-                <input
-                  name="referenceNumber"
-                  value={settlementPayment.referenceNumber}
-                  onChange={updateSettlementPaymentField}
-                  placeholder={t('İsteğe bağlı')}
-                />
-              </div>
-
-              <div className="form-group full-width">
-                <label>{t('Not')}</label>
-                <textarea
-                  name="note"
-                  value={settlementPayment.note}
-                  onChange={updateSettlementPaymentField}
-                />
-              </div>
-            </div>
-
-            <div className="payment-edit-modal-actions">
-              <button
-                type="button"
-                className="cancel-button"
-                onClick={() => setSettlementPayment(null)}
-                disabled={settlementPayment.saving}
-              >
-                {tc('düğme', 'İptal')}
-              </button>
-
-              <button
-                type="button"
-                className="save-button"
-                onClick={saveSettlementPayment}
-                disabled={settlementPayment.saving}
-              >
-                {settlementPayment.saving
-                  ? t('Kaydediliyor...')
-                  : t('Tahsilatı Kaydet')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {(movementError || movementPayments.length > 0) && (
-        <>
-          <section className="lesson-table-card payment-list-card">
-            <div className="table-head payment-list-head">
-              <div>
-                <h2>{t('Bugünkü Tahsilatlar')}</h2>
-                <p className="recent-records-note">
-                  {t('Bugün alınan tahsilatlar. Diğer tüm tahsilatlar için Raporlar sayfasını kullanın.')}
-                </p>
-              </div>
-
-              <RecentRecordsReportLink
-                reportId="payment-movements"
-                onOpenReport={
-                  onOpenReport
-                }
-              />
-            </div>
-
-            <div className="payment-table-wrapper">
-              <table className="lesson-table payment-table payment-movements-table">
-                <thead>
-                  <tr>
-                    <th>{t('Öğrenci')}</th>
-                    <th>{t('Paket / Dönem')}</th>
-                    <th>{t('Ödeme Özeti')}</th>
-                    <th>{t('Tahsilat Tarihi')}</th>
-                    <th>{t('Ödeme Yöntemi')}</th>
-                    <th>{t('Durum')}</th>
-                    <th>{t('İşlem')}</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {movementLoading ? (
-                    <tr>
-                      <td
-                        colSpan="7"
-                        className="empty-table"
-                      >
-                        {t('Tahsilat hareketleri yükleniyor...')}
-                      </td>
-                    </tr>
-                  ) : movementError ? (
-                    <tr>
-                      <td
-                        colSpan="7"
-                        className="empty-table"
-                      >
-                        {movementError}
-                      </td>
-                    </tr>
-                  ) : movementPayments.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan="7"
-                        className="empty-table"
-                      >
-                        {t('Henüz tahsilat hareketi bulunmamaktadır.')}
-                      </td>
-                    </tr>
-                  ) : (
-                    movementPayments.map((payment) => {
-                      const status =
-                        payment.collectionStatus ===
-                        'Tamamlandı'
-                          ? {
-                              label: t('Tamamlandı'),
-                              className: 'paid'
-                            }
-                          : {
-                              label: t('Kısmi Ödeme'),
-                              className: 'partial'
-                            }
-
-                      return (
-                        <Fragment key={payment.id}>
-                          <tr>
-                          <td>{payment.studentName}</td>
-                          <td>
-                            <div className="payment-package-period">
-                              <strong>
-                                {payment.packageName}
-                              </strong>
-                              <small>
-                                {formatPeriod(
-                                  getPaymentPeriod(payment)
-                                )}
-                              </small>
-                            </div>
-                          </td>
-
-                          <td>
-                            <div className="payment-amount-summary">
-                              <span>
-                                <small>{t('Beklenen')}</small>
-                                <strong>
-                                  ₺{formatPrice(
-                                    payment.packagePrice
-                                  )}
-                                </strong>
-                              </span>
-
-                              <span>
-                                <small>{t('Alınan')}</small>
-                                <strong>
-                                  ₺{formatPrice(
-                                    getPaymentAmount(payment)
-                                  )}
-                                </strong>
-                              </span>
-
-                              <span>
-                                <small>{t('Güncel Kalan')}</small>
-                                <strong>
-                                  ₺{formatPrice(
-                                    payment.remainingAmount
-                                  )}
-                                </strong>
-                              </span>
-                            </div>
-                          </td>
-
-                          <td>
-                            {formatDate(
-                              getPaymentDate(payment)
-                            )}
-                          </td>
-
-                          <td>
-                            {t(payment.paymentMethod) || '-'}
-                          </td>
-
-                          <td>
-                            <span
-                              className={`payment-status ${status.className}`}
-                            >
-                              {status.label}
-                            </span>
-                          </td>
-                          <td>
-                            <div className="payment-action-row">
-                              <button
-                                type="button"
-                                className="detail-mini-button"
-                                onClick={() =>
-                                  togglePaymentDetails(payment.id)
-                                }
-                              >
-                                {String(expandedPaymentId) ===
-                                String(payment.id)
-                                  ? t('Kapat')
-                                  : t('Detay')}
-                              </button>
-
-                              <button
-                                type="button"
-                                className="edit-mini-button"
-                                onClick={() =>
-                                  startEditPayment(payment)
-                                }
-                              >
-                                {t('Düzenle')}
-                              </button>
-
-                              <button
-                                type="button"
-                                className="delete-button"
-                                onClick={() =>
-                                  deletePayment(payment)
-                                }
-                                disabled={
-                                  String(deletingPaymentId) ===
-                                  String(payment.id)
-                                }
-                              >
-                                {String(deletingPaymentId) ===
-                                String(payment.id)
-                                  ? t('İptal ediliyor...')
-                                  : t('İptal Et')}
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-
-                        {String(expandedPaymentId) ===
-                          String(payment.id) && (
-                          <tr className="payment-detail-row">
-                            <td colSpan="7">
-                              <div className="payment-detail-panel">
-                                <div>
-                                  <small>{t('Dekont / İşlem No')}</small>
-                                  <strong>
-                                    {payment.referenceNumber || '-'}
-                                  </strong>
-                                </div>
-
-                                <div>
-                                  <small>{t('Öğretmen')}</small>
-                                  <strong>
-                                    {payment.teacherName || '-'}
-                                  </strong>
-                                </div>
-
-                                <div>
-                                  <small>{t('Oluşturulma')}</small>
-                                  <strong>
-                                    {formatDateTime(payment.createdAt)}
-                                  </strong>
-                                </div>
-
-                                <div>
-                                  <small>{t('Son Güncelleme')}</small>
-                                  <strong>
-                                    {formatDateTime(payment.updatedAt)}
-                                  </strong>
-                                </div>
-
-                                <div className="payment-detail-note">
-                                  <small>{t('Not')}</small>
-                                  <strong>
-                                    {payment.note || '-'}
-                                  </strong>
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                        )}
-                        </Fragment>
-                      )
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-          </section>
-        </>
-      )}
       {editingPaymentId &&
         editForm &&
         editingPayment && (

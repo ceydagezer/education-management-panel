@@ -31,6 +31,7 @@ import {
   confirmDialog,
   notify
 } from '../lib/feedback'
+import FormModal from '../components/FormModal'
 import { t, tc } from '../i18n'
 const PACKAGE_DRAFT_KEY =
   'arti-akademi-package-draft'
@@ -846,27 +847,21 @@ function Packages({
       )}
 
       {showForm && (
-        <section className="student-form-card package-form-card">
-          <div className="section-title-row">
-            <h2>
-              {editingPackageId
-                ? t('Paket Düzenle')
-                : t('Yeni Paket Ekle')}
-            </h2>
-
-            <button
-              className="edit-section-button"
-              type="button"
-              onClick={closeForm}
-              disabled={
-                isSaving ||
-                isSavingSpecialty
-              }
-            >
-              {t('Kapat')}
-            </button>
-          </div>
-
+        <FormModal
+          eyebrow={t('Paket Yönetimi')}
+          title={
+            editingPackageId
+              ? t('Paket Düzenle')
+              : t('Yeni Paket Ekle')
+          }
+          onClose={closeForm}
+          closeDisabled={
+            isSaving ||
+            isSavingSpecialty
+          }
+          size="large"
+        >
+        <div className="student-form-card package-form-card form-modal-content">
           <form
             className="package-form"
             autoComplete="off"
@@ -1149,7 +1144,8 @@ function Packages({
               </LoadingButton>
             </div>
           </form>
-        </section>
+        </div>
+        </FormModal>
       )}
 
       <section className="lesson-table-card">

@@ -16,6 +16,7 @@ import {
 
 import { confirmDialog } from '../lib/feedback'
 import '../styles/UserManagement.css'
+import FormModal from '../components/FormModal'
 import { t, getLocale } from '../i18n'
 
 const PASSWORD_LENGTH = 14
@@ -110,6 +111,12 @@ function UserManagement() {
   const [
     showCreatePassword,
     setShowCreatePassword
+  ] = useState(false)
+
+  // Kullanıcı oluşturma formu açılır pencerede gösterilir
+  const [
+    isCreateModalOpen,
+    setIsCreateModalOpen
   ] = useState(false)
 
   const [
@@ -307,6 +314,7 @@ function UserManagement() {
         })
 
         setShowCreatePassword(false)
+        setIsCreateModalOpen(false)
         await loadUsers()
       } catch (requestError) {
         console.error(
@@ -577,186 +585,6 @@ function UserManagement() {
         </div>
       </div>
 
-      <section className="user-management-card">
-        <div className="user-card-heading">
-          <div>
-            <h2>{t('Kullanıcı Oluştur')}</h2>
-            <p>
-              {t('Şifreyi siz belirleyebilir veya güvenli rastgele şifre oluşturabilirsiniz. Şifre daha sonra görüntülenemez; unutulursa admin yeni şifre belirler.')}
-            </p>
-          </div>
-        </div>
-
-        <form
-          className="user-create-form"
-          onSubmit={handleCreateUser}
-        >
-          <label>
-            <span>{t('Ad Soyad *')}</span>
-            <input
-              type="text"
-              name="fullName"
-              value={createForm.fullName}
-              onChange={handleCreateFieldChange}
-              maxLength={120}
-              required
-              autoComplete="off"
-              placeholder={t('Örn. Ad Soyad')}
-            />
-          </label>
-
-          <label>
-            <span>{t('E-posta *')}</span>
-            <input
-              type="email"
-              name="email"
-              value={createForm.email}
-              onChange={handleCreateFieldChange}
-              required
-              autoComplete="off"
-              placeholder={t('ornek@firma.com')}
-            />
-          </label>
-
-          <label>
-            <span>{t('Rol *')}</span>
-            <select
-              name="role"
-              value={createForm.role}
-              onChange={handleCreateFieldChange}
-            >
-              <option value="staff">
-                {t('Personel')}
-              </option>
-              <option value="admin">
-                {t('Admin')}
-              </option>
-            </select>
-          </label>
-
-          <label className="user-password-field">
-            <span>{t('İlk Şifre *')}</span>
-
-            <div className="user-password-input-row">
-              <input
-                type={
-                  showCreatePassword
-                    ? 'text'
-                    : 'password'
-                }
-                name="password"
-                value={createForm.password}
-                onChange={handleCreateFieldChange}
-                required
-                minLength={10}
-                autoComplete="new-password"
-                placeholder={t('En az 10 karakter')}
-              />
-
-              <button
-                type="button"
-                className="user-secondary-button"
-                onClick={() =>
-                  setShowCreatePassword(
-                    (current) =>
-                      !current
-                  )
-                }
-              >
-                {showCreatePassword
-                  ? t('Gizle')
-                  : t('Göster')}
-              </button>
-            </div>
-          </label>
-
-          <div className="user-create-actions">
-            <button
-              type="button"
-              className="user-secondary-button"
-              onClick={generateCreatePassword}
-            >
-              {t('Rastgele Şifre Oluştur')}
-            </button>
-
-            <button
-              type="submit"
-              className="user-primary-button"
-              disabled={createLoading}
-            >
-              {createLoading
-                ? t('Oluşturuluyor...')
-                : t('Kullanıcı Oluştur')}
-            </button>
-          </div>
-        </form>
-
-        {createError && (
-          <div className="user-message user-message-error">
-            {createError}
-          </div>
-        )}
-
-        {createdCredential && (
-          <div className="user-credential-box">
-            <div>
-              <strong>
-                {createdCredential.isPasswordReset
-                  ? t('Yeni giriş bilgileri hazır')
-                  : t('Kullanıcı oluşturuldu')}
-              </strong>
-              <p>
-                {t('Bu şifreyi kullanıcıya güvenli şekilde iletin. Sistem eski şifreyi daha sonra göstermez.')}
-              </p>
-            </div>
-
-            <div className="user-credential-grid">
-              <span>{t('E-posta')}</span>
-              <code>
-                {createdCredential.email}
-              </code>
-
-              <span>{t('Şifre')}</span>
-              <code>
-                {createdCredential.password}
-              </code>
-            </div>
-
-            <div className="user-credential-actions">
-              <button
-                type="button"
-                className="user-secondary-button"
-                onClick={() =>
-                  copyText(createdCredential.email)
-                }
-              >
-                {t('E-postayı Kopyala')}
-              </button>
-
-              <button
-                type="button"
-                className="user-secondary-button"
-                onClick={() =>
-                  copyText(createdCredential.password)
-                }
-              >
-                {t('Şifreyi Kopyala')}
-              </button>
-
-              <button
-                type="button"
-                className="user-secondary-button"
-                onClick={() =>
-                  setCreatedCredential(null)
-                }
-              >
-                {t('Kapat')}
-              </button>
-            </div>
-          </div>
-        )}
-      </section>
-
       {actionMessage && (
         <div className="user-message user-message-success user-global-message">
           {actionMessage}
@@ -778,14 +606,27 @@ function UserManagement() {
             </p>
           </div>
 
-          <button
-            type="button"
-            className="user-secondary-button"
-            onClick={loadUsers}
-            disabled={loading}
-          >
-            {t('Yenile')}
-          </button>
+          <div className="user-list-actions">
+            <button
+              type="button"
+              className="user-secondary-button"
+              onClick={loadUsers}
+              disabled={loading}
+            >
+              {t('Yenile')}
+            </button>
+
+            <button
+              type="button"
+              className="user-primary-button"
+              onClick={() => {
+                setCreateError('')
+                setIsCreateModalOpen(true)
+              }}
+            >
+              {t('+ Kullanıcı Ekle')}
+            </button>
+          </div>
         </div>
 
         {loading ? (
@@ -899,6 +740,186 @@ function UserManagement() {
           </div>
         )}
       </section>
+
+      {isCreateModalOpen && (
+        <FormModal
+          eyebrow={t('Kullanıcı Yönetimi')}
+          title={t('Kullanıcı Oluştur')}
+          description={t('Şifreyi siz belirleyebilir veya güvenli rastgele şifre oluşturabilirsiniz. Şifre daha sonra görüntülenemez; unutulursa admin yeni şifre belirler.')}
+          onClose={() => setIsCreateModalOpen(false)}
+          closeDisabled={createLoading}
+        >
+        <form
+          className="user-create-form"
+          onSubmit={handleCreateUser}
+        >
+          <label>
+            <span>{t('Ad Soyad *')}</span>
+            <input
+              type="text"
+              name="fullName"
+              value={createForm.fullName}
+              onChange={handleCreateFieldChange}
+              maxLength={120}
+              required
+              autoComplete="off"
+              placeholder={t('Örn. Ad Soyad')}
+            />
+          </label>
+
+          <label>
+            <span>{t('E-posta *')}</span>
+            <input
+              type="email"
+              name="email"
+              value={createForm.email}
+              onChange={handleCreateFieldChange}
+              required
+              autoComplete="off"
+              placeholder={t('ornek@firma.com')}
+            />
+          </label>
+
+          <label>
+            <span>{t('Rol *')}</span>
+            <select
+              name="role"
+              value={createForm.role}
+              onChange={handleCreateFieldChange}
+            >
+              <option value="staff">
+                {t('Personel')}
+              </option>
+              <option value="admin">
+                {t('Admin')}
+              </option>
+            </select>
+          </label>
+
+          <label className="user-password-field">
+            <span>{t('İlk Şifre *')}</span>
+
+            <div className="user-password-input-row">
+              <input
+                type={
+                  showCreatePassword
+                    ? 'text'
+                    : 'password'
+                }
+                name="password"
+                value={createForm.password}
+                onChange={handleCreateFieldChange}
+                required
+                minLength={10}
+                autoComplete="new-password"
+                placeholder={t('En az 10 karakter')}
+              />
+
+              <button
+                type="button"
+                className="user-secondary-button"
+                onClick={() =>
+                  setShowCreatePassword(
+                    (current) =>
+                      !current
+                  )
+                }
+              >
+                {showCreatePassword
+                  ? t('Gizle')
+                  : t('Göster')}
+              </button>
+            </div>
+          </label>
+
+          <div className="user-create-actions">
+            <button
+              type="button"
+              className="user-secondary-button"
+              onClick={generateCreatePassword}
+            >
+              {t('Rastgele Şifre Oluştur')}
+            </button>
+
+            <button
+              type="submit"
+              className="user-primary-button"
+              disabled={createLoading}
+            >
+              {createLoading
+                ? t('Oluşturuluyor...')
+                : t('Kullanıcı Oluştur')}
+            </button>
+          </div>
+        </form>
+
+        {createError && (
+          <div className="user-message user-message-error">
+            {createError}
+          </div>
+        )}
+        </FormModal>
+      )}
+
+        {createdCredential && (
+          <FormModal
+            eyebrow={t('Giriş Bilgileri')}
+            title={
+              createdCredential.isPasswordReset
+                ? t('Yeni giriş bilgileri hazır')
+                : t('Kullanıcı oluşturuldu')
+            }
+            description={t('Bu şifreyi kullanıcıya güvenli şekilde iletin. Sistem eski şifreyi daha sonra göstermez.')}
+            onClose={() => setCreatedCredential(null)}
+          >
+          <div className="user-credential-box form-modal-content">
+
+            <div className="user-credential-grid">
+              <span>{t('E-posta')}</span>
+              <code>
+                {createdCredential.email}
+              </code>
+
+              <span>{t('Şifre')}</span>
+              <code>
+                {createdCredential.password}
+              </code>
+            </div>
+
+            <div className="user-credential-actions">
+              <button
+                type="button"
+                className="user-secondary-button"
+                onClick={() =>
+                  copyText(createdCredential.email)
+                }
+              >
+                {t('E-postayı Kopyala')}
+              </button>
+
+              <button
+                type="button"
+                className="user-secondary-button"
+                onClick={() =>
+                  copyText(createdCredential.password)
+                }
+              >
+                {t('Şifreyi Kopyala')}
+              </button>
+
+              <button
+                type="button"
+                className="user-secondary-button"
+                onClick={() =>
+                  setCreatedCredential(null)
+                }
+              >
+                {t('Kapat')}
+              </button>
+            </div>
+          </div>
+          </FormModal>
+        )}
 
       {resetUser && (
         <div

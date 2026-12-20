@@ -546,3 +546,40 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* =========================================================
+   LİSTE + KULLANICI OLUŞTURMA PENCERESİ
+   ========================================================= */
+
+.user-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Pencerede: ad / e-posta yan yana, rol ve şifre altında, düğmeler en altta */
+.form-modal .user-create-form > label:nth-of-type(1),
+.form-modal .user-create-form > label:nth-of-type(2) {
+  grid-column: span 6;
+}
+
+.form-modal .user-create-form > label:nth-of-type(3) {
+  grid-column: span 4;
+}
+
+.form-modal .user-create-form .user-password-field {
+  grid-column: span 8;
+}
+
+.form-modal .user-create-form .user-create-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .form-modal .user-create-form > label,
+  .form-modal .user-create-form .user-password-field {
+    grid-column: 1 / -1;
+  }
+}

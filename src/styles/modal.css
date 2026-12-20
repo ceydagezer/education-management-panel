@@ -1,0 +1,112 @@
+/* =========================================================
+   ORTAK FORM PENCERESİ (components/FormModal.jsx)
+   ========================================================= */
+
+.form-modal-backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 24px;
+  overflow-y: auto;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.form-modal {
+  width: min(720px, 100%);
+  margin: auto 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
+}
+
+.form-modal-large {
+  width: min(980px, 100%);
+}
+
+.form-modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 26px 16px;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.form-modal-heading span {
+  display: block;
+  margin-bottom: 6px;
+  color: #0369a1;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.form-modal-heading h2 {
+  margin: 0 0 4px;
+  color: #0f172a;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.form-modal-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.form-modal-close {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  color: #475569;
+  font-size: 20px;
+  line-height: 1;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.form-modal-close:hover:not(:disabled) {
+  color: #0f172a;
+  background: #f1f5f9;
+}
+
+.form-modal-close:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.form-modal-body {
+  padding: 20px 26px 24px;
+}
+
+/*
+ * Pencereye taşınan eski form kartları: kart görünümü kalkar, içindeki
+ * sayfaya özgü stiller (sınıf adı korunduğu için) çalışmaya devam eder.
+ */
+.form-modal-content {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 640px) {
+  .form-modal-backdrop {
+    padding: 12px;
+  }
+
+  .form-modal-heading,
+  .form-modal-body {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}

@@ -1194,3 +1194,19 @@
   padding-left: 44px;
   padding-right: 44px;
 }
+
+/* =========================================================
+   BU AYIN TAHSİLATLARI + YENİ TAHSİLAT PENCERESİ
+   ========================================================= */
+
+.payment-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.payment-modal-metrics {
+  margin-bottom: 20px;
+}
