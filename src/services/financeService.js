@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase'
 import { fetchAllRows } from '../lib/supabasePaging'
 import { t } from '../i18n'
+import { getTodayKey } from '../utils/dateHelpers'
 
 const FINANCE_OVERVIEW_CACHE_MAX_AGE_MS = 30_000
 
@@ -83,20 +84,20 @@ export async function prefetchFinanceOverview({
 
   const tasks = []
 
-  if (!isFinanceOverviewCacheEntryFresh('incomeSummary', maxAgeMs)) {
-    tasks.push(getFinanceIncomeSummary())
-  }
+  const currentMonth = getMonthDateRange(getTodayKey())
+  const currentMonthCache = periodTotalsCache.get(
+    getPeriodCacheKey(currentMonth)
+  )
 
-  if (!isFinanceOverviewCacheEntryFresh('expenseSummary', maxAgeMs)) {
-    tasks.push(getFinanceExpenseSummary())
+  if (
+    !currentMonthCache ||
+    Date.now() - currentMonthCache.updatedAt > maxAgeMs
+  ) {
+    tasks.push(getFinancePeriodTotals(currentMonth))
   }
 
   if (!isFinanceOverviewCacheEntryFresh('teacherSummaries', maxAgeMs)) {
     tasks.push(getTeacherEarningsSummary())
-  }
-
-  if (!isFinanceOverviewCacheEntryFresh('staffPaymentSummary', maxAgeMs)) {
-    tasks.push(getStaffPaymentSummary())
   }
 
   if (tasks.length === 0) {
@@ -111,6 +112,185 @@ export async function prefetchFinanceOverview({
     })
 
   return financeOverviewPrefetchPromise
+}
+
+/*
+ * ---------- Dönem (ay) toplamları ----------
+ * Finans sayfasındaki kartlar ve özetler seçilen ayı gösterir.
+ * Bekleyen öğretmen hakedişi ise döneme bağlı değildir; güncel
+ * toplam borç olarak teacher_earnings_summary_view'dan gelir.
+ */
+const periodTotalsCache = new Map()
+
+function getPeriodCacheKey({ startDate, endDate }) {
+  return `${startDate}|${endDate}`
+}
+
+// "2026-12-20" -> { startDate: "2026-12-01", endDate: "2026-12-31" }
+export function getMonthDateRange(dateKey) {
+  const [year, month] = String(dateKey)
+    .split('-')
+    .map(Number)
+
+  const lastDay = new Date(year, month, 0).getDate()
+  const prefix = String(dateKey).slice(0, 8)
+
+  return {
+    startDate: `${prefix}01`,
+    endDate: `${prefix}${String(lastDay).padStart(2, '0')}`
+  }
+}
+
+export function getCachedFinancePeriodTotals(range) {
+  return periodTotalsCache.get(getPeriodCacheKey(range))?.value || null
+}
+
+function sumAmounts(rows, field = 'amount') {
+  return Math.round(
+    (rows || []).reduce(
+      (total, row) => total + Number(row[field] || 0),
+      0
+    ) * 100
+  ) / 100
+}
+
+export async function getFinancePeriodTotals({
+  startDate,
+  endDate
+}) {
+  const inPeriod = (query, column) =>
+    query.gte(column, startDate).lte(column, endDate)
+
+  const results = await Promise.all([
+    fetchAllRows(() =>
+      inPeriod(
+        supabase
+          .from('finance_income_view')
+          .select('amount, source_type')
+          .eq('status', 'Aktif'),
+        'date'
+      ).order('id')
+    ),
+    fetchAllRows(() =>
+      inPeriod(
+        supabase
+          .from('expenses')
+          .select('amount')
+          .eq('status', 'Aktif'),
+        'date'
+      ).order('id')
+    ),
+    fetchAllRows(() =>
+      inPeriod(
+        supabase
+          .from('teacher_payments')
+          .select('amount')
+          .eq('status', 'Aktif'),
+        'payment_date'
+      ).order('id')
+    ),
+    fetchAllRows(() =>
+      inPeriod(
+        supabase
+          .from('staff_payments')
+          .select('amount')
+          .eq('status', 'Aktif'),
+        'payment_date'
+      ).order('id')
+    ),
+    // Hakediş, dersin yapıldığı aya yazılır
+    fetchAllRows(() =>
+      inPeriod(
+        supabase
+          .from('teacher_earning_lessons_view')
+          .select('lesson_id, teacher_earning'),
+        'lesson_date'
+      ).order('earning_row_id')
+    )
+  ])
+
+  const failed = results.find((result) => result.error)
+
+  if (failed) {
+    throw new Error(
+      getFinanceErrorMessage(
+        failed.error,
+        t('Dönem özeti şu anda alınamadı.')
+      )
+    )
+  }
+
+  const [
+    incomes,
+    expenses,
+    teacherPayments,
+    staffPayments,
+    earnings
+  ] = results.map((result) => result.data || [])
+
+  const studentIncome = sumAmounts(
+    incomes.filter((row) => row.source_type === 'student-payment')
+  )
+  const otherIncome = sumAmounts(
+    incomes.filter((row) => row.source_type === 'other-income')
+  )
+
+  const value = {
+    studentIncome,
+    otherIncome,
+    totalIncome: sumAmounts(incomes),
+    institutionExpense: sumAmounts(expenses),
+    teacherPaid: sumAmounts(teacherPayments),
+    staffPaid: sumAmounts(staffPayments),
+    teacherEarning: sumAmounts(earnings, 'teacher_earning'),
+    // Grup derslerinde her katılımcı ayrı satırdır; ders bir kez sayılır
+    teacherLessonCount: new Set(
+      earnings.map((row) => String(row.lesson_id))
+    ).size
+  }
+
+  periodTotalsCache.set(
+    getPeriodCacheKey({ startDate, endDate }),
+    { value, updatedAt: Date.now() }
+  )
+
+  return value
+}
+
+/*
+ * Bir dönemin tüm kayıtlarını sayfa sayfa toplar (sayfa boyutu en
+ * çok 50). Aşırı büyük aylarda en çok 1000 kayıt alınır; daha
+ * fazlası için Raporlar kullanılır.
+ */
+const PERIOD_ROWS_PAGE_SIZE = 50
+const PERIOD_ROWS_MAX_PAGES = 20
+
+export async function getPeriodRows(
+  getPage,
+  { startDate, endDate }
+) {
+  const rows = []
+
+  for (let page = 1; page <= PERIOD_ROWS_MAX_PAGES; page += 1) {
+    const result = await getPage({
+      page,
+      pageSize: PERIOD_ROWS_PAGE_SIZE,
+      startDate,
+      endDate,
+      sortOption: 'newest'
+    })
+
+    rows.push(...result.data)
+
+    if (
+      result.data.length < PERIOD_ROWS_PAGE_SIZE ||
+      rows.length >= result.total
+    ) {
+      break
+    }
+  }
+
+  return rows
 }
 
 const otherIncomeSelect = `

@@ -1,7 +1,89 @@
 /* FINANCE PAGE */
 
+/* Başlıkta seçili ay: ‹ Aralık 2026 › */
 .finance-page-header {
   margin-bottom: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.finance-period-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.finance-period-caption {
+  color: var(--ink-muted, #5d6672);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.finance-period-controls {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--rule, #e2ddd1);
+  border-radius: 8px;
+  background: var(--surface, #fbfaf6);
+}
+
+.finance-period-controls strong {
+  min-width: 132px;
+  padding: 0 6px;
+  color: var(--ink, #1d2733);
+  font-family: var(--font-serif, serif);
+  font-size: 17px;
+  text-align: center;
+}
+
+.finance-period-arrow {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: var(--accent, #26456b);
+  font-size: 22px;
+  line-height: 1;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.finance-period-arrow:hover:not(:disabled) {
+  background: var(--accent-soft, #e8ecf1);
+}
+
+.finance-period-arrow:disabled {
+  color: var(--rule, #e2ddd1);
+  cursor: default;
+}
+
+.finance-period-arrow:first-child {
+  border-radius: 7px 0 0 7px;
+}
+
+.finance-period-arrow:last-child {
+  border-radius: 0 7px 7px 0;
+}
+
+.finance-period-reset {
+  padding: 8px 12px;
+  color: var(--accent, #26456b);
+  font-size: 13px;
+  font-weight: 700;
+  background: transparent;
+  border: 1px solid var(--rule, #e2ddd1);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.finance-period-reset:hover {
+  background: var(--accent-soft, #e8ecf1);
 }
 
 /* TOP METRICS */

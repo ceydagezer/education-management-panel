@@ -13,15 +13,20 @@ import {
   createOtherIncome,
   createTeacherPayment,
   getFinanceIncomePage,
-  getFinanceIncomeSummary,
   getExpensesPage,
-  getFinanceExpenseSummary,
   getTeacherEarningsSummary,
   getTeacherEarningLessons,
   getTeacherPaymentsPage,
-  getStaffPaymentSummary,
-  getFinanceOverviewCache
+  getFinanceOverviewCache,
+  getFinancePeriodTotals,
+  getCachedFinancePeriodTotals,
+  getMonthDateRange,
+  getPeriodRows
 } from '../services/financeService'
+import {
+  formatPeriodLabel,
+  getSalaryPeriod
+} from '../services/staffService'
 
 import {
   formatDate,
@@ -74,11 +79,19 @@ const paymentMethods = [
 ]
 
 /*
- * Finans sekmelerindeki listeler yalnız BUGÜN yapılan işlemleri
- * gösterir; bugün işlem yoksa liste hiç görünmez. Tarih aralığı,
- * filtre ve sayfalama Raporlar sayfasındadır.
+ * Finans sayfası seçilen ayı gösterir (açılışta bu ay): üst kartlar,
+ * gelir / gider özetleri ve sekmelerdeki listeler o aya aittir.
+ * Bekleyen öğretmen hakedişi döneme bağlı değildir, güncel borçtur.
+ * Başka tarih aralıkları ve ayrıntılı filtreler Raporlar sayfasındadır.
  */
-const TODAY_RECORD_LIMIT = 50
+
+// "2026-12" -> "2027-01" (offset: +1)
+function shiftMonthKey(monthKey, offset) {
+  const [year, month] = monthKey.split('-').map(Number)
+  const date = new Date(year, month - 1 + offset, 1)
+
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+}
 
 function Finance({
   teachers = [],
@@ -139,6 +152,35 @@ function Finance({
       ? 'overview'
       : storedActiveTab
 
+  // Seçili ay: her açılışta bu ay
+  const currentMonthKey = today.slice(0, 7)
+  const [periodMonth, setPeriodMonth] =
+    useState(currentMonthKey)
+
+  const periodRange = useMemo(
+    () => getMonthDateRange(`${periodMonth}-01`),
+    [periodMonth]
+  )
+
+  const periodLabel = formatPeriodLabel(
+    getSalaryPeriod(`${periodMonth}-01`).label
+  )
+
+  const isCurrentPeriod =
+    periodMonth === currentMonthKey
+
+  const [periodTotals, setPeriodTotals] =
+    useState(() =>
+      getCachedFinancePeriodTotals(periodRange)
+    )
+
+  const [
+    periodTotalsLoading,
+    setPeriodTotalsLoading
+  ] = useState(
+    () => !getCachedFinancePeriodTotals(periodRange)
+  )
+
 
   const [showIncomeForm, setShowIncomeForm] = useState(false)
   const [showExpenseForm, setShowExpenseForm] = useState(false)
@@ -154,22 +196,6 @@ function Finance({
     useState('')
   const [incomeReloadKey, setIncomeReloadKey] =
     useState(0)
-  const [incomeSummary, setIncomeSummary] =
-    useState(
-      () =>
-        initialOverviewCache.incomeSummary || {
-          studentIncome: 0,
-          otherIncome: 0,
-          totalIncome: 0,
-          recordCount: 0
-        }
-    )
-  const [
-    incomeSummaryLoading,
-    setIncomeSummaryLoading
-  ] = useState(
-    () => !initialOverviewCache.incomeSummary
-  )
   const [expenseRows, setExpenseRows] =
     useState([])
   const [
@@ -182,22 +208,6 @@ function Finance({
     expenseReloadKey,
     setExpenseReloadKey
   ] = useState(0)
-  const [
-    expenseSummary,
-    setExpenseSummary
-  ] = useState(
-    () =>
-      initialOverviewCache.expenseSummary || {
-        totalExpense: 0,
-        recordCount: 0
-      }
-  )
-  const [
-    expenseSummaryLoading,
-    setExpenseSummaryLoading
-  ] = useState(
-    () => !initialOverviewCache.expenseSummary
-  )
   const [teacherSearch, setTeacherSearch] =
     useState('')
 
@@ -253,23 +263,6 @@ function Finance({
     setTeacherHistoryReloadKey
   ] = useState(0)
 
-  const [
-    staffPaymentSummary,
-    setStaffPaymentSummary
-  ] = useState(
-    () =>
-      initialOverviewCache.staffPaymentSummary || {
-        totalPaid: 0,
-        recordCount: 0
-      }
-  )
-
-  const [
-    staffPaymentSummaryLoading,
-    setStaffPaymentSummaryLoading
-  ] = useState(
-    () => !initialOverviewCache.staffPaymentSummary
-  )
 
   const [
     staffPaymentReloadKey,
@@ -277,125 +270,53 @@ function Finance({
   ] = useState(0)
 
 
+  /*
+   * Seçili ayın toplamları. Önbellekte varsa hemen gösterilir,
+   * ardından sessizce yenilenir. Kayıt ekleme / iptal sonrası
+   * ilgili yeniden yükleme anahtarı değişince tekrar okunur.
+   */
   useEffect(() => {
     let isMounted = true
 
-    const loadStaffPaymentSummary =
-      async () => {
-        const cache = getFinanceOverviewCache()
-        const cachedValue =
-          cache.staffPaymentSummary
-        const cacheAge =
-          Date.now() -
-          Number(
-            cache.updatedAt
-              ?.staffPaymentSummary || 0
-          )
-        const cacheIsFresh =
-          Boolean(cachedValue) &&
-          cacheAge <=
-            FINANCE_CACHE_FRESH_MS
+    const cachedValue =
+      getCachedFinancePeriodTotals(periodRange)
 
-        if (cachedValue) {
-          setStaffPaymentSummary(cachedValue)
-          setStaffPaymentSummaryLoading(false)
-        } else {
-          setStaffPaymentSummaryLoading(true)
-        }
-
-        if (
-          staffPaymentReloadKey === 0 &&
-          cacheIsFresh
-        ) {
-          return
-        }
-
-        try {
-          const result =
-            await getStaffPaymentSummary()
-
-          if (isMounted) {
-            setStaffPaymentSummary(
-              result
-            )
-          }
-        } catch (error) {
-          console.error(
-            'Personel ödeme özeti alınamadı:',
-            error
-          )
-        } finally {
-          if (isMounted) {
-            setStaffPaymentSummaryLoading(
-              false
-            )
-          }
-        }
-      }
-
-    loadStaffPaymentSummary()
-
-    return () => {
-      isMounted = false
+    if (cachedValue) {
+      setPeriodTotals(cachedValue)
+      setPeriodTotalsLoading(false)
+    } else {
+      setPeriodTotals(null)
+      setPeriodTotalsLoading(true)
     }
-  }, [staffPaymentReloadKey])
 
-  useEffect(() => {
-    let isMounted = true
-
-    const loadIncomeSummary = async () => {
-      const cache = getFinanceOverviewCache()
-      const cachedValue =
-        cache.incomeSummary
-      const cacheAge =
-        Date.now() -
-        Number(
-          cache.updatedAt?.incomeSummary || 0
-        )
-      const cacheIsFresh =
-        Boolean(cachedValue) &&
-        cacheAge <=
-          FINANCE_CACHE_FRESH_MS
-
-      if (cachedValue) {
-        setIncomeSummary(cachedValue)
-        setIncomeSummaryLoading(false)
-      } else {
-        setIncomeSummaryLoading(true)
-      }
-
-      if (
-        incomeReloadKey === 0 &&
-        cacheIsFresh
-      ) {
-        return
-      }
-
-      try {
-        const result =
-          await getFinanceIncomeSummary()
-
+    getFinancePeriodTotals(periodRange)
+      .then((result) => {
         if (isMounted) {
-          setIncomeSummary(result)
+          setPeriodTotals(result)
         }
-      } catch (error) {
+      })
+      .catch((error) => {
         console.error(
-          'Gelir özeti alınamadı:',
+          'Dönem özeti alınamadı:',
           error
         )
-      } finally {
+      })
+      .finally(() => {
         if (isMounted) {
-          setIncomeSummaryLoading(false)
+          setPeriodTotalsLoading(false)
         }
-      }
-    }
-
-    loadIncomeSummary()
+      })
 
     return () => {
       isMounted = false
     }
-  }, [incomeReloadKey])
+  }, [
+    periodRange,
+    incomeReloadKey,
+    expenseReloadKey,
+    teacherHistoryReloadKey,
+    staffPaymentReloadKey
+  ])
 
   useEffect(() => {
     if (activeTab !== 'incomes') {
@@ -409,18 +330,14 @@ function Finance({
         setIncomeError('')
 
         try {
-          const result =
-            await getFinanceIncomePage({
-              page: 1,
-              pageSize: TODAY_RECORD_LIMIT,
-              startDate: today,
-              endDate: today,
-              sortOption: 'newest'
-            })
+          const rows = await getPeriodRows(
+            getFinanceIncomePage,
+            periodRange
+          )
 
           if (!isMounted) return
 
-          setIncomeRows(result.data)
+          setIncomeRows(rows)
         } catch (error) {
           console.error(
             'Gelir listesi alınamadı:',
@@ -449,77 +366,10 @@ function Finance({
   }, [
     activeTab,
     incomeReloadKey,
-    today
+    periodRange
   ])
 
 
-  useEffect(() => {
-    let isMounted = true
-
-    const loadExpenseSummary =
-      async () => {
-        const cache = getFinanceOverviewCache()
-        const cachedValue =
-          cache.expenseSummary
-        const cacheAge =
-          Date.now() -
-          Number(
-            cache.updatedAt?.expenseSummary || 0
-          )
-        const cacheIsFresh =
-          Boolean(cachedValue) &&
-          cacheAge <=
-            FINANCE_CACHE_FRESH_MS
-
-        /*
-         * Normal sayfa açılışında cache varsa rakamı anında gösteririz.
-         * Ancak gider ekleme/iptal sonrası zorunlu yenilemede cache artık
-         * eski değeri temsil edebilir. Bu durumda ekrandaki güncel/optimistik
-         * değeri eski cache ile geri ezmeyiz; sunucudan yeni özeti sessizce alırız.
-         */
-        if (expenseReloadKey === 0) {
-          if (cachedValue) {
-            setExpenseSummary(cachedValue)
-            setExpenseSummaryLoading(false)
-          } else {
-            setExpenseSummaryLoading(true)
-          }
-        } else {
-          setExpenseSummaryLoading(false)
-        }
-
-        if (
-          expenseReloadKey === 0 &&
-          cacheIsFresh
-        ) {
-          return
-        }
-
-        try {
-          const result =
-            await getFinanceExpenseSummary()
-
-          if (isMounted) {
-            setExpenseSummary(result)
-          }
-        } catch (error) {
-          console.error(
-            'Gider özeti alınamadı:',
-            error
-          )
-        } finally {
-          if (isMounted) {
-            setExpenseSummaryLoading(false)
-          }
-        }
-      }
-
-    loadExpenseSummary()
-
-    return () => {
-      isMounted = false
-    }
-  }, [expenseReloadKey])
 
   useEffect(() => {
     if (activeTab !== 'expenses') {
@@ -534,26 +384,16 @@ function Finance({
           setExpenseError('')
 
           try {
-            const result =
-              await getExpensesPage({
-                page: 1,
-                pageSize:
-                  TODAY_RECORD_LIMIT,
-                startDate:
-                  today,
-                endDate:
-                  today,
-                sortOption:
-                  'newest'
-              })
+            const rows = await getPeriodRows(
+              getExpensesPage,
+              periodRange
+            )
 
             if (!isMounted) {
               return
             }
 
-            setExpenseRows(
-              result.data
-            )
+            setExpenseRows(rows)
           } catch (error) {
             console.error(
               'Gider listesi alınamadı:',
@@ -582,7 +422,7 @@ function Finance({
   }, [
     activeTab,
     expenseReloadKey,
-    today
+    periodRange
   ])
 
 
@@ -679,28 +519,16 @@ useEffect(() => {
           setTeacherHistoryError('')
 
           try {
-            const result =
-              await getTeacherPaymentsPage(
-                {
-                  page: 1,
-                  pageSize:
-                    TODAY_RECORD_LIMIT,
-                  startDate:
-                    today,
-                  endDate:
-                    today,
-                  sortOption:
-                    'newest'
-                }
-              )
+            const rows = await getPeriodRows(
+              getTeacherPaymentsPage,
+              periodRange
+            )
 
             if (!isMounted) {
               return
             }
 
-            setTeacherHistoryRows(
-              result.data
-            )
+            setTeacherHistoryRows(rows)
           } catch (error) {
             console.error(
               'Öğretmen ödeme geçmişi alınamadı:',
@@ -731,7 +559,7 @@ useEffect(() => {
   }, [
     activeTab,
     teacherHistoryReloadKey,
-    today
+    periodRange
   ])
 
   const [isSavingIncome, setIsSavingIncome] =
@@ -879,37 +707,27 @@ useEffect(() => {
       )
   )
 
+  // Seçili ayın tutarları; alınamadıysa null ("—" gösterilir)
+  const getPeriodValue = (key) =>
+    periodTotals ? periodTotals[key] : null
+
   const totalStudentIncome =
-    incomeSummary.studentIncome
+    getPeriodValue('studentIncome')
 
   const totalOtherIncome =
-    incomeSummary.otherIncome
+    getPeriodValue('otherIncome')
 
   const totalIncome =
-    incomeSummary.totalIncome
+    getPeriodValue('totalIncome')
 
   const totalInstitutionExpenses =
-    expenseSummary.totalExpense
+    getPeriodValue('institutionExpense')
 
   const totalTeacherEarning =
-    teacherSummaries.reduce(
-      (total, summary) =>
-        total +
-        Number(
-          summary.totalEarning || 0
-        ),
-      0
-    )
+    getPeriodValue('teacherEarning')
 
   const totalTeacherPaid =
-    teacherSummaries.reduce(
-      (total, summary) =>
-        total +
-        Number(
-          summary.totalPaid || 0
-        ),
-      0
-    )
+    getPeriodValue('teacherPaid')
 
   /*
    * Fazla ödenen öğretmenin eksi bakiyesi, diğer öğretmenlere olan
@@ -950,28 +768,20 @@ useEffect(() => {
   }
 
   const totalCompletedLessonCount =
-    teacherSummaries.reduce(
-      (total, summary) =>
-        total +
-        Number(
-          summary.completedLessonCount || 0
-        ),
-      0
-    )
+    getPeriodValue('teacherLessonCount')
 
   const totalStaffPaid =
-    Number(
-      staffPaymentSummary.totalPaid || 0
-    )
+    getPeriodValue('staffPaid')
 
-  const totalExpense =
-    totalInstitutionExpenses +
-    totalTeacherPaid +
-    totalStaffPaid
+  const totalExpense = periodTotals
+    ? totalInstitutionExpenses +
+      totalTeacherPaid +
+      totalStaffPaid
+    : null
 
-  const netCash =
-    totalIncome -
-    totalExpense
+  const netResult = periodTotals
+    ? totalIncome - totalExpense
+    : null
 
   const selectedTeacherSummary = teacherSummaries.find(
     (summary) =>
@@ -1398,29 +1208,15 @@ useEffect(() => {
       ])
 
       /*
-       * Kullanıcı kaydettiği gideri anında görsün:
-       * - üst özet tutarını optimistik olarak güncelle,
-       * - yeni kaydı tablo state'ine hemen ekle,
-       * - aktif filtreleri temizle (aksi halde yeni kayıt filtreye uymuyorsa
-       *   kayıt başarıyla kaydedildiği halde tabloda görünmüyordu),
-       * - ardından server-side liste ve özet sessizce yeniden doğrulansın.
+       * Kaydedilen gider seçili aya aitse listede hemen görünsün;
+       * ardından liste ve dönem toplamları sunucudan yeniden okunur.
        */
-      setExpenseSummary((current) => ({
-        totalExpense:
-          Math.round(
-            (Number(current.totalExpense || 0) +
-              Number(savedExpense.amount || 0) +
-              Number.EPSILON) *
-              100
-          ) / 100,
-        recordCount:
-          Number(current.recordCount || 0) + 1
-      }))
-      setExpenseSummaryLoading(false)
+      const savedExpenseDate =
+        String(savedExpense.date || '').slice(0, 10)
 
       if (
-        String(savedExpense.date || '').slice(0, 10) ===
-        today
+        savedExpenseDate >= periodRange.startDate &&
+        savedExpenseDate <= periodRange.endDate
       ) {
         setExpenseRows((current) => [
           savedExpense,
@@ -1428,7 +1224,7 @@ useEffect(() => {
             (expense) =>
               String(expense.id) !== String(savedExpense.id)
           )
-        ].slice(0, TODAY_RECORD_LIMIT))
+        ])
       }
 
       setExpenseReloadKey(
@@ -1648,10 +1444,7 @@ useEffect(() => {
   }
 
   const financeSummaryLoading =
-    incomeSummaryLoading ||
-    expenseSummaryLoading ||
-    teacherEarningsLoading ||
-    staffPaymentSummaryLoading
+    periodTotalsLoading
 
   const renderValueSkeleton = (
     width = '5.5rem'
@@ -1676,7 +1469,9 @@ useEffect(() => {
   ) =>
     isLoading
       ? renderValueSkeleton('5.8rem')
-      : `₺${formatPrice(value)}`
+      : value === null
+        ? '—'
+        : `₺${formatPrice(value)}`
 
   const renderCountValue = (
     value,
@@ -1684,36 +1479,41 @@ useEffect(() => {
   ) =>
     isLoading
       ? renderValueSkeleton('2.8rem')
-      : value
+      : value === null
+        ? '—'
+        : value
 
   const renderTopMetrics = () => (
     <section className="finance-metric-grid">
       <div className="finance-metric-card income">
-        <span>{t('Toplam Gelir')}</span>
+        <span>{t('{0} Geliri', periodLabel)}</span>
         <strong>{renderCurrencyValue(totalIncome)}</strong>
         <small>
-          {t('Öğrenci tahsilatları otomatik, diğer gelirler manuel olarak eklenir.')}
+          {t('Öğrenci tahsilatları ve diğer gelirler.')}
         </small>
       </div>
 
       <div className="finance-metric-card expense">
-        <span>{t('Toplam Gider')}</span>
+        <span>{t('{0} Gideri', periodLabel)}</span>
         <strong>{renderCurrencyValue(totalExpense)}</strong>
         <small>{t('Kurum giderleri, öğretmen ve personel ödemeleri.')}</small>
       </div>
 
       <div className="finance-metric-card net">
-        <span>{t('Net Nakit')}</span>
-        <strong>{renderCurrencyValue(netCash)}</strong>
-        <small>{t('Toplam gelir − gerçekleşen giderler')}</small>
+        <span>{t('{0} Net Sonuç', periodLabel)}</span>
+        <strong>{renderCurrencyValue(netResult)}</strong>
+        <small>{t('Ayın geliri − ayın gideri')}</small>
       </div>
 
       <div className="finance-metric-card teacher">
         <span>{t('Bekleyen Öğretmen Hakedişi')}</span>
         <strong>
-          {renderCurrencyValue(totalTeacherRemaining)}
+          {renderCurrencyValue(
+            totalTeacherRemaining,
+            teacherEarningsLoading
+          )}
         </strong>
-        <small>{t('Hak edilmiş ancak henüz ödenmemiş tutar.')}</small>
+        <small>{t('Güncel toplam borç; seçili aya bağlı değildir.')}</small>
       </div>
     </section>
   )
@@ -1724,27 +1524,21 @@ useEffect(() => {
         <div className="finance-section-heading">
           <div>
             <h2>{t('Gelir Özeti')}</h2>
-            <p>{t('Kuruma giren tutarların kaynak dağılımı')}</p>
+            <p>{t('{0} — kuruma giren tutarların kaynak dağılımı', periodLabel)}</p>
           </div>
         </div>
 
         <div className="finance-summary-row">
           <span>{t('Öğrenci Tahsilatları')}</span>
           <strong>
-            {renderCurrencyValue(
-              totalStudentIncome,
-              incomeSummaryLoading
-            )}
+            {renderCurrencyValue(totalStudentIncome)}
           </strong>
         </div>
 
         <div className="finance-summary-row">
           <span>{t('Diğer Gelirler')}</span>
           <strong>
-            {renderCurrencyValue(
-              totalOtherIncome,
-              incomeSummaryLoading
-            )}
+            {renderCurrencyValue(totalOtherIncome)}
           </strong>
         </div>
 
@@ -1758,37 +1552,28 @@ useEffect(() => {
         <div className="finance-section-heading">
           <div>
             <h2>{t('Gider Özeti')}</h2>
-            <p>{t('Gerçekleşen kurum ve öğretmen ödemeleri')}</p>
+            <p>{t('{0} — gerçekleşen kurum, öğretmen ve personel ödemeleri', periodLabel)}</p>
           </div>
         </div>
 
         <div className="finance-summary-row">
           <span>{t('Kurum Giderleri')}</span>
           <strong>
-            {renderCurrencyValue(
-              totalInstitutionExpenses,
-              expenseSummaryLoading
-            )}
+            {renderCurrencyValue(totalInstitutionExpenses)}
           </strong>
         </div>
 
         <div className="finance-summary-row">
           <span>{t('Öğretmenlere Ödenen')}</span>
           <strong>
-            {renderCurrencyValue(
-              totalTeacherPaid,
-              teacherEarningsLoading
-            )}
+            {renderCurrencyValue(totalTeacherPaid)}
           </strong>
         </div>
 
         <div className="finance-summary-row">
           <span>{t('Personele Ödenen')}</span>
           <strong>
-            {renderCurrencyValue(
-              totalStaffPaid,
-              staffPaymentSummaryLoading
-            )}
+            {renderCurrencyValue(totalStaffPaid)}
           </strong>
         </div>
 
@@ -1803,46 +1588,40 @@ useEffect(() => {
           <div>
             <h2>{t('Öğretmen Hakediş Durumu')}</h2>
             <p>
-              {t('Yalnızca yapılan ve tamamlanan telafi dersleri, paket ders bedeli ve öğretmen yüzdesine göre hesaplanır.')}
+              {t('{0} içinde yapılan derslerden oluşan ve o ay ödenen hakedişler. Bekleyen hakediş güncel toplam borçtur.', periodLabel)}
             </p>
           </div>
         </div>
 
         <div className="finance-teacher-summary-grid">
           <div className="finance-teacher-summary-item">
-            <span>{t('Tahakkuk Eden Hakediş')}</span>
+            <span>{t('{0} Oluşan Hakediş', periodLabel)}</span>
+            <strong>
+              {renderCurrencyValue(totalTeacherEarning)}
+            </strong>
+          </div>
+
+          <div className="finance-teacher-summary-item paid">
+            <span>{t('{0} Ödenen', periodLabel)}</span>
+            <strong>
+              {renderCurrencyValue(totalTeacherPaid)}
+            </strong>
+          </div>
+
+          <div className="finance-teacher-summary-item pending">
+            <span>{t('Bekleyen Hakediş (Güncel)')}</span>
             <strong>
               {renderCurrencyValue(
-                totalTeacherEarning,
+                totalTeacherRemaining,
                 teacherEarningsLoading
               )}
             </strong>
           </div>
 
-          <div className="finance-teacher-summary-item paid">
-            <span>{t('Ödenen Hakediş')}</span>
-            <strong>
-            {renderCurrencyValue(
-              totalTeacherPaid,
-              teacherEarningsLoading
-            )}
-          </strong>
-          </div>
-
-          <div className="finance-teacher-summary-item pending">
-            <span>{t('Bekleyen Hakediş')}</span>
-            <strong>
-          {renderCurrencyValue(totalTeacherRemaining)}
-        </strong>
-          </div>
-
           <div className="finance-teacher-summary-item lessons">
-            <span>{t('Hakedişe Esas Yapılan Ders')}</span>
+            <span>{t('{0} Yapılan Ders', periodLabel)}</span>
             <strong>
-              {renderCountValue(
-                totalCompletedLessonCount,
-                teacherEarningsLoading
-              )}
+              {renderCountValue(totalCompletedLessonCount)}
             </strong>
           </div>
         </div>
@@ -2039,11 +1818,10 @@ useEffect(() => {
         </FormModal>
       )}
 
-{(incomeError || incomeRows.length > 0) && (
-  <>
+      <>
           <div className="finance-list-controls finance-recent-records-row">
             <p className="recent-records-note">
-              {t('Bugün kaydedilen gelirler. Diğer tüm kayıtlar için Gelir-Gider raporunu kullanın.')}
+              {t('{0} gelirleri ({1} kayıt). Diğer dönemler ve ayrıntılı filtreler için Gelir-Gider raporunu kullanın.', periodLabel, incomeLoading ? '…' : incomeRows.length)}
             </p>
 
             <RecentRecordsReportLink
@@ -2082,7 +1860,7 @@ useEffect(() => {
                 ) : incomeRows.length === 0 ? (
                   <tr>
                     <td colSpan="8" className="empty-table">
-                      {t('Gelir kaydı bulunmamaktadır.')}
+                      {t('Bu dönemde gelir kaydı bulunmamaktadır.')}
                     </td>
                   </tr>
                 ) : (
@@ -2137,8 +1915,7 @@ useEffect(() => {
               </tbody>
             </table>
           </div>
-  </>
-)}
+      </>
 
     </section>
   )
@@ -2329,11 +2106,10 @@ useEffect(() => {
         </FormModal>
       )}
 
-{(expenseError || expenseRows.length > 0) && (
-  <>
+      <>
           <div className="finance-list-controls finance-recent-records-row">
             <p className="recent-records-note">
-              {t('Bugün kaydedilen giderler. Diğer tüm kayıtlar için Gelir-Gider raporunu kullanın.')}
+              {t('{0} giderleri ({1} kayıt). Diğer dönemler ve ayrıntılı filtreler için Gelir-Gider raporunu kullanın.', periodLabel, expenseLoading ? '…' : expenseRows.length)}
             </p>
 
             <RecentRecordsReportLink
@@ -2381,7 +2157,7 @@ useEffect(() => {
                       colSpan="8"
                       className="empty-table"
                     >
-                      {t('Gider kaydı bulunmamaktadır.')}
+                      {t('Bu dönemde gider kaydı bulunmamaktadır.')}
                     </td>
                   </tr>
                 ) : (
@@ -2447,8 +2223,7 @@ useEffect(() => {
               </tbody>
             </table>
           </div>
-  </>
-)}
+      </>
 
     </section>
   )
@@ -2457,40 +2232,34 @@ useEffect(() => {
     <>
       <section className="finance-teacher-metric-grid">
         <div className="finance-teacher-metric-card">
-          <span>{t('Tahakkuk Eden Hakediş')}</span>
+          <span>{t('{0} Oluşan Hakediş', periodLabel)}</span>
           <strong>
-              {renderCurrencyValue(
-                totalTeacherEarning,
-                teacherEarningsLoading
-              )}
-            </strong>
+            {renderCurrencyValue(totalTeacherEarning)}
+          </strong>
         </div>
 
         <div className="finance-teacher-metric-card paid">
-          <span>{t('Ödenen Tutar')}</span>
+          <span>{t('{0} Ödenen', periodLabel)}</span>
+          <strong>
+            {renderCurrencyValue(totalTeacherPaid)}
+          </strong>
+        </div>
+
+        <div className="finance-teacher-metric-card pending">
+          <span>{t('Bekleyen Hakediş (Güncel)')}</span>
           <strong>
             {renderCurrencyValue(
-              totalTeacherPaid,
+              totalTeacherRemaining,
               teacherEarningsLoading
             )}
           </strong>
         </div>
 
-        <div className="finance-teacher-metric-card pending">
-          <span>{t('Bekleyen Hakediş')}</span>
-          <strong>
-          {renderCurrencyValue(totalTeacherRemaining)}
-        </strong>
-        </div>
-
         <div className="finance-teacher-metric-card lessons">
-          <span>{t('Hakedişe Esas Yapılan Ders')}</span>
+          <span>{t('{0} Yapılan Ders', periodLabel)}</span>
           <strong>
-              {renderCountValue(
-                totalCompletedLessonCount,
-                teacherEarningsLoading
-              )}
-            </strong>
+            {renderCountValue(totalCompletedLessonCount)}
+          </strong>
         </div>
       </section>
 
@@ -2947,17 +2716,16 @@ useEffect(() => {
 
         </section>
 
-      {(teacherHistoryError || teacherHistoryRows.length > 0) && (
-        <>
+      <>
           <section className="finance-table-card finance-payment-history finance-teacher-history-card">
               <div className="finance-section-heading finance-history-heading">
                 <div>
                   <span className="finance-section-kicker">
                     {t('İşlem Geçmişi')}
                   </span>
-                  <h2>{t('Bugünkü Öğretmen Ödemeleri')}</h2>
+                  <h2>{t('{0} Öğretmen Ödemeleri', periodLabel)}</h2>
                   <p>
-                    {t('Bugün yapılan öğretmen ödemeleri. Diğer tüm kayıtlar için Öğretmen Ödemeleri raporunu kullanın.')}
+                    {t('Seçili ayda yapılan öğretmen ödemeleri. Diğer dönemler için Öğretmen Ödemeleri raporunu kullanın.')}
                   </p>
                 </div>
 
@@ -3005,7 +2773,7 @@ useEffect(() => {
                           colSpan="5"
                           className="empty-table"
                         >
-                          {t('Öğretmen ödeme kaydı bulunmamaktadır.')}
+                          {t('Bu dönemde öğretmen ödemesi bulunmamaktadır.')}
                         </td>
                       </tr>
                     ) : (
@@ -3043,8 +2811,7 @@ useEffect(() => {
               </div>
 
           </section>
-        </>
-      )}
+      </>
     </>
   )
 
@@ -3057,6 +2824,61 @@ useEffect(() => {
           <p>
             {t('Öğrenci tahsilatlarını, ek gelirleri, kurum giderlerini, öğretmen ve personel ödemelerini tek alandan takip edin.')}
           </p>
+        </div>
+
+        <div
+          className="finance-period-picker"
+          role="group"
+          aria-label={t('Dönem')}
+        >
+          <span className="finance-period-caption">
+            {t('Dönem')}
+          </span>
+
+          <div className="finance-period-controls">
+            <button
+              type="button"
+              className="finance-period-arrow"
+              onClick={() =>
+                setPeriodMonth((current) =>
+                  shiftMonthKey(current, -1)
+                )
+              }
+              aria-label={t('Önceki ay')}
+              title={t('Önceki ay')}
+            >
+              ‹
+            </button>
+
+            <strong>{periodLabel}</strong>
+
+            <button
+              type="button"
+              className="finance-period-arrow"
+              onClick={() =>
+                setPeriodMonth((current) =>
+                  shiftMonthKey(current, 1)
+                )
+              }
+              disabled={isCurrentPeriod}
+              aria-label={t('Sonraki ay')}
+              title={t('Sonraki ay')}
+            >
+              ›
+            </button>
+          </div>
+
+          {!isCurrentPeriod && (
+            <button
+              type="button"
+              className="finance-period-reset"
+              onClick={() =>
+                setPeriodMonth(currentMonthKey)
+              }
+            >
+              {t('Bu Aya Dön')}
+            </button>
+          )}
         </div>
       </section>
 
@@ -3120,6 +2942,8 @@ useEffect(() => {
 
       {activeTab === 'staff-payments' && (
         <StaffPaymentsPanel
+          periodRange={periodRange}
+          periodLabel={periodLabel}
           onOpenReport={onOpenReport}
           onChanged={() =>
             setStaffPaymentReloadKey(

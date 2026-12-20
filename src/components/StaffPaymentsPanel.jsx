@@ -13,13 +13,13 @@ import RecentRecordsReportLink
 
 import {
   cancelStaffPayment,
+  getPeriodRows,
   getStaffPaymentsPage
 } from '../services/financeService'
 
 import {
   formatDate,
-  formatPrice,
-  getTodayKey
+  formatPrice
 } from '../utils/dateHelpers'
 
 
@@ -29,18 +29,16 @@ import {
 } from '../lib/feedback'
 import { t } from '../i18n'
 /*
- * Panelde yalnız BUGÜN yapılan personel ödemeleri gösterilir;
- * bugün ödeme yoksa liste hiç görünmez. Tarih aralığı ve
- * filtrelerle tüm kayıtlar Raporlar > Personel Ödemeleri
- * raporundadır.
+ * Panelde Finans sayfasında seçili ayın personel ödemeleri
+ * gösterilir. Diğer dönemler ve filtreler Raporlar > Personel
+ * Ödemeleri raporundadır.
  */
-const TODAY_RECORD_LIMIT = 50
-
 function StaffPaymentsPanel({
+  periodRange,
+  periodLabel,
   onChanged = () => {},
   onOpenReport
 }) {
-  const today = getTodayKey()
 
   // Personel listeden seçilerek ödeme girilir (StaffPaymentModal)
   const [showPaymentModal, setShowPaymentModal] =
@@ -72,24 +70,16 @@ function StaffPaymentsPanel({
           setError('')
 
           try {
-            const result =
-              await getStaffPaymentsPage({
-                page: 1,
-                pageSize:
-                  TODAY_RECORD_LIMIT,
-                startDate:
-                  today,
-                endDate:
-                  today,
-                sortOption:
-                  'newest'
-              })
+            const result = await getPeriodRows(
+              getStaffPaymentsPage,
+              periodRange
+            )
 
             if (!mounted) {
               return
             }
 
-            setRows(result.data)
+            setRows(result)
           } catch (loadError) {
             console.error(
               'Personel ödemeleri alınamadı:',
@@ -117,8 +107,15 @@ function StaffPaymentsPanel({
     }
   }, [
     reloadKey,
-    today
+    periodRange
   ])
+
+  // Seçili ayda iptal edilmemiş ödemelerin toplamı
+  const periodTotal = rows.reduce(
+    (total, payment) =>
+      total + Number(payment.amount || 0),
+    0
+  )
 
   const cancelPayment =
     async (payment) => {
@@ -221,11 +218,12 @@ function StaffPaymentsPanel({
         />
       )}
 
-      {(error || rows.length > 0) && (
-        <>
+      <>
           <div className="finance-list-controls finance-recent-records-row">
             <p className="recent-records-note">
-              {t('Bugün yapılan personel ödemeleri. Diğer tüm kayıtlar için Personel Ödemeleri raporunu kullanın.')}
+              {loading
+                ? t('{0} personel ödemeleri.', periodLabel)
+                : t('{0} personel ödemeleri: {1} kayıt, toplam ₺{2}. Diğer dönemler için Personel Ödemeleri raporunu kullanın.', periodLabel, rows.length, formatPrice(periodTotal))}
             </p>
 
             <RecentRecordsReportLink
@@ -274,7 +272,7 @@ function StaffPaymentsPanel({
                       colSpan="8"
                       className="empty-table"
                     >
-                      {t('Personel ödeme kaydı bulunmamaktadır.')}
+                      {t('Bu dönemde personel ödemesi bulunmamaktadır.')}
                     </td>
                   </tr>
                 ) : (
@@ -346,8 +344,7 @@ function StaffPaymentsPanel({
               </tbody>
             </table>
           </div>
-        </>
-      )}
+      </>
 
     </section>
   )
