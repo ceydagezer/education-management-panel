@@ -72,10 +72,11 @@ const paymentMethods = [
 ]
 
 /*
- * Finans sekmelerindeki listeler yalnız son kayıtları gösterir.
- * Tarih aralığı, filtre ve sayfalama Raporlar sayfasındadır.
+ * Finans sekmelerindeki listeler yalnız BUGÜN yapılan işlemleri
+ * gösterir; bugün işlem yoksa liste hiç görünmez. Tarih aralığı,
+ * filtre ve sayfalama Raporlar sayfasındadır.
  */
-const RECENT_RECORD_LIMIT = 10
+const TODAY_RECORD_LIMIT = 50
 
 function Finance({
   teachers = [],
@@ -397,7 +398,9 @@ function Finance({
           const result =
             await getFinanceIncomePage({
               page: 1,
-              pageSize: RECENT_RECORD_LIMIT,
+              pageSize: TODAY_RECORD_LIMIT,
+              startDate: today,
+              endDate: today,
               sortOption: 'newest'
             })
 
@@ -431,7 +434,8 @@ function Finance({
     }
   }, [
     activeTab,
-    incomeReloadKey
+    incomeReloadKey,
+    today
   ])
 
 
@@ -520,7 +524,11 @@ function Finance({
               await getExpensesPage({
                 page: 1,
                 pageSize:
-                  RECENT_RECORD_LIMIT,
+                  TODAY_RECORD_LIMIT,
+                startDate:
+                  today,
+                endDate:
+                  today,
                 sortOption:
                   'newest'
               })
@@ -559,7 +567,8 @@ function Finance({
     }
   }, [
     activeTab,
-    expenseReloadKey
+    expenseReloadKey,
+    today
   ])
 
 
@@ -661,7 +670,11 @@ useEffect(() => {
                 {
                   page: 1,
                   pageSize:
-                    RECENT_RECORD_LIMIT,
+                    TODAY_RECORD_LIMIT,
+                  startDate:
+                    today,
+                  endDate:
+                    today,
                   sortOption:
                     'newest'
                 }
@@ -703,7 +716,8 @@ useEffect(() => {
     }
   }, [
     activeTab,
-    teacherHistoryReloadKey
+    teacherHistoryReloadKey,
+    today
   ])
 
   const [isSavingIncome, setIsSavingIncome] =
@@ -1390,13 +1404,18 @@ useEffect(() => {
       }))
       setExpenseSummaryLoading(false)
 
-      setExpenseRows((current) => [
-        savedExpense,
-        ...current.filter(
-          (expense) =>
-            String(expense.id) !== String(savedExpense.id)
-        )
-      ].slice(0, RECENT_RECORD_LIMIT))
+      if (
+        String(savedExpense.date || '').slice(0, 10) ===
+        today
+      ) {
+        setExpenseRows((current) => [
+          savedExpense,
+          ...current.filter(
+            (expense) =>
+              String(expense.id) !== String(savedExpense.id)
+          )
+        ].slice(0, TODAY_RECORD_LIMIT))
+      }
 
       setExpenseReloadKey(
         (current) => current + 1
@@ -2002,103 +2021,107 @@ useEffect(() => {
         </form>
       )}
 
-      <div className="finance-list-controls finance-recent-records-row">
-        <p className="recent-records-note">
-          En son {RECENT_RECORD_LIMIT} gelir kaydı. Tarih aralığı ve
-          filtrelerle tüm kayıtlar için Gelir-Gider raporunu kullanın.
-        </p>
+{(incomeError || incomeRows.length > 0) && (
+  <>
+          <div className="finance-list-controls finance-recent-records-row">
+            <p className="recent-records-note">
+              Bugün kaydedilen gelirler. Diğer tüm kayıtlar için
+              Gelir-Gider raporunu kullanın.
+            </p>
 
-        <RecentRecordsReportLink
-          reportId="income-expense"
-          onOpenReport={onOpenReport}
-        />
-      </div>
+            <RecentRecordsReportLink
+              reportId="income-expense"
+              onOpenReport={onOpenReport}
+            />
+          </div>
 
-      <div className="finance-table-wrapper">
-        <table className="lesson-table finance-table finance-income-table">
-          <thead>
-            <tr>
-              <th>Tarih</th>
-              <th>Gelir Başlığı</th>
-              <th>Kategori</th>
-              <th>Kaynak</th>
-              <th>İlgili Kişi / Kurum</th>
-              <th>Ödeme Yöntemi</th>
-              <th>Tutar</th>
-              <th>İşlem</th>
-            </tr>
-          </thead>
-          <tbody>
-            {incomeLoading ? (
-              <tr>
-                <td colSpan="8" className="empty-table">
-                  Gelir kayıtları yükleniyor...
-                </td>
-              </tr>
-            ) : incomeError ? (
-              <tr>
-                <td colSpan="8" className="empty-table">
-                  {incomeError}
-                </td>
-              </tr>
-            ) : incomeRows.length === 0 ? (
-              <tr>
-                <td colSpan="8" className="empty-table">
-                  Gelir kaydı bulunmamaktadır.
-                </td>
-              </tr>
-            ) : (
-              incomeRows.map((income) => (
-                <tr key={income.id}>
-                  <td>{formatDate(income.date)}</td>
-                  <td>{income.title}</td>
-                  <td>{income.category}</td>
-                  <td>
-                    <span
-                      className={
-                        income.sourceType ===
-                        'student-payment'
-                          ? 'finance-source-badge automatic'
-                          : 'finance-source-badge manual'
-                      }
-                    >
-                      {income.sourceLabel}
-                    </span>
-                  </td>
-                  <td>{income.relatedParty || '-'}</td>
-                  <td>{income.paymentMethod || '-'}</td>
-                  <td>₺{formatPrice(income.amount)}</td>
-                  <td>
-                    {income.sourceType ===
-                    'student-payment' ? (
-                      <span className="finance-readonly-label">
-                        Tahsilatlardan gelir
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        className="cancel-mini-button"
-                        onClick={() =>
-                          cancelIncome(income.sourceId)
-                        }
-                        disabled={
-                          String(cancellingIncomeId) ===
-                          String(income.sourceId)
-                        }
-                      >
-                        {String(cancellingIncomeId) ===
-                        String(income.sourceId)
-                          ? 'İptal Ediliyor...'
-                          : 'İptal Et'}
-                      </button>
-                    )}
-                  </td>
+          <div className="finance-table-wrapper">
+            <table className="lesson-table finance-table finance-income-table">
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Gelir Başlığı</th>
+                  <th>Kategori</th>
+                  <th>Kaynak</th>
+                  <th>İlgili Kişi / Kurum</th>
+                  <th>Ödeme Yöntemi</th>
+                  <th>Tutar</th>
+                  <th>İşlem</th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              </thead>
+              <tbody>
+                {incomeLoading ? (
+                  <tr>
+                    <td colSpan="8" className="empty-table">
+                      Gelir kayıtları yükleniyor...
+                    </td>
+                  </tr>
+                ) : incomeError ? (
+                  <tr>
+                    <td colSpan="8" className="empty-table">
+                      {incomeError}
+                    </td>
+                  </tr>
+                ) : incomeRows.length === 0 ? (
+                  <tr>
+                    <td colSpan="8" className="empty-table">
+                      Gelir kaydı bulunmamaktadır.
+                    </td>
+                  </tr>
+                ) : (
+                  incomeRows.map((income) => (
+                    <tr key={income.id}>
+                      <td>{formatDate(income.date)}</td>
+                      <td>{income.title}</td>
+                      <td>{income.category}</td>
+                      <td>
+                        <span
+                          className={
+                            income.sourceType ===
+                            'student-payment'
+                              ? 'finance-source-badge automatic'
+                              : 'finance-source-badge manual'
+                          }
+                        >
+                          {income.sourceLabel}
+                        </span>
+                      </td>
+                      <td>{income.relatedParty || '-'}</td>
+                      <td>{income.paymentMethod || '-'}</td>
+                      <td>₺{formatPrice(income.amount)}</td>
+                      <td>
+                        {income.sourceType ===
+                        'student-payment' ? (
+                          <span className="finance-readonly-label">
+                            Tahsilatlardan gelir
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="cancel-mini-button"
+                            onClick={() =>
+                              cancelIncome(income.sourceId)
+                            }
+                            disabled={
+                              String(cancellingIncomeId) ===
+                              String(income.sourceId)
+                            }
+                          >
+                            {String(cancellingIncomeId) ===
+                            String(income.sourceId)
+                              ? 'İptal Ediliyor...'
+                              : 'İptal Et'}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+  </>
+)}
 
     </section>
   )
@@ -2285,123 +2308,127 @@ useEffect(() => {
         </form>
       )}
 
-      <div className="finance-list-controls finance-recent-records-row">
-        <p className="recent-records-note">
-          En son {RECENT_RECORD_LIMIT} gider kaydı. Tarih aralığı ve
-          filtrelerle tüm kayıtlar için Gelir-Gider raporunu kullanın.
-        </p>
+{(expenseError || expenseRows.length > 0) && (
+  <>
+          <div className="finance-list-controls finance-recent-records-row">
+            <p className="recent-records-note">
+              Bugün kaydedilen giderler. Diğer tüm kayıtlar için
+              Gelir-Gider raporunu kullanın.
+            </p>
 
-        <RecentRecordsReportLink
-          reportId="income-expense"
-          onOpenReport={onOpenReport}
-        />
-      </div>
+            <RecentRecordsReportLink
+              reportId="income-expense"
+              onOpenReport={onOpenReport}
+            />
+          </div>
 
-      <div className="finance-table-wrapper">
-        <table className="lesson-table finance-table finance-expense-table">
-          <thead>
-            <tr>
-              <th>Tarih</th>
-              <th>Gider Başlığı</th>
-              <th>Kategori</th>
-              <th>Ödenen Kişi / Firma</th>
-              <th>Ödeme Yöntemi</th>
-              <th>Belge No</th>
-              <th>Tutar</th>
-              <th>İşlem</th>
-            </tr>
-          </thead>
-          <tbody>
-            {expenseLoading ? (
-              <tr>
-                <td
-                  colSpan="8"
-                  className="empty-table"
-                >
-                  Gider kayıtları yükleniyor...
-                </td>
-              </tr>
-            ) : expenseError ? (
-              <tr>
-                <td
-                  colSpan="8"
-                  className="empty-table"
-                >
-                  {expenseError}
-                </td>
-              </tr>
-            ) : expenseRows.length === 0 ? (
-              <tr>
-                <td
-                  colSpan="8"
-                  className="empty-table"
-                >
-                  Gider kaydı bulunmamaktadır.
-                </td>
-              </tr>
-            ) : (
-              expenseRows.map(
-                (expense) => (
-                  <tr key={expense.id}>
-                    <td>
-                      {formatDate(
-                        expense.date
-                      )}
-                    </td>
-                    <td>
-                      {expense.title}
-                    </td>
-                    <td>
-                      {expense.category}
-                    </td>
-                    <td>
-                      {expense.payee || '-'}
-                    </td>
-                    <td>
-                      {expense.paymentMethod ||
-                        '-'}
-                    </td>
-                    <td>
-                      {expense.documentNumber ||
-                        '-'}
-                    </td>
-                    <td>
-                      ₺
-                      {formatPrice(
-                        expense.amount
-                      )}
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="cancel-mini-button"
-                        onClick={() =>
-                          cancelExpense(
-                            expense.id
-                          )
-                        }
-                        disabled={
-                          String(
-                            cancellingExpenseId
-                          ) ===
-                          String(expense.id)
-                        }
-                      >
-                        {String(
-                          cancellingExpenseId
-                        ) ===
-                        String(expense.id)
-                          ? 'İptal Ediliyor...'
-                          : 'İptal Et'}
-                      </button>
+          <div className="finance-table-wrapper">
+            <table className="lesson-table finance-table finance-expense-table">
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Gider Başlığı</th>
+                  <th>Kategori</th>
+                  <th>Ödenen Kişi / Firma</th>
+                  <th>Ödeme Yöntemi</th>
+                  <th>Belge No</th>
+                  <th>Tutar</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody>
+                {expenseLoading ? (
+                  <tr>
+                    <td
+                      colSpan="8"
+                      className="empty-table"
+                    >
+                      Gider kayıtları yükleniyor...
                     </td>
                   </tr>
-                )
-              )
-            )}
-          </tbody>
-        </table>
-      </div>
+                ) : expenseError ? (
+                  <tr>
+                    <td
+                      colSpan="8"
+                      className="empty-table"
+                    >
+                      {expenseError}
+                    </td>
+                  </tr>
+                ) : expenseRows.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan="8"
+                      className="empty-table"
+                    >
+                      Gider kaydı bulunmamaktadır.
+                    </td>
+                  </tr>
+                ) : (
+                  expenseRows.map(
+                    (expense) => (
+                      <tr key={expense.id}>
+                        <td>
+                          {formatDate(
+                            expense.date
+                          )}
+                        </td>
+                        <td>
+                          {expense.title}
+                        </td>
+                        <td>
+                          {expense.category}
+                        </td>
+                        <td>
+                          {expense.payee || '-'}
+                        </td>
+                        <td>
+                          {expense.paymentMethod ||
+                            '-'}
+                        </td>
+                        <td>
+                          {expense.documentNumber ||
+                            '-'}
+                        </td>
+                        <td>
+                          ₺
+                          {formatPrice(
+                            expense.amount
+                          )}
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="cancel-mini-button"
+                            onClick={() =>
+                              cancelExpense(
+                                expense.id
+                              )
+                            }
+                            disabled={
+                              String(
+                                cancellingExpenseId
+                              ) ===
+                              String(expense.id)
+                            }
+                          >
+                            {String(
+                              cancellingExpenseId
+                            ) ===
+                            String(expense.id)
+                              ? 'İptal Ediliyor...'
+                              : 'İptal Et'}
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  )
+                )}
+              </tbody>
+            </table>
+          </div>
+  </>
+)}
 
     </section>
   )
@@ -2903,101 +2930,105 @@ useEffect(() => {
 
         </section>
 
-      <section className="finance-table-card finance-payment-history finance-teacher-history-card">
-          <div className="finance-section-heading finance-history-heading">
-            <div>
-              <span className="finance-section-kicker">
-                İşlem Geçmişi
-              </span>
-              <h2>Son Öğretmen Ödemeleri</h2>
-              <p>
-                En son {RECENT_RECORD_LIMIT} öğretmen ödemesi. Tarih aralığı ve
-                filtrelerle tüm kayıtlar için Öğretmen Ödemeleri raporunu kullanın.
-              </p>
-            </div>
+      {(teacherHistoryError || teacherHistoryRows.length > 0) && (
+        <>
+          <section className="finance-table-card finance-payment-history finance-teacher-history-card">
+              <div className="finance-section-heading finance-history-heading">
+                <div>
+                  <span className="finance-section-kicker">
+                    İşlem Geçmişi
+                  </span>
+                  <h2>Bugünkü Öğretmen Ödemeleri</h2>
+                  <p>
+                    Bugün yapılan öğretmen ödemeleri. Diğer tüm kayıtlar için
+                    Öğretmen Ödemeleri raporunu kullanın.
+                  </p>
+                </div>
 
-            <RecentRecordsReportLink
-              reportId="teacher-payments"
-              onOpenReport={onOpenReport}
-            />
-          </div>
+                <RecentRecordsReportLink
+                  reportId="teacher-payments"
+                  onOpenReport={onOpenReport}
+                />
+              </div>
 
-          <div className="finance-table-wrapper">
-            <table className="lesson-table finance-table finance-teacher-history-table">
-              <thead>
-                <tr>
-                  <th>Tarih</th>
-                  <th>Öğretmen</th>
-                  <th>Ödeme Yöntemi</th>
-                  <th>Dekont No</th>
-                  <th>Tutar</th>
-                </tr>
-              </thead>
+              <div className="finance-table-wrapper">
+                <table className="lesson-table finance-table finance-teacher-history-table">
+                  <thead>
+                    <tr>
+                      <th>Tarih</th>
+                      <th>Öğretmen</th>
+                      <th>Ödeme Yöntemi</th>
+                      <th>Dekont No</th>
+                      <th>Tutar</th>
+                    </tr>
+                  </thead>
 
-              <tbody>
-                {teacherHistoryLoading ? (
-                  <tr>
-                    <td
-                      colSpan="5"
-                      className="empty-table"
-                    >
-                      Öğretmen ödeme geçmişi yükleniyor...
-                    </td>
-                  </tr>
-                ) : teacherHistoryError ? (
-                  <tr>
-                    <td
-                      colSpan="5"
-                      className="empty-table"
-                    >
-                      {teacherHistoryError}
-                    </td>
-                  </tr>
-                ) : teacherHistoryRows.length ===
-                  0 ? (
-                  <tr>
-                    <td
-                      colSpan="5"
-                      className="empty-table"
-                    >
-                      Öğretmen ödeme kaydı bulunmamaktadır.
-                    </td>
-                  </tr>
-                ) : (
-                  teacherHistoryRows.map(
-                    (payment) => (
-                      <tr key={payment.id}>
-                        <td>
-                          {formatDate(
-                            payment.paymentDate
-                          )}
-                        </td>
-                        <td>
-                          {payment.teacherName}
-                        </td>
-                        <td>
-                          {payment.paymentMethod ||
-                            '-'}
-                        </td>
-                        <td>
-                          {payment.referenceNumber ||
-                            '-'}
-                        </td>
-                        <td>
-                          ₺
-                          {formatPrice(
-                            payment.amount
-                          )}
+                  <tbody>
+                    {teacherHistoryLoading ? (
+                      <tr>
+                        <td
+                          colSpan="5"
+                          className="empty-table"
+                        >
+                          Öğretmen ödeme geçmişi yükleniyor...
                         </td>
                       </tr>
-                    )
-                  )
-                )}
-              </tbody>
-            </table>
-          </div>
+                    ) : teacherHistoryError ? (
+                      <tr>
+                        <td
+                          colSpan="5"
+                          className="empty-table"
+                        >
+                          {teacherHistoryError}
+                        </td>
+                      </tr>
+                    ) : teacherHistoryRows.length ===
+                      0 ? (
+                      <tr>
+                        <td
+                          colSpan="5"
+                          className="empty-table"
+                        >
+                          Öğretmen ödeme kaydı bulunmamaktadır.
+                        </td>
+                      </tr>
+                    ) : (
+                      teacherHistoryRows.map(
+                        (payment) => (
+                          <tr key={payment.id}>
+                            <td>
+                              {formatDate(
+                                payment.paymentDate
+                              )}
+                            </td>
+                            <td>
+                              {payment.teacherName}
+                            </td>
+                            <td>
+                              {payment.paymentMethod ||
+                                '-'}
+                            </td>
+                            <td>
+                              {payment.referenceNumber ||
+                                '-'}
+                            </td>
+                            <td>
+                              ₺
+                              {formatPrice(
+                                payment.amount
+                              )}
+                            </td>
+                          </tr>
+                        )
+                      )
+                    )}
+                  </tbody>
+                </table>
+              </div>
 
-      </section>
+          </section>
+        </>
+      )}
     </>
   )
 

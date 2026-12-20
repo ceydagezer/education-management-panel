@@ -112,11 +112,11 @@ function setCachedPackagePayments(
 }
 
 /*
- * Tahsilat sayfasında yalnız son hareketler gösterilir.
- * Filtreli ve sayfalı tüm liste Raporlar > Tahsilat Hareketleri
- * raporundadır.
+ * Tahsilat sayfasında yalnız BUGÜN alınan tahsilatlar gösterilir;
+ * bugün tahsilat yoksa liste hiç görünmez. Diğer tüm hareketler
+ * Raporlar > Tahsilat Hareketleri raporundadır.
  */
-const RECENT_MOVEMENT_LIMIT = 10
+const TODAY_MOVEMENT_LIMIT = 50
 
 const PAYMENT_MOVEMENTS_QUERY_KEY = [
   'payment-movements',
@@ -566,8 +566,10 @@ function Payments({
   useEffect(() => {
     let isMounted = true
 
-    const queryKey =
-      PAYMENT_MOVEMENTS_QUERY_KEY
+    const queryKey = [
+      ...PAYMENT_MOVEMENTS_QUERY_KEY,
+      today
+    ]
 
     const cachedResult =
       queryClient.getQueryData(queryKey)
@@ -597,7 +599,11 @@ function Payments({
                 getPaymentMovementsPage({
                   page: 1,
                   pageSize:
-                    RECENT_MOVEMENT_LIMIT,
+                    TODAY_MOVEMENT_LIMIT,
+                  filters: {
+                    startDate: today,
+                    endDate: today
+                  },
                   sortOption: 'newest'
                 }),
               staleTime:
@@ -665,7 +671,8 @@ function Payments({
       isMounted = false
     }
   }, [
-    movementReloadKey
+    movementReloadKey,
+    today
   ])
 
   const normalizeStudentPackages = (student) => {
@@ -2387,244 +2394,247 @@ function Payments({
         </div>
       )}
 
-      <section className="lesson-table-card payment-list-card">
-        <div className="table-head payment-list-head">
-          <div>
-            <h2>Son Tahsilatlar</h2>
-            <p className="recent-records-note">
-              En son girilen {RECENT_MOVEMENT_LIMIT} tahsilat
-              hareketi. Tarih aralığı ve filtrelerle tüm
-              kayıtlar için Raporlar sayfasını kullanın.
-            </p>
-          </div>
+      {(movementError || movementPayments.length > 0) && (
+        <>
+          <section className="lesson-table-card payment-list-card">
+            <div className="table-head payment-list-head">
+              <div>
+                <h2>Bugünkü Tahsilatlar</h2>
+                <p className="recent-records-note">
+                  Bugün alınan tahsilatlar. Diğer tüm tahsilatlar
+                  için Raporlar sayfasını kullanın.
+                </p>
+              </div>
 
-          <RecentRecordsReportLink
-            reportId="payment-movements"
-            onOpenReport={
-              onOpenReport
-            }
-          />
-        </div>
+              <RecentRecordsReportLink
+                reportId="payment-movements"
+                onOpenReport={
+                  onOpenReport
+                }
+              />
+            </div>
 
-        <div className="payment-table-wrapper">
-          <table className="lesson-table payment-table payment-movements-table">
-            <thead>
-              <tr>
-                <th>Öğrenci</th>
-                <th>Paket / Dönem</th>
-                <th>Ödeme Özeti</th>
-                <th>Tahsilat Tarihi</th>
-                <th>Ödeme Yöntemi</th>
-                <th>Durum</th>
-                <th>İşlem</th>
-              </tr>
-            </thead>
+            <div className="payment-table-wrapper">
+              <table className="lesson-table payment-table payment-movements-table">
+                <thead>
+                  <tr>
+                    <th>Öğrenci</th>
+                    <th>Paket / Dönem</th>
+                    <th>Ödeme Özeti</th>
+                    <th>Tahsilat Tarihi</th>
+                    <th>Ödeme Yöntemi</th>
+                    <th>Durum</th>
+                    <th>İşlem</th>
+                  </tr>
+                </thead>
 
-            <tbody>
-              {movementLoading ? (
-                <tr>
-                  <td
-                    colSpan="7"
-                    className="empty-table"
-                  >
-                    Tahsilat hareketleri yükleniyor...
-                  </td>
-                </tr>
-              ) : movementError ? (
-                <tr>
-                  <td
-                    colSpan="7"
-                    className="empty-table"
-                  >
-                    {movementError}
-                  </td>
-                </tr>
-              ) : movementPayments.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan="7"
-                    className="empty-table"
-                  >
-                    Henüz tahsilat hareketi
-                    bulunmamaktadır.
-                  </td>
-                </tr>
-              ) : (
-                movementPayments.map((payment) => {
-                  const status =
-                    payment.collectionStatus ===
-                    'Tamamlandı'
-                      ? {
-                          label: 'Tamamlandı',
-                          className: 'paid'
-                        }
-                      : {
-                          label: 'Kısmi Ödeme',
-                          className: 'partial'
-                        }
-
-                  return (
-                    <Fragment key={payment.id}>
-                      <tr>
-                      <td>{payment.studentName}</td>
-                      <td>
-                        <div className="payment-package-period">
-                          <strong>
-                            {payment.packageName}
-                          </strong>
-                          <small>
-                            {formatPeriod(
-                              getPaymentPeriod(payment)
-                            )}
-                          </small>
-                        </div>
-                      </td>
-
-                      <td>
-                        <div className="payment-amount-summary">
-                          <span>
-                            <small>Beklenen</small>
-                            <strong>
-                              ₺{formatPrice(
-                                payment.packagePrice
-                              )}
-                            </strong>
-                          </span>
-
-                          <span>
-                            <small>Alınan</small>
-                            <strong>
-                              ₺{formatPrice(
-                                getPaymentAmount(payment)
-                              )}
-                            </strong>
-                          </span>
-
-                          <span>
-                            <small>Güncel Kalan</small>
-                            <strong>
-                              ₺{formatPrice(
-                                payment.remainingAmount
-                              )}
-                            </strong>
-                          </span>
-                        </div>
-                      </td>
-
-                      <td>
-                        {formatDate(
-                          getPaymentDate(payment)
-                        )}
-                      </td>
-
-                      <td>
-                        {payment.paymentMethod || '-'}
-                      </td>
-
-                      <td>
-                        <span
-                          className={`payment-status ${status.className}`}
-                        >
-                          {status.label}
-                        </span>
-                      </td>
-                      <td>
-                        <div className="payment-action-row">
-                          <button
-                            type="button"
-                            className="detail-mini-button"
-                            onClick={() =>
-                              togglePaymentDetails(payment.id)
-                            }
-                          >
-                            {String(expandedPaymentId) ===
-                            String(payment.id)
-                              ? 'Kapat'
-                              : 'Detay'}
-                          </button>
-
-                          <button
-                            type="button"
-                            className="edit-mini-button"
-                            onClick={() =>
-                              startEditPayment(payment)
-                            }
-                          >
-                            Düzenle
-                          </button>
-
-                          <button
-                            type="button"
-                            className="delete-button"
-                            onClick={() =>
-                              deletePayment(payment)
-                            }
-                            disabled={
-                              String(deletingPaymentId) ===
-                              String(payment.id)
-                            }
-                          >
-                            {String(deletingPaymentId) ===
-                            String(payment.id)
-                              ? 'İptal ediliyor...'
-                              : 'İptal Et'}
-                          </button>
-                        </div>
+                <tbody>
+                  {movementLoading ? (
+                    <tr>
+                      <td
+                        colSpan="7"
+                        className="empty-table"
+                      >
+                        Tahsilat hareketleri yükleniyor...
                       </td>
                     </tr>
+                  ) : movementError ? (
+                    <tr>
+                      <td
+                        colSpan="7"
+                        className="empty-table"
+                      >
+                        {movementError}
+                      </td>
+                    </tr>
+                  ) : movementPayments.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan="7"
+                        className="empty-table"
+                      >
+                        Henüz tahsilat hareketi
+                        bulunmamaktadır.
+                      </td>
+                    </tr>
+                  ) : (
+                    movementPayments.map((payment) => {
+                      const status =
+                        payment.collectionStatus ===
+                        'Tamamlandı'
+                          ? {
+                              label: 'Tamamlandı',
+                              className: 'paid'
+                            }
+                          : {
+                              label: 'Kısmi Ödeme',
+                              className: 'partial'
+                            }
 
-                    {String(expandedPaymentId) ===
-                      String(payment.id) && (
-                      <tr className="payment-detail-row">
-                        <td colSpan="7">
-                          <div className="payment-detail-panel">
-                            <div>
-                              <small>Dekont / İşlem No</small>
+                      return (
+                        <Fragment key={payment.id}>
+                          <tr>
+                          <td>{payment.studentName}</td>
+                          <td>
+                            <div className="payment-package-period">
                               <strong>
-                                {payment.referenceNumber || '-'}
+                                {payment.packageName}
                               </strong>
+                              <small>
+                                {formatPeriod(
+                                  getPaymentPeriod(payment)
+                                )}
+                              </small>
                             </div>
+                          </td>
 
-                            <div>
-                              <small>Öğretmen</small>
-                              <strong>
-                                {payment.teacherName || '-'}
-                              </strong>
+                          <td>
+                            <div className="payment-amount-summary">
+                              <span>
+                                <small>Beklenen</small>
+                                <strong>
+                                  ₺{formatPrice(
+                                    payment.packagePrice
+                                  )}
+                                </strong>
+                              </span>
+
+                              <span>
+                                <small>Alınan</small>
+                                <strong>
+                                  ₺{formatPrice(
+                                    getPaymentAmount(payment)
+                                  )}
+                                </strong>
+                              </span>
+
+                              <span>
+                                <small>Güncel Kalan</small>
+                                <strong>
+                                  ₺{formatPrice(
+                                    payment.remainingAmount
+                                  )}
+                                </strong>
+                              </span>
                             </div>
+                          </td>
 
-                            <div>
-                              <small>Oluşturulma</small>
-                              <strong>
-                                {formatDateTime(payment.createdAt)}
-                              </strong>
+                          <td>
+                            {formatDate(
+                              getPaymentDate(payment)
+                            )}
+                          </td>
+
+                          <td>
+                            {payment.paymentMethod || '-'}
+                          </td>
+
+                          <td>
+                            <span
+                              className={`payment-status ${status.className}`}
+                            >
+                              {status.label}
+                            </span>
+                          </td>
+                          <td>
+                            <div className="payment-action-row">
+                              <button
+                                type="button"
+                                className="detail-mini-button"
+                                onClick={() =>
+                                  togglePaymentDetails(payment.id)
+                                }
+                              >
+                                {String(expandedPaymentId) ===
+                                String(payment.id)
+                                  ? 'Kapat'
+                                  : 'Detay'}
+                              </button>
+
+                              <button
+                                type="button"
+                                className="edit-mini-button"
+                                onClick={() =>
+                                  startEditPayment(payment)
+                                }
+                              >
+                                Düzenle
+                              </button>
+
+                              <button
+                                type="button"
+                                className="delete-button"
+                                onClick={() =>
+                                  deletePayment(payment)
+                                }
+                                disabled={
+                                  String(deletingPaymentId) ===
+                                  String(payment.id)
+                                }
+                              >
+                                {String(deletingPaymentId) ===
+                                String(payment.id)
+                                  ? 'İptal ediliyor...'
+                                  : 'İptal Et'}
+                              </button>
                             </div>
+                          </td>
+                        </tr>
 
-                            <div>
-                              <small>Son Güncelleme</small>
-                              <strong>
-                                {formatDateTime(payment.updatedAt)}
-                              </strong>
-                            </div>
+                        {String(expandedPaymentId) ===
+                          String(payment.id) && (
+                          <tr className="payment-detail-row">
+                            <td colSpan="7">
+                              <div className="payment-detail-panel">
+                                <div>
+                                  <small>Dekont / İşlem No</small>
+                                  <strong>
+                                    {payment.referenceNumber || '-'}
+                                  </strong>
+                                </div>
 
-                            <div className="payment-detail-note">
-                              <small>Not</small>
-                              <strong>
-                                {payment.note || '-'}
-                              </strong>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                    </Fragment>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                                <div>
+                                  <small>Öğretmen</small>
+                                  <strong>
+                                    {payment.teacherName || '-'}
+                                  </strong>
+                                </div>
 
-      </section>
+                                <div>
+                                  <small>Oluşturulma</small>
+                                  <strong>
+                                    {formatDateTime(payment.createdAt)}
+                                  </strong>
+                                </div>
+
+                                <div>
+                                  <small>Son Güncelleme</small>
+                                  <strong>
+                                    {formatDateTime(payment.updatedAt)}
+                                  </strong>
+                                </div>
+
+                                <div className="payment-detail-note">
+                                  <small>Not</small>
+                                  <strong>
+                                    {payment.note || '-'}
+                                  </strong>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                        </Fragment>
+                      )
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+          </section>
+        </>
+      )}
       {editingPaymentId &&
         editForm &&
         editingPayment && (

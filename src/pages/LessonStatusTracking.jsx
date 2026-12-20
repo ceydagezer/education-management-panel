@@ -17,6 +17,7 @@ import {
 } from '../services/lessonService'
 import '../styles/status.css'
 import RecentRecordsReportLink from '../components/RecentRecordsReportLink'
+import { getTodayKey } from '../utils/dateHelpers'
 
 import StudentSearchSelect from '../components/StudentSearchSelect'
 
@@ -248,23 +249,25 @@ const formatLongDate = (dateKey) =>
   )
 
 /*
- * Bu sayfada yalnız son sonuçlanan dersler gösterilir.
- * Tarih aralığı ve sayfalama ile tüm geçmiş
+ * Bu sayfada yalnız BUGÜN sonuçlanan dersler gösterilir.
+ * Haftalık / tarih aralıklı tüm geçmiş
  * Raporlar > Ders Geçmişi raporundadır.
  */
-const RECENT_HISTORY_LIMIT = 10
+const TODAY_HISTORY_LIMIT = 50
 
 const getLessonHistoryQueryKey = ({
   teacherId,
   studentId,
-  status
+  status,
+  startDate
 }) => [
   ...LESSON_HISTORY_QUERY_ROOT,
-  'recent',
+  'today',
   {
     teacherId,
     studentId,
-    status
+    status,
+    startDate
   }
 ]
 
@@ -1169,10 +1172,16 @@ function LessonStatusTracking({
     ...pendingMakeupLessons
   ].filter(matchesCurrentFilters)
 
+  const historyDate = getTodayKey()
+
   const historyFilters = {
     page: 1,
     pageSize:
-      RECENT_HISTORY_LIMIT,
+      TODAY_HISTORY_LIMIT,
+    startDate:
+      historyDate,
+    endDate:
+      historyDate,
     teacherId:
       selectedTeacher ===
       'all'
@@ -3778,13 +3787,12 @@ function LessonStatusTracking({
       <section className="lesson-table-card status-history-card">
         <div className="table-head status-history-head">
           <div>
-            <h2>Son Dersler</h2>
+            <h2>Bugünkü Dersler</h2>
 
             <p className="recent-records-note">
-              Yukarıdaki filtrelere uyan en son
-              {' '}{RECENT_HISTORY_LIMIT} sonuçlanmış ders.
-              Tarih aralığıyla tüm geçmiş için
-              Raporlar sayfasını kullanın.
+              Bugün sonuçlanan dersler. Haftalık ve tarih
+              aralığıyla tüm geçmiş için Raporlar sayfasını
+              kullanın.
             </p>
           </div>
 
@@ -3948,8 +3956,8 @@ function LessonStatusTracking({
                       colSpan="8"
                       className="empty-table"
                     >
-                      Seçili filtrelere uygun
-                      geçmiş ders kaydı bulunamadı.
+                      Bugün sonuçlanan ders
+                      bulunmamaktadır.
                     </td>
                   </tr>
                 )}

@@ -44,11 +44,12 @@ const paymentMethods = [
 ]
 
 /*
- * Panelde yalnız son personel ödemeleri gösterilir.
- * Tarih aralığı ve filtrelerle tüm kayıtlar
- * Raporlar > Personel Ödemeleri raporundadır.
+ * Panelde yalnız BUGÜN yapılan personel ödemeleri gösterilir;
+ * bugün ödeme yoksa liste hiç görünmez. Tarih aralığı ve
+ * filtrelerle tüm kayıtlar Raporlar > Personel Ödemeleri
+ * raporundadır.
  */
-const RECENT_RECORD_LIMIT = 10
+const TODAY_RECORD_LIMIT = 50
 
 function StaffPaymentsPanel({
   onChanged = () => {},
@@ -114,7 +115,11 @@ function StaffPaymentsPanel({
               await getStaffPaymentsPage({
                 page: 1,
                 pageSize:
-                  RECENT_RECORD_LIMIT,
+                  TODAY_RECORD_LIMIT,
+                startDate:
+                  today,
+                endDate:
+                  today,
                 sortOption:
                   'newest'
               })
@@ -150,7 +155,8 @@ function StaffPaymentsPanel({
       mounted = false
     }
   }, [
-    reloadKey
+    reloadKey,
+    today
   ])
 
   const updateDirty = (dirty) => {
@@ -606,128 +612,132 @@ function StaffPaymentsPanel({
         </form>
       )}
 
-      <div className="finance-list-controls finance-recent-records-row">
-        <p className="recent-records-note">
-          En son {RECENT_RECORD_LIMIT} personel ödemesi. Tarih aralığı ve
-          filtrelerle tüm kayıtlar için Personel Ödemeleri raporunu kullanın.
-        </p>
+      {(error || rows.length > 0) && (
+        <>
+          <div className="finance-list-controls finance-recent-records-row">
+            <p className="recent-records-note">
+              Bugün yapılan personel ödemeleri. Diğer tüm kayıtlar için
+              Personel Ödemeleri raporunu kullanın.
+            </p>
 
-        <RecentRecordsReportLink
-          reportId="staff-payments"
-          onOpenReport={onOpenReport}
-        />
-      </div>
+            <RecentRecordsReportLink
+              reportId="staff-payments"
+              onOpenReport={onOpenReport}
+            />
+          </div>
 
-      <div className="payment-table-wrapper">
-        <table className="lesson-table finance-data-table">
-          <thead>
-            <tr>
-              <th>Personel</th>
-              <th>Görev</th>
-              <th>Ödeme Türü</th>
-              <th>Dönem</th>
-              <th>Tutar</th>
-              <th>Ödeme Tarihi</th>
-              <th>Yöntem</th>
-              <th>İşlem</th>
-            </tr>
-          </thead>
+          <div className="payment-table-wrapper">
+            <table className="lesson-table finance-data-table">
+              <thead>
+                <tr>
+                  <th>Personel</th>
+                  <th>Görev</th>
+                  <th>Ödeme Türü</th>
+                  <th>Dönem</th>
+                  <th>Tutar</th>
+                  <th>Ödeme Tarihi</th>
+                  <th>Yöntem</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
 
-          <tbody>
-            {loading ? (
-              <tr>
-                <td
-                  colSpan="8"
-                  className="empty-table"
-                >
-                  Personel ödemeleri yükleniyor...
-                </td>
-              </tr>
-            ) : error ? (
-              <tr>
-                <td
-                  colSpan="8"
-                  className="empty-table"
-                >
-                  {error}
-                </td>
-              </tr>
-            ) : rows.length === 0 ? (
-              <tr>
-                <td
-                  colSpan="8"
-                  className="empty-table"
-                >
-                  Personel ödeme kaydı bulunmamaktadır.
-                </td>
-              </tr>
-            ) : (
-              rows.map(
-                (payment) => (
-                  <tr key={payment.id}>
-                    <td>
-                      <strong>
-                        {payment.staffName}
-                      </strong>
-                    </td>
-
-                    <td>
-                      {payment.roleTitle}
-                    </td>
-
-                    <td>
-                      {payment.paymentType}
-                    </td>
-
-                    <td>
-                      {payment.paymentPeriod || '-'}
-                    </td>
-
-                    <td>
-                      <strong>
-                        ₺{formatPrice(
-                          payment.amount
-                        )}
-                      </strong>
-                    </td>
-
-                    <td>
-                      {formatDate(
-                        payment.paymentDate
-                      )}
-                    </td>
-
-                    <td>
-                      {payment.paymentMethod}
-                    </td>
-
-                    <td>
-                      <button
-                        type="button"
-                        className="delete-button"
-                        onClick={() =>
-                          cancelPayment(
-                            payment
-                          )
-                        }
-                        disabled={
-                          String(cancellingId) ===
-                          String(payment.id)
-                        }
-                      >
-                        {String(cancellingId) ===
-                        String(payment.id)
-                          ? 'İptal Ediliyor...'
-                          : 'İptal Et'}
-                      </button>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td
+                      colSpan="8"
+                      className="empty-table"
+                    >
+                      Personel ödemeleri yükleniyor...
                     </td>
                   </tr>
-                )
-              )
-            )}
-          </tbody>
-        </table>
-      </div>
+                ) : error ? (
+                  <tr>
+                    <td
+                      colSpan="8"
+                      className="empty-table"
+                    >
+                      {error}
+                    </td>
+                  </tr>
+                ) : rows.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan="8"
+                      className="empty-table"
+                    >
+                      Personel ödeme kaydı bulunmamaktadır.
+                    </td>
+                  </tr>
+                ) : (
+                  rows.map(
+                    (payment) => (
+                      <tr key={payment.id}>
+                        <td>
+                          <strong>
+                            {payment.staffName}
+                          </strong>
+                        </td>
+
+                        <td>
+                          {payment.roleTitle}
+                        </td>
+
+                        <td>
+                          {payment.paymentType}
+                        </td>
+
+                        <td>
+                          {payment.paymentPeriod || '-'}
+                        </td>
+
+                        <td>
+                          <strong>
+                            ₺{formatPrice(
+                              payment.amount
+                            )}
+                          </strong>
+                        </td>
+
+                        <td>
+                          {formatDate(
+                            payment.paymentDate
+                          )}
+                        </td>
+
+                        <td>
+                          {payment.paymentMethod}
+                        </td>
+
+                        <td>
+                          <button
+                            type="button"
+                            className="delete-button"
+                            onClick={() =>
+                              cancelPayment(
+                                payment
+                              )
+                            }
+                            disabled={
+                              String(cancellingId) ===
+                              String(payment.id)
+                            }
+                          >
+                            {String(cancellingId) ===
+                            String(payment.id)
+                              ? 'İptal Ediliyor...'
+                              : 'İptal Et'}
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  )
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
     </section>
   )
