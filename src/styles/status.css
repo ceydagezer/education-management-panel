@@ -1804,39 +1804,27 @@
    ÖĞRENCİ ARAMA SONUÇLARININ KARTIN ALTINDA KALMASINI ÖNLER
    ========================================================= */
 
-.status-filter-card {
+.status-weekly-card {
   position: relative;
-  z-index: 500;
   overflow: visible !important;
 }
 
-.status-filter-card .status-filter-grid {
-  position: relative;
-  z-index: 510;
+.status-weekly-filters {
   overflow: visible !important;
 }
 
-.status-filter-card .student-filter-group {
+.status-weekly-filters .student-filter-group {
   position: relative;
   z-index: 520;
 }
 
-.status-filter-card .student-search-control {
+.status-weekly-filters .student-search-control {
   position: relative;
   z-index: 521;
 }
 
-.status-filter-card .student-search-results {
+.status-weekly-filters .student-search-results {
   z-index: 9999;
-}
-
-/*
- * Filtre kartından sonra gelen telafi formu ve haftalık program
- * kartlarının arama önerilerinin üzerine çıkmasını engeller.
- */
-.status-filter-card ~ .lesson-table-card {
-  position: relative;
-  z-index: 1;
 }
 
 /* =========================================================
@@ -3084,4 +3072,23 @@
   width: 100%;
   padding-left: 44px;
   padding-right: 44px;
+}
+
+/* =========================================================
+   TEK KART DÜZENİ
+   Filtreler haftalık programın kartında, tablonun hemen üstünde.
+   ========================================================= */
+
+.status-weekly-filters {
+  position: relative;
+  z-index: 5;
+  padding: 16px 26px 20px;
+  border-top: 1px solid #edf2f7;
+  border-bottom: 1px solid #edf2f7;
+}
+
+@media (max-width: 760px) {
+  .status-weekly-filters {
+    padding: 14px 16px 16px;
+  }
 }

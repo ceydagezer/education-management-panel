@@ -4187,6 +4187,11 @@
   color: #b5beca;
 }
 
+:root[data-theme='dark'] .status-weekly-filters {
+  border-top: 1px solid #1b1e23;
+  border-bottom: 1px solid #1b1e23;
+}
+
 /* styles/students.css */
 
 :root[data-theme='dark'] .primary-button,

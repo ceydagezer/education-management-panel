@@ -7,7 +7,6 @@ import {
 import {
   createLessonOccurrence,
   deleteLessonOccurrence,
-  getLessonHistoryPage,
   getAcademicYearStartDate,
   getAcademicYearUnmarkedLessonsQuery,
   getLessonCalendar,
@@ -16,8 +15,6 @@ import {
   updateLessonOccurrenceStatus
 } from '../services/lessonService'
 import '../styles/status.css'
-import RecentRecordsReportLink from '../components/RecentRecordsReportLink'
-import { getTodayKey } from '../utils/dateHelpers'
 
 import StudentSearchSelect from '../components/StudentSearchSelect'
 
@@ -25,7 +22,6 @@ import {
   doTimeRangesOverlap,
   getCompactLessonStatusLabel,
   getLessonDurationMinutes,
-  getLessonStatusBadgeClass,
   getLessonStatusClass,
   getLessonStatusLabel,
   getLessonTimeRange,
@@ -122,11 +118,6 @@ const formatShortDate = (
 const LESSON_PLAN_STUDENTS_QUERY_KEY = [
   'lesson-plan-students',
   'active'
-]
-
-const LESSON_HISTORY_QUERY_ROOT = [
-  'lesson-status',
-  'history'
 ]
 
 /*
@@ -249,63 +240,6 @@ const formatLongDate = (dateKey) =>
     }
   )
 
-/*
- * Bu sayfada yalnız BUGÜN sonuçlanan dersler gösterilir.
- * Haftalık / tarih aralıklı tüm geçmiş
- * Raporlar > Ders Geçmişi raporundadır.
- */
-const TODAY_HISTORY_LIMIT = 50
-
-const getLessonHistoryQueryKey = ({
-  teacherId,
-  studentId,
-  status,
-  startDate
-}) => [
-  ...LESSON_HISTORY_QUERY_ROOT,
-  'today',
-  {
-    teacherId,
-    studentId,
-    status,
-    startDate
-  }
-]
-
-const getLessonHistoryErrorMessage = (
-  error
-) => {
-  const isOffline =
-    typeof navigator !== 'undefined' &&
-    !navigator.onLine
-
-  if (isOffline) {
-    return t('İnternet bağlantısı bulunamadı. Ders geçmişi yüklenemedi.')
-  }
-
-  const errorMessage =
-    String(
-      error?.message || ''
-    ).toLocaleLowerCase(
-      'tr-TR'
-    )
-
-  const isNetworkError =
-    errorMessage.includes(
-      'failed to fetch'
-    ) ||
-    errorMessage.includes(
-      'network'
-    ) ||
-    errorMessage.includes(
-      'fetch'
-    )
-
-  return isNetworkError
-    ? t('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyiniz.')
-    : t('Ders geçmişi şu anda yüklenemedi.')
-}
-
 function LessonStatusTracking({
   lessons = [],
   lessonPlans = [],
@@ -313,8 +247,7 @@ function LessonStatusTracking({
   teachers = [],
   students = [],
   packages = [],
-  unsavedChanges,
-  onOpenReport
+  unsavedChanges
 }) {
   const queryClient = useQueryClient()
 
@@ -866,15 +799,6 @@ function LessonStatusTracking({
     }`
   }
 
-  const getLessonTitle = (lesson) => {
-    return (
-      lesson.packageName ||
-      lesson.instrument ||
-      lesson.lessonName ||
-      'Ders'
-    )
-  }
-
   const getLessonInstrument = (lesson) => {
     if (lesson.instrument) {
       return lesson.instrument
@@ -1173,64 +1097,6 @@ function LessonStatusTracking({
     ...pendingMakeupLessons
   ].filter(matchesCurrentFilters)
 
-  const historyDate = getTodayKey()
-
-  const historyFilters = {
-    page: 1,
-    pageSize:
-      TODAY_HISTORY_LIMIT,
-    startDate:
-      historyDate,
-    endDate:
-      historyDate,
-    teacherId:
-      selectedTeacher ===
-      'all'
-        ? ''
-        : selectedTeacher,
-    studentId:
-      selectedStudent ===
-      'all'
-        ? ''
-        : selectedStudent,
-    status:
-      selectedStatus,
-    sortOption:
-      'newest'
-  }
-
-  /*
-   * Son ders kayıtlarını üst filtre bazında cache'le. Aynı filtreye geri
-   * dönüldüğünde son gerçek tablo anında görünür. 30 saniye sonrası refetch
-   * olursa eski tablo ekranda kalır; yalnız ilk kez açılan sorguda loading
-   * gösterilir.
-   */
-  const historyQuery = useQuery({
-    queryKey:
-      getLessonHistoryQueryKey(
-        historyFilters
-      ),
-    queryFn: () =>
-      getLessonHistoryPage(
-        historyFilters
-      )
-  })
-
-  const historyRows =
-    historyQuery.data?.data ?? []
-
-  const historyLoading =
-    historyQuery.isPending &&
-    historyQuery.data === undefined
-
-  const historyError =
-    historyQuery.isError &&
-    historyQuery.data === undefined
-      ? getLessonHistoryErrorMessage(
-          historyQuery.error
-        )
-      : ''
-
   /*
    * Haftalık tablo gün sütunlarından oluşur: her günün dersleri
    * saat sırasıyla alt alta listelenir.
@@ -1409,11 +1275,6 @@ function LessonStatusTracking({
 
       queryClient.invalidateQueries({
         queryKey:
-          LESSON_HISTORY_QUERY_ROOT
-      })
-
-      queryClient.invalidateQueries({
-        queryKey:
           UNMARKED_LESSONS_QUERY_ROOT
       })
 
@@ -1466,11 +1327,6 @@ function LessonStatusTracking({
             )
         )
       )
-
-      queryClient.invalidateQueries({
-        queryKey:
-          LESSON_HISTORY_QUERY_ROOT
-      })
 
       setOpenMenuId(null)
     } catch (error) {
@@ -1872,11 +1728,6 @@ function LessonStatusTracking({
         ...currentLessons,
         savedLesson
       ])
-
-      queryClient.invalidateQueries({
-        queryKey:
-          LESSON_HISTORY_QUERY_ROOT
-      })
 
       unsavedChanges?.markClean?.()
       performCloseMakeupForm()
@@ -2337,184 +2188,6 @@ function LessonStatusTracking({
         </div>
       </section>
 
-      <section className="lesson-table-card status-filter-card">
-        <div className="status-filter-grid">
-          <div className="form-group">
-            <label>
-              {t('Öğretmene Göre Filtrele')}
-            </label>
-
-            <select
-              value={selectedTeacher}
-              onChange={(event) =>
-                setSelectedTeacher(
-                  event.target.value
-                )
-              }
-            >
-              <option value="all">
-                {t('Tüm öğretmenler')}
-              </option>
-
-              {teachers.map((teacher) => (
-                <option
-                  key={teacher.id}
-                  value={teacher.id}
-                >
-                  {teacher.fullName ||
-                    teacher.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div
-            className="form-group student-filter-group"
-            ref={studentSearchRef}
-          >
-            <label htmlFor="student-status-search">
-              {t('Öğrenci Ara')}
-            </label>
-
-            <div className="student-search-control">
-              <span
-                className="student-search-icon"
-                aria-hidden="true"
-              >
-                <svg viewBox="0 0 24 24">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-4-4" />
-                </svg>
-              </span>
-
-              <input
-                id="student-status-search"
-                type="text"
-                value={studentSearch}
-                onChange={handleStudentSearchChange}
-                onFocus={() =>
-                  setShowStudentSuggestions(true)
-                }
-                placeholder={t('Ad veya TC ile ara')}
-                autoComplete="off"
-                role="combobox"
-                aria-expanded={showStudentSuggestions}
-                aria-controls="student-filter-results"
-              />
-
-              {studentSearch && (
-                <button
-                  type="button"
-                  className="student-search-clear"
-                  onClick={clearStudentFilter}
-                  aria-label={t('Öğrenci filtresini temizle')}
-                >
-                  ×
-                </button>
-              )}
-            </div>
-
-            {showStudentSuggestions &&
-              normalizedStudentSearch && (
-                <div
-                  id="student-filter-results"
-                  className="student-search-results"
-                  role="listbox"
-                >
-                  {studentSuggestions.length > 0 ? (
-                    studentSuggestions.map((student) => (
-                      <button
-                        type="button"
-                        className={`student-search-result ${
-                          String(selectedStudent) ===
-                          String(student.id)
-                            ? 'selected'
-                            : ''
-                        }`}
-                        key={student.id}
-                        onClick={() =>
-                          selectStudentFilter(student)
-                        }
-                        role="option"
-                        aria-selected={
-                          String(selectedStudent) ===
-                          String(student.id)
-                        }
-                      >
-                        <span className="student-result-avatar">
-                          {getStudentFullName(student)
-                            .charAt(0)
-                            .toLocaleUpperCase('tr-TR') ||
-                            '?'}
-                        </span>
-
-                        <span className="student-result-content">
-                          <strong>
-                            {getStudentFullName(student)}
-                          </strong>
-                          {student.tcNo && (
-                            <small>
-                              {t('TC: {0}', student.tcNo)}
-                            </small>
-                          )}
-                        </span>
-                      </button>
-                    ))
-                  ) : (
-                    <div className="student-search-empty">
-                      {t('Eşleşen öğrenci bulunamadı.')}
-                    </div>
-                  )}
-                </div>
-              )}
-          </div>
-
-          <div className="form-group">
-            <label>
-              {t('Duruma Göre Filtrele')}
-            </label>
-
-            <select
-              value={selectedStatus}
-              onChange={(event) =>
-                setSelectedStatus(
-                  event.target.value
-                )
-              }
-            >
-              <option value="all">
-                {t('Tüm durumlar')}
-              </option>
-
-              {statusOptions.map(
-                (status) => (
-                  <option
-                    key={status}
-                    value={status}
-                  >
-                    {status === 'Planlandı'
-                      ? t('Düzenli Ders')
-                      : t(status)}
-                  </option>
-                )
-              )}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>&nbsp;</label>
-
-            <button
-              className="cancel-button"
-              type="button"
-              onClick={clearFilters}
-            >
-              {t('Filtreleri Temizle')}
-            </button>
-          </div>
-        </div>
-      </section>
-
       {showMakeupForm && (
         <section className="lesson-table-card slide-down-panel">
           <div className="section-title-row">
@@ -2786,7 +2459,7 @@ function LessonStatusTracking({
         </section>
       )}
 
-      <section className="lesson-table-card">
+      <section className="lesson-table-card status-weekly-card">
         <div className="table-head">
           <div>
             <h2>{t('Haftalık Program')}</h2>
@@ -2835,6 +2508,182 @@ function LessonStatusTracking({
               type="button"
             >
               {t('{0} ders', weeklyLessons.length)}
+            </button>
+          </div>
+        </div>
+
+        <div className="status-filter-grid status-weekly-filters">
+          <div className="form-group">
+            <label>
+              {t('Öğretmene Göre Filtrele')}
+            </label>
+
+            <select
+              value={selectedTeacher}
+              onChange={(event) =>
+                setSelectedTeacher(
+                  event.target.value
+                )
+              }
+            >
+              <option value="all">
+                {t('Tüm öğretmenler')}
+              </option>
+
+              {teachers.map((teacher) => (
+                <option
+                  key={teacher.id}
+                  value={teacher.id}
+                >
+                  {teacher.fullName ||
+                    teacher.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div
+            className="form-group student-filter-group"
+            ref={studentSearchRef}
+          >
+            <label htmlFor="student-status-search">
+              {t('Öğrenci Ara')}
+            </label>
+
+            <div className="student-search-control">
+              <span
+                className="student-search-icon"
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-4-4" />
+                </svg>
+              </span>
+
+              <input
+                id="student-status-search"
+                type="text"
+                value={studentSearch}
+                onChange={handleStudentSearchChange}
+                onFocus={() =>
+                  setShowStudentSuggestions(true)
+                }
+                placeholder={t('Ad veya TC ile ara')}
+                autoComplete="off"
+                role="combobox"
+                aria-expanded={showStudentSuggestions}
+                aria-controls="student-filter-results"
+              />
+
+              {studentSearch && (
+                <button
+                  type="button"
+                  className="student-search-clear"
+                  onClick={clearStudentFilter}
+                  aria-label={t('Öğrenci filtresini temizle')}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+
+            {showStudentSuggestions &&
+              normalizedStudentSearch && (
+                <div
+                  id="student-filter-results"
+                  className="student-search-results"
+                  role="listbox"
+                >
+                  {studentSuggestions.length > 0 ? (
+                    studentSuggestions.map((student) => (
+                      <button
+                        type="button"
+                        className={`student-search-result ${
+                          String(selectedStudent) ===
+                          String(student.id)
+                            ? 'selected'
+                            : ''
+                        }`}
+                        key={student.id}
+                        onClick={() =>
+                          selectStudentFilter(student)
+                        }
+                        role="option"
+                        aria-selected={
+                          String(selectedStudent) ===
+                          String(student.id)
+                        }
+                      >
+                        <span className="student-result-avatar">
+                          {getStudentFullName(student)
+                            .charAt(0)
+                            .toLocaleUpperCase('tr-TR') ||
+                            '?'}
+                        </span>
+
+                        <span className="student-result-content">
+                          <strong>
+                            {getStudentFullName(student)}
+                          </strong>
+                          {student.tcNo && (
+                            <small>
+                              {t('TC: {0}', student.tcNo)}
+                            </small>
+                          )}
+                        </span>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="student-search-empty">
+                      {t('Eşleşen öğrenci bulunamadı.')}
+                    </div>
+                  )}
+                </div>
+              )}
+          </div>
+
+          <div className="form-group">
+            <label>
+              {t('Duruma Göre Filtrele')}
+            </label>
+
+            <select
+              value={selectedStatus}
+              onChange={(event) =>
+                setSelectedStatus(
+                  event.target.value
+                )
+              }
+            >
+              <option value="all">
+                {t('Tüm durumlar')}
+              </option>
+
+              {statusOptions.map(
+                (status) => (
+                  <option
+                    key={status}
+                    value={status}
+                  >
+                    {status === 'Planlandı'
+                      ? t('Düzenli Ders')
+                      : t(status)}
+                  </option>
+                )
+              )}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label>&nbsp;</label>
+
+            <button
+              className="cancel-button"
+              type="button"
+              onClick={clearFilters}
+            >
+              {t('Filtreleri Temizle')}
             </button>
           </div>
         </div>
@@ -3768,187 +3617,6 @@ function LessonStatusTracking({
       </section>
       </div>
       )}
-
-      <section className="lesson-table-card status-history-card">
-        <div className="table-head status-history-head">
-          <div>
-            <h2>{t('Bugünkü Dersler')}</h2>
-
-            <p className="recent-records-note">
-              {t('Bugün sonuçlanan dersler. Haftalık ve tarih aralığıyla tüm geçmiş için Raporlar sayfasını kullanın.')}
-            </p>
-          </div>
-
-          <RecentRecordsReportLink
-            reportId="lesson-history"
-            onOpenReport={
-              onOpenReport
-            }
-          />
-        </div>
-
-        {historyError ? (
-          <div className="status-history-message error">
-            <span>{historyError}</span>
-
-            <button
-              type="button"
-              onClick={() =>
-                historyQuery.refetch()
-              }
-            >
-              {t('Tekrar Dene')}
-            </button>
-          </div>
-        ) : (
-          <div className="status-history-table-wrapper">
-            <table className="lesson-table status-history-table">
-              <thead>
-                <tr>
-                  <th>{t('Tarih')}</th>
-                  <th>{t('Gün')}</th>
-                  <th>{t('Saat')}</th>
-                  <th>{t('Öğretmen')}</th>
-                  <th>{t('Öğrenci')}</th>
-                  <th>{t('Ders')}</th>
-                  <th>{t('Durum')}</th>
-                  <th>{t('Not')}</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {historyLoading ? (
-                  <tr>
-                    <td
-                      colSpan="8"
-                      className="empty-table"
-                    >
-                      {t('Ders geçmişi yükleniyor...')}
-                    </td>
-                  </tr>
-                ) : historyRows.length > 0 ? (
-                  historyRows.map(
-                    (lesson) => (
-                      <tr key={lesson.id}>
-                        <td className="status-history-date-cell">
-                          <span className="status-date-text">
-                            {lesson.lessonDate
-                              ? new Date(
-                                  `${lesson.lessonDate}T00:00:00`
-                                ).toLocaleDateString(
-                                  getLocale()
-                                )
-                              : '—'}
-                          </span>
-                        </td>
-
-                        <td className="status-history-day-cell">
-                          <span className="status-day-text">
-                            {t(lesson.day)}
-                          </span>
-                        </td>
-
-                        <td className="status-history-time-cell">
-                          <strong className="status-time-text">
-                            {lesson.time}
-                          </strong>
-                        </td>
-
-                        <td className="status-history-teacher-cell">
-                          <span
-                            className="status-person-text"
-                            title={getTeacherName(
-                              lesson
-                            )}
-                          >
-                            {getTeacherName(
-                              lesson
-                            )}
-                          </span>
-                        </td>
-
-                        <td className="status-history-student-cell">
-                          <span
-                            className="status-person-text"
-                            title={getLessonDisplaySummary(
-                              lesson
-                            )}
-                          >
-                            {getLessonDisplayStudent(
-                              lesson
-                            )}
-                          </span>
-                        </td>
-
-                        <td className="status-history-lesson-cell">
-                          <div
-                            className="status-lesson-detail"
-                            title={getLessonTitle(
-                              lesson
-                            )}
-                          >
-                            <strong>
-                              {getLessonInstrument(
-                                lesson
-                              )}
-                            </strong>
-                            <small>
-                              {isGroupLessonRecord(
-                                lesson
-                              )
-                                ? t('{0} öğrenci', getGroupStudentCount(
-                                    lesson
-                                  ))
-                                : getLessonTitle(
-                                    lesson
-                                  )}
-                            </small>
-                          </div>
-                        </td>
-
-                        <td className="status-history-status-cell">
-                          <span
-                            className={getLessonStatusBadgeClass(
-                              lesson.status
-                            )}
-                          >
-                            {getLessonStatusLabel(
-                              lesson.status
-                            )}
-                          </span>
-                        </td>
-
-                        <td
-                          className={`status-history-note-cell status-note-cell ${
-                            lesson.note
-                              ? 'has-note'
-                              : 'empty-note'
-                          }`}
-                          title={lesson.note || ''}
-                        >
-                          <span>
-                            {lesson.note || '—'}
-                          </span>
-                        </td>
-                      </tr>
-                    )
-                  )
-                ) : (
-                  <tr>
-                    <td
-                      colSpan="8"
-                      className="empty-table"
-                    >
-                      {t('Bugün sonuçlanan ders bulunmamaktadır.')}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-      </section>
     </div>
   )
 }

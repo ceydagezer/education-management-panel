@@ -2250,9 +2250,6 @@ function App() {
                 'lesson-status',
                 t('Ders durumu işlemleri')
               )}
-              onOpenReport={
-                openReport
-              }
             />
           )
         )}
