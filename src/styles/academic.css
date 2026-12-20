@@ -1,0 +1,182 @@
+/* =========================================================
+   AKADEMİK GÖRÜNÜM
+   Renk paleti ve köşe/gölge sadeleştirmesi tema üreticisinde
+   (scripts/generate-themes.mjs) yapılır. Bu dosya ise yerleşime
+   özgü düzeltmeleri içerir: tipografi, sayfa başlıklarının kart
+   olmaktan çıkması, özet kartlarındaki renkli şeritler.
+
+   Tema dosyalarından sonra yüklenir; seçiciler :root[data-theme]
+   ile başladığı için aynı özgüllükteki tema kurallarını geçer.
+   Tema üreticisi bu dosyayı okumaz.
+   ========================================================= */
+
+:root {
+  --font-sans:
+    'Source Sans 3 Variable',
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  --font-serif:
+    'Source Serif 4 Variable',
+    Georgia,
+    'Times New Roman',
+    serif;
+}
+
+:root[data-theme='light'] {
+  --paper: #f3f1eb;
+  --surface: #fbfaf6;
+  --rule: #e2ddd1;
+  --ink: #1d2733;
+  --ink-muted: #5d6672;
+  --accent: #26456b;
+  --accent-soft: #e8ecf1;
+  --gold: #a07a2c;
+}
+
+:root[data-theme='dark'] {
+  --paper: #13171d;
+  --surface: #181d24;
+  --rule: #2a3039;
+  --ink: #e4e0d7;
+  --ink-muted: #9aa2ac;
+  --accent: #a9bfdc;
+  --accent-soft: #212a36;
+  --gold: #c9a55a;
+}
+
+/* ---------- Tipografi ---------- */
+
+:root[data-theme] body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+:root[data-theme] .app,
+:root[data-theme] .dashboard {
+  background: var(--paper);
+}
+
+/* Başlıklar serif: kitap / dergi düzeni hissi */
+:root[data-theme] .dashboard h1,
+:root[data-theme] .dashboard h2,
+:root[data-theme] .login-card h1,
+:root[data-theme] .login-card h2,
+:root[data-theme] .payment-edit-modal h2,
+:root[data-theme] .payment-edit-modal h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+:root[data-theme] .dashboard h1 {
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+:root[data-theme] .dashboard h2 {
+  font-size: 20px;
+}
+
+/* Tutar ve tarih sütunları hizalı rakamlarla */
+:root[data-theme] table,
+:root[data-theme] .dashboard-home-metric,
+:root[data-theme] .metric-card,
+:root[data-theme] .payment-metric-card,
+:root[data-theme] .finance-metric-card {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tablo başlıkları: renkli zemin yerine ince çizgi ve küçük büyük harf */
+:root[data-theme] table th {
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ---------- Sayfa başlıkları kart değil, sayfanın kendisi ---------- */
+
+:root[data-theme] .page-card,
+:root[data-theme] .dashboard-home-header {
+  min-height: 0;
+  padding: 6px 2px 22px;
+  margin-bottom: 26px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Üst etiket: renkli hap yerine ince, aralıklı büyük harf */
+:root[data-theme] .page-badge,
+:root[data-theme] .dashboard-home-badge {
+  padding: 0;
+  margin-bottom: 8px;
+  color: var(--gold);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: none;
+  border-radius: 0;
+}
+
+:root[data-theme] .page-card p,
+:root[data-theme] .dashboard-home-header p {
+  color: var(--ink-muted);
+}
+
+/* ---------- Özet kartları: renkli üst şerit yok ---------- */
+
+:root[data-theme] .metric-card,
+:root[data-theme] .dashboard-home-metric,
+:root[data-theme] .payment-metric-card,
+:root[data-theme] .finance-metric-card,
+:root[data-theme] .finance-teacher-metric-card {
+  border-top-width: 1px;
+  border-top-color: var(--rule);
+}
+
+/* ---------- Kenar çubuğu ---------- */
+
+:root[data-theme] .sidebar {
+  background: var(--surface);
+  border-right-color: var(--rule);
+  box-shadow: none;
+}
+
+:root[data-theme] .nav-item.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+:root[data-theme] .nav-item.active::before {
+  background: var(--gold);
+}
+
+/* Durum renkli üst şeritler varyant sınıflarında tanımlı; tek seferde nötrlenir */
+:root[data-theme] .metric-card,
+:root[data-theme] .dashboard-home-metric,
+:root[data-theme] .payment-metric-card,
+:root[data-theme] .finance-metric-card,
+:root[data-theme] .finance-teacher-metric-card {
+  border-top-color: var(--rule) !important;
+}
+
+/* ---------- Giriş ekranı ---------- */
+
+:root[data-theme] .login-page {
+  background: var(--paper);
+}
+
+:root[data-theme] .login-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  box-shadow: none;
+}

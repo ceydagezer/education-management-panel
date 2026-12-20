@@ -10,8 +10,12 @@
  *     saydam koyu katmanlar koyu kalır.
  *
  *   light-theme.css  :root[data-theme='light']
- *     Göz yormayan açık tema: parlak beyazlar kırık beyaza çekilir,
- *     canlı renklerin doygunluğu ve yazı kontrastı bir ton yumuşar.
+ *     Kâğıt tonlu açık tema: beyaz yüzeyler tek bir sıcak kâğıt tonunda
+ *     birleşir, yazılar mürekkep laciverdine döner.
+ *
+ * Her iki tema da önce "akademik palet"ten (sınırlı, sakin renkler) ve
+ * "sade yapı"dan (küçük köşeler, gölgesiz kartlar, düz renkler) geçer.
+ * Sayfa yerleşimine özgü elle yazılmış düzeltmeler academic.css içindedir.
  *
  * Temel stillerde bir renk değiştiğinde ya da yeni stil eklendiğinde:
  *   npm run theme:generate
@@ -230,6 +234,140 @@ function formatColor([r, g, b], alpha) {
 
 const clamp = (value) => Math.max(0, Math.min(1, value))
 
+/* ---------- Akademik palet ----------
+ * Temel stillerdeki çok sayıda canlı renk (camgöbeği, turkuaz, limon,
+ * mor...) her iki temadan önce sınırlı bir palete indirilir:
+ *   mavi / turkuaz / camgöbeği / çivit -> Oxford laciverti (ana vurgu)
+ *   yeşil / limon                      -> adaçayı yeşili (olumlu durum)
+ *   kırmızı / pembe                    -> kiremit (uyarı, silme)
+ *   turuncu / sarı                     -> hardal (bekleyen, dikkat)
+ *   mor                                -> mürdüm
+ * Açık renkli rozet zeminleri neredeyse nötre çekilir; gri yüzeyler
+ * kâğıt tonuna, siyaha yakın yazılar mürekkep laciverdine döner.
+ */
+
+const ACADEMIC_FAMILIES = [
+  // [başlangıç, bitiş, hedef ton, en yüksek doygunluk]
+  [345, 360, 6, 0.5],
+  [0, 18, 6, 0.5],
+  [18, 62, 38, 0.55],
+  [62, 155, 142, 0.36],
+  [155, 255, 214, 0.42],
+  [255, 345, 300, 0.2]
+]
+
+function academicHsl(h, s, l) {
+  const degrees = h * 360
+
+  // Nötrler: kâğıt (açık) ve mürekkep (koyu)
+  if (s < 0.14 || (s < 0.4 && l > 0.955)) {
+    if (l >= 0.9) return [40 / 360, Math.min(0.22, 0.1 + s * 0.3), l]
+    if (l <= 0.32) return [216 / 360, 0.3, Math.max(l, 0.13)]
+    return [215 / 360, Math.min(s, 0.09), l]
+  }
+
+  const [, , hue, maxSaturation] = ACADEMIC_FAMILIES.find(
+    ([from, to]) => degrees >= from && degrees < to
+  )
+
+  // Rozet / seçili satır zeminleri: hafif renkli kâğıt.
+  // Ana vurgu (lacivert) neredeyse nötre iner; durum renkleri seçilebilir kalır.
+  if (l >= 0.84) {
+    const tint = hue === 214 ? 0.3 : 0.55
+    return [hue / 360, Math.min(s * tint, 0.4), Math.max(l, 0.92)]
+  }
+
+  // Kenarlıklar
+  if (l >= 0.62) {
+    return [hue / 360, Math.min(s * 0.5, 0.25), l]
+  }
+
+  // Vurgu renkleri: koyulaşır ve sakinleşir (mürekkep etkisi)
+  if (l >= 0.28) {
+    return [hue / 360, Math.min(s, maxSaturation), 0.27 + (l - 0.28) * 0.35]
+  }
+
+  return [hue / 360, Math.min(s, maxSaturation), l]
+}
+
+function academicColor(text) {
+  const color = parseColor(text)
+
+  if (!color) return null
+
+  const [r, g, b, alpha] = color
+  const [h, s, l] = rgbToHsl(r, g, b)
+
+  return [...academicHsl(h, s, l), alpha]
+}
+
+/* ---------- Sade yapı ----------
+ * Katman hissini azaltmak için her iki temada da:
+ *  - köşe yuvarlaklıkları küçülür (20px -> 10px gibi)
+ *  - kart gölgeleri kalkar; yalnız açılır pencere / menü gibi gerçekten
+ *    üstte duran öğelerde hafif gölge kalır, odak halkaları korunur
+ *  - renk geçişli (gradient) zeminler düz renge döner
+ */
+
+const FLOATING_SELECTOR =
+  /modal|dialog|dropdown|popover|popup|menu|toast|tooltip|suggest|autocomplete|results|feedback|notification/i
+
+function flattenRadius(value) {
+  return value.replace(/(\d+(?:\.\d+)?)px/g, (match, number) => {
+    const size = parseFloat(number)
+
+    if (size >= 99) return match
+    if (size >= 18) return '10px'
+    if (size >= 13) return '8px'
+    if (size >= 9) return '6px'
+
+    return match
+  })
+}
+
+function firstGradientColor(value) {
+  const match = value.match(/(?:repeating-)?(?:linear|radial|conic)-gradient\(([\s\S]*)\)/)
+
+  if (!match) return null
+
+  const color = match[1].match(COLOR_PATTERN)
+
+  return color ? color[0] : null
+}
+
+function transformStructure(property, value, selector) {
+  if (property === 'border-radius' || /^border-.*-radius$/.test(property)) {
+    const flattened = flattenRadius(value)
+    return flattened === value ? null : flattened
+  }
+
+  if (property === 'box-shadow' && HAS_COLOR.test(value)) {
+    // Odak halkası (0 0 0 Npx) korunur
+    if (/(^|,)\s*(inset\s+)?0(px)?\s+0(px)?\s+0(px)?\s+\d/.test(value)) return value
+
+    if (FLOATING_SELECTOR.test(selector)) {
+      return '0 12px 32px rgba(20, 24, 31, 0.14)'
+    }
+
+    return 'none'
+  }
+
+  if ((property === 'background' || property === 'background-image') && /gradient\(/.test(value)) {
+    const color = firstGradientColor(value)
+
+    if (!color) return null
+
+    return property === 'background-image' ? 'none' : color
+  }
+
+  if (property === 'transform' && /translateY\(-\d/.test(value) && /:hover/.test(selector)) {
+    // Üzerine gelince yukarı kalkan kartlar sabit kalır
+    return 'none'
+  }
+
+  return null
+}
+
 /* ---------- Koyu tema ---------- */
 
 function mapDarkLightness(l, s) {
@@ -279,7 +417,7 @@ function convertDarkColor(text, property) {
   return formatColor(
     hslToRgb(
       isNeutralSurface ? SURFACE_HUE : h,
-      isNeutralSurface ? 0.28 : newS,
+      isNeutralSurface ? 0.14 : newS,
       clamp(newL)
     ),
     alpha
@@ -296,46 +434,53 @@ function convertDarkColor(text, property) {
  * Gölgeler ve yarı saydam katmanlar olduğu gibi kalır.
  */
 
-function mapSoftLight(l, s) {
-  // Beyaz kartlar ve sayfa zemini
-  if (l >= 0.97) {
-    return [0.945 + (l - 0.97) * (0.04 / 0.03), Math.min(s, 0.2)]
-  }
-
-  // Açık renkli zeminler (rozetler, seçili satırlar, bilgi kutuları)
-  if (l >= 0.85) {
-    return [l - 0.015, s * 0.8]
-  }
-
-  // Kenarlıklar ve açık griler olduğu gibi
-  if (l >= 0.6) {
-    return [l, s * 0.9]
-  }
-
-  // Vurgu renkleri: doygunluk biraz düşer
-  if (l >= 0.3) {
-    return [l, s > 0.5 ? s * 0.82 : s]
-  }
-
-  // Koyu yazılar: bir ton açılır
-  return [l + 0.05, s * 0.9]
-}
-
-function convertSoftLightColor(text, property) {
-  const color = parseColor(text)
+function convertPaperLightColor(text, property) {
+  const color = academicColor(text)
 
   if (!color) return text
 
-  const [r, g, b, alpha] = color
+  const [h, s, l, alpha] = color
 
-  if (property.includes('shadow') || alpha === 0 || alpha < 0.5) {
-    return text
+  if (alpha === 0) return text
+
+  // Yarı saydam katmanlar ve gölgeler yalnız palete uyarlanır
+  if (property.includes('shadow') || alpha < 0.5) {
+    return formatColor(hslToRgb(h, s, l), alpha)
   }
 
-  const [h, s, l] = rgbToHsl(r, g, b)
-  const [newL, newS] = mapSoftLight(l, s)
+  // Açık kenarlıklar: kâğıt üzerinde görünür ince çizgi
+  if (property.startsWith('border') || property.startsWith('outline')) {
+    if (l >= 0.84 && s <= 0.3) {
+      return formatColor(hslToRgb(40 / 360, 0.2, 0.86), alpha)
+    }
+  }
 
-  return formatColor(hslToRgb(h, clamp(newS), clamp(newL)), alpha)
+  // Beyaz ve beyaza yakın tüm yüzeyler aynı kâğıt tonu: katman sayısı azalır
+  if (l >= 0.955 && s <= 0.3) {
+    return formatColor(hslToRgb(42 / 360, 0.33, 0.982), alpha)
+  }
+
+  // Açık griler (ara zeminler): sıcak, çok hafif
+  if (l >= 0.9 && s <= 0.3) {
+    return formatColor(hslToRgb(40 / 360, 0.18, Math.max(l, 0.94)), alpha)
+  }
+
+  // Siyaha yakın yazılar: mürekkep, tam siyah değil
+  if (l < 0.2) {
+    return formatColor(hslToRgb(h, s, 0.16), alpha)
+  }
+
+  return formatColor(hslToRgb(h, s, l), alpha)
+}
+
+function convertAcademicDarkColor(text, property) {
+  const color = academicColor(text)
+
+  if (!color) return text
+
+  const [h, s, l, alpha] = color
+
+  return convertDarkColor(formatColor(hslToRgb(h, s, l), alpha), property)
 }
 
 /* ---------- Temalar ---------- */
@@ -345,17 +490,17 @@ const THEMES = [
     name: 'dark',
     label: 'Koyu tema',
     file: 'dark-theme.css',
-    convert: convertDarkColor
+    convert: convertAcademicDarkColor
   },
   {
     name: 'light',
-    label: 'Yumuşak açık tema',
+    label: 'Kâğıt tonlu açık tema',
     file: 'light-theme.css',
-    convert: convertSoftLightColor
+    convert: convertPaperLightColor
   }
 ]
 
-const GENERATED_FILES = new Set(THEMES.map((theme) => theme.file))
+const GENERATED_FILES = new Set([...THEMES.map((theme) => theme.file), 'academic.css'])
 
 function convertValue(value, property, convert) {
   return value.replace(COLOR_PATTERN, (match) => convertColor(match, property, convert))
@@ -406,15 +551,20 @@ function convertRules(nodes, theme, indent = '') {
     if (!selector) continue
 
     const declarations = parseDeclarations(node.body)
-      .filter(({ property, value }) =>
-        COLOR_PROPERTIES.test(property) && HAS_COLOR.test(value)
-      )
-      .map(({ property, value }) => ({
-        property,
-        value,
-        converted: convertValue(value, property, theme.convert)
-      }))
-      // Değişmeyen renkleri yazmaya gerek yok
+      .map(({ property, value }) => {
+        const structured = transformStructure(property, value, node.prelude)
+        const base = structured ?? value
+
+        return {
+          property,
+          value,
+          converted:
+            COLOR_PROPERTIES.test(property) && HAS_COLOR.test(base)
+              ? convertValue(base, property, theme.convert)
+              : base
+        }
+      })
+      // Değişmeyen bildirimleri yazmaya gerek yok
       .filter(({ value, converted }) => value !== converted)
       .map(({ property, converted }) => `${indent}  ${property}: ${converted};`)
 
