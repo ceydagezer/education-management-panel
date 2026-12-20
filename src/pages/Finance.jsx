@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import RequiredStar from '../components/RequiredStar'
+import FormModal from '../components/FormModal'
 import StaffPaymentsPanel from '../components/StaffPaymentsPanel'
 import RecentRecordsReportLink from '../components/RecentRecordsReportLink'
 import '../styles/finance.css'
@@ -1869,169 +1870,173 @@ useEffect(() => {
       </div>
 
       {showIncomeForm && (
-        <form className="finance-entry-form" onSubmit={saveIncome}>
-          <div className="finance-entry-form-heading">
-            <h3>{t('Yeni Ek Gelir')}</h3>
-            <p>{t('Öğrenci tahsilatı dışındaki gelirleri kaydedin.')}</p>
-          </div>
+        <FormModal
+          eyebrow={t('Gelirler')}
+          title={t('Yeni Ek Gelir')}
+          description={t('Öğrenci tahsilatı dışındaki gelirleri kaydedin.')}
+          onClose={closeIncomeForm}
+          closeDisabled={isSavingIncome}
+        >
+          <form className="finance-entry-form form-modal-content" onSubmit={saveIncome}>
 
-          <div className="form-grid">
-            <div className="form-group">
-              <label>
-                {t('Gelir Başlığı')}{' '}<RequiredStar />
-              </label>
-              <input
-                name="title"
-                value={incomeForm.title}
-                onChange={(event) =>
-                  handleIncomeFormChange(
-                    'title',
-                    event.target.value
-                  )
-                }
-                placeholder={t('Örn: Yaz atölyesi geliri')}
-              />
+            <div className="form-grid">
+              <div className="form-group">
+                <label>
+                  {t('Gelir Başlığı')}{' '}<RequiredStar />
+                </label>
+                <input
+                  name="title"
+                  value={incomeForm.title}
+                  onChange={(event) =>
+                    handleIncomeFormChange(
+                      'title',
+                      event.target.value
+                    )
+                  }
+                  placeholder={t('Örn: Yaz atölyesi geliri')}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>
+                  {t('Kategori')}{' '}<RequiredStar />
+                </label>
+                <select
+                  value={incomeForm.category}
+                  onChange={(event) =>
+                    handleIncomeFormChange(
+                      'category',
+                      event.target.value
+                    )
+                  }
+                >
+                  <option value="">{t('Kategori seçiniz')}</option>
+                  {incomeCategories.map((category) => (
+                    <option key={category} value={category}>
+                      {t(category)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>
+                  {t('Tutar')}{' '}<RequiredStar />
+                </label>
+                <input
+                  type="number"
+                  value={incomeForm.amount}
+                  onChange={(event) =>
+                    handleIncomeFormChange(
+                      'amount',
+                      event.target.value
+                    )
+                  }
+                  min="0.01"
+                  step="0.01"
+                  placeholder={t('Örn: 5000')}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>
+                  {t('Tarih')}{' '}<RequiredStar />
+                </label>
+                <input
+                  type="date"
+                  value={incomeForm.date}
+                  onChange={(event) =>
+                    handleIncomeFormChange(
+                      'date',
+                      event.target.value
+                    )
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>{t('Ödeme Yöntemi')}</label>
+                <select
+                  value={incomeForm.paymentMethod}
+                  onChange={(event) =>
+                    handleIncomeFormChange(
+                      'paymentMethod',
+                      event.target.value
+                    )
+                  }
+                >
+                  <option value="">{t('Seçiniz')}</option>
+                  {paymentMethods.map((method) => (
+                    <option key={method} value={method}>
+                      {t(method)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>{t('İlgili Kişi / Kurum')}</label>
+                <input
+                  value={incomeForm.relatedParty}
+                  onChange={(event) =>
+                    handleIncomeFormChange(
+                      'relatedParty',
+                      event.target.value
+                    )
+                  }
+                  placeholder={t('İsteğe bağlı')}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>{t('Dekont / Belge Numarası')}</label>
+                <input
+                  value={incomeForm.documentNumber}
+                  onChange={(event) =>
+                    handleIncomeFormChange(
+                      'documentNumber',
+                      event.target.value
+                    )
+                  }
+                  placeholder={t('İsteğe bağlı')}
+                />
+              </div>
+
+              <div className="form-group full-width">
+                <label>{t('Not')}</label>
+                <textarea
+                  value={incomeForm.note}
+                  onChange={(event) =>
+                    handleIncomeFormChange(
+                      'note',
+                      event.target.value
+                    )
+                  }
+                  placeholder={t('Gelirle ilgili açıklama')}
+                />
+              </div>
             </div>
 
-            <div className="form-group">
-              <label>
-                {t('Kategori')}{' '}<RequiredStar />
-              </label>
-              <select
-                value={incomeForm.category}
-                onChange={(event) =>
-                  handleIncomeFormChange(
-                    'category',
-                    event.target.value
-                  )
-                }
+            <div className="form-actions finance-form-actions">
+              <button
+                type="button"
+                className="cancel-button"
+                onClick={closeIncomeForm}
               >
-                <option value="">{t('Kategori seçiniz')}</option>
-                {incomeCategories.map((category) => (
-                  <option key={category} value={category}>
-                    {t(category)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label>
-                {t('Tutar')}{' '}<RequiredStar />
-              </label>
-              <input
-                type="number"
-                value={incomeForm.amount}
-                onChange={(event) =>
-                  handleIncomeFormChange(
-                    'amount',
-                    event.target.value
-                  )
-                }
-                min="0.01"
-                step="0.01"
-                placeholder={t('Örn: 5000')}
-              />
-            </div>
-
-            <div className="form-group">
-              <label>
-                {t('Tarih')}{' '}<RequiredStar />
-              </label>
-              <input
-                type="date"
-                value={incomeForm.date}
-                onChange={(event) =>
-                  handleIncomeFormChange(
-                    'date',
-                    event.target.value
-                  )
-                }
-              />
-            </div>
-
-            <div className="form-group">
-              <label>{t('Ödeme Yöntemi')}</label>
-              <select
-                value={incomeForm.paymentMethod}
-                onChange={(event) =>
-                  handleIncomeFormChange(
-                    'paymentMethod',
-                    event.target.value
-                  )
-                }
+                {tc('düğme', 'İptal')}
+              </button>
+              <button
+                type="submit"
+                className="save-button"
+                disabled={isSavingIncome}
               >
-                <option value="">{t('Seçiniz')}</option>
-                {paymentMethods.map((method) => (
-                  <option key={method} value={method}>
-                    {t(method)}
-                  </option>
-                ))}
-              </select>
+                {isSavingIncome
+                  ? t('Kaydediliyor...')
+                  : t('Geliri Kaydet')}
+              </button>
             </div>
-
-            <div className="form-group">
-              <label>{t('İlgili Kişi / Kurum')}</label>
-              <input
-                value={incomeForm.relatedParty}
-                onChange={(event) =>
-                  handleIncomeFormChange(
-                    'relatedParty',
-                    event.target.value
-                  )
-                }
-                placeholder={t('İsteğe bağlı')}
-              />
-            </div>
-
-            <div className="form-group">
-              <label>{t('Dekont / Belge Numarası')}</label>
-              <input
-                value={incomeForm.documentNumber}
-                onChange={(event) =>
-                  handleIncomeFormChange(
-                    'documentNumber',
-                    event.target.value
-                  )
-                }
-                placeholder={t('İsteğe bağlı')}
-              />
-            </div>
-
-            <div className="form-group full-width">
-              <label>{t('Not')}</label>
-              <textarea
-                value={incomeForm.note}
-                onChange={(event) =>
-                  handleIncomeFormChange(
-                    'note',
-                    event.target.value
-                  )
-                }
-                placeholder={t('Gelirle ilgili açıklama')}
-              />
-            </div>
-          </div>
-
-          <div className="form-actions finance-form-actions">
-            <button
-              type="button"
-              className="cancel-button"
-              onClick={closeIncomeForm}
-            >
-              {tc('düğme', 'İptal')}
-            </button>
-            <button
-              type="submit"
-              className="save-button"
-              disabled={isSavingIncome}
-            >
-              {isSavingIncome
-                ? t('Kaydediliyor...')
-                : t('Geliri Kaydet')}
-            </button>
-          </div>
-        </form>
+          </form>
+        </FormModal>
       )}
 
 {(incomeError || incomeRows.length > 0) && (
@@ -2156,168 +2161,172 @@ useEffect(() => {
       </div>
 
       {showExpenseForm && (
-        <form className="finance-entry-form" onSubmit={saveExpense}>
-          <div className="finance-entry-form-heading">
-            <h3>{t('Yeni Gider')}</h3>
-            <p>{t('Kuruma ait gerçekleşen bir harcamayı kaydedin.')}</p>
-          </div>
+        <FormModal
+          eyebrow={t('Giderler')}
+          title={t('Yeni Gider')}
+          description={t('Kuruma ait gerçekleşen bir harcamayı kaydedin.')}
+          onClose={closeExpenseForm}
+          closeDisabled={isSavingExpense}
+        >
+          <form className="finance-entry-form form-modal-content" onSubmit={saveExpense}>
 
-          <div className="form-grid">
-            <div className="form-group">
-              <label>
-                {t('Gider Başlığı')}{' '}<RequiredStar />
-              </label>
-              <input
-                value={expenseForm.title}
-                onChange={(event) =>
-                  handleExpenseFormChange(
-                    'title',
-                    event.target.value
-                  )
-                }
-                placeholder={t('Örn: Temmuz elektrik faturası')}
-              />
+            <div className="form-grid">
+              <div className="form-group">
+                <label>
+                  {t('Gider Başlığı')}{' '}<RequiredStar />
+                </label>
+                <input
+                  value={expenseForm.title}
+                  onChange={(event) =>
+                    handleExpenseFormChange(
+                      'title',
+                      event.target.value
+                    )
+                  }
+                  placeholder={t('Örn: Temmuz elektrik faturası')}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>
+                  {t('Kategori')}{' '}<RequiredStar />
+                </label>
+                <select
+                  value={expenseForm.category}
+                  onChange={(event) =>
+                    handleExpenseFormChange(
+                      'category',
+                      event.target.value
+                    )
+                  }
+                >
+                  <option value="">{t('Kategori seçiniz')}</option>
+                  {expenseCategories.map((category) => (
+                    <option key={category} value={category}>
+                      {t(category)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>
+                  {t('Tutar')}{' '}<RequiredStar />
+                </label>
+                <input
+                  type="number"
+                  value={expenseForm.amount}
+                  onChange={(event) =>
+                    handleExpenseFormChange(
+                      'amount',
+                      event.target.value
+                    )
+                  }
+                  min="0.01"
+                  step="0.01"
+                  placeholder={t('Örn: 1500')}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>
+                  {t('Tarih')}{' '}<RequiredStar />
+                </label>
+                <input
+                  type="date"
+                  value={expenseForm.date}
+                  onChange={(event) =>
+                    handleExpenseFormChange(
+                      'date',
+                      event.target.value
+                    )
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label>{t('Ödeme Yöntemi')}</label>
+                <select
+                  value={expenseForm.paymentMethod}
+                  onChange={(event) =>
+                    handleExpenseFormChange(
+                      'paymentMethod',
+                      event.target.value
+                    )
+                  }
+                >
+                  <option value="">{t('Seçiniz')}</option>
+                  {paymentMethods.map((method) => (
+                    <option key={method} value={method}>
+                      {t(method)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>{t('Ödenen Kişi / Firma')}</label>
+                <input
+                  value={expenseForm.payee}
+                  onChange={(event) =>
+                    handleExpenseFormChange(
+                      'payee',
+                      event.target.value
+                    )
+                  }
+                  placeholder={t('Örn: Elektrik firması')}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>{t('Fatura / Belge Numarası')}</label>
+                <input
+                  value={expenseForm.documentNumber}
+                  onChange={(event) =>
+                    handleExpenseFormChange(
+                      'documentNumber',
+                      event.target.value
+                    )
+                  }
+                  placeholder={t('İsteğe bağlı')}
+                />
+              </div>
+
+              <div className="form-group full-width">
+                <label>{t('Not')}</label>
+                <textarea
+                  value={expenseForm.note}
+                  onChange={(event) =>
+                    handleExpenseFormChange(
+                      'note',
+                      event.target.value
+                    )
+                  }
+                  placeholder={t('Giderle ilgili açıklama')}
+                />
+              </div>
             </div>
 
-            <div className="form-group">
-              <label>
-                {t('Kategori')}{' '}<RequiredStar />
-              </label>
-              <select
-                value={expenseForm.category}
-                onChange={(event) =>
-                  handleExpenseFormChange(
-                    'category',
-                    event.target.value
-                  )
-                }
+            <div className="form-actions finance-form-actions">
+              <button
+                type="button"
+                className="cancel-button"
+                onClick={closeExpenseForm}
               >
-                <option value="">{t('Kategori seçiniz')}</option>
-                {expenseCategories.map((category) => (
-                  <option key={category} value={category}>
-                    {t(category)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label>
-                {t('Tutar')}{' '}<RequiredStar />
-              </label>
-              <input
-                type="number"
-                value={expenseForm.amount}
-                onChange={(event) =>
-                  handleExpenseFormChange(
-                    'amount',
-                    event.target.value
-                  )
-                }
-                min="0.01"
-                step="0.01"
-                placeholder={t('Örn: 1500')}
-              />
-            </div>
-
-            <div className="form-group">
-              <label>
-                {t('Tarih')}{' '}<RequiredStar />
-              </label>
-              <input
-                type="date"
-                value={expenseForm.date}
-                onChange={(event) =>
-                  handleExpenseFormChange(
-                    'date',
-                    event.target.value
-                  )
-                }
-              />
-            </div>
-
-            <div className="form-group">
-              <label>{t('Ödeme Yöntemi')}</label>
-              <select
-                value={expenseForm.paymentMethod}
-                onChange={(event) =>
-                  handleExpenseFormChange(
-                    'paymentMethod',
-                    event.target.value
-                  )
-                }
+                {tc('düğme', 'İptal')}
+              </button>
+              <button
+                type="submit"
+                className="save-button"
+                disabled={isSavingExpense}
               >
-                <option value="">{t('Seçiniz')}</option>
-                {paymentMethods.map((method) => (
-                  <option key={method} value={method}>
-                    {t(method)}
-                  </option>
-                ))}
-              </select>
+                {isSavingExpense
+                  ? t('Kaydediliyor...')
+                  : t('Gideri Kaydet')}
+              </button>
             </div>
-
-            <div className="form-group">
-              <label>{t('Ödenen Kişi / Firma')}</label>
-              <input
-                value={expenseForm.payee}
-                onChange={(event) =>
-                  handleExpenseFormChange(
-                    'payee',
-                    event.target.value
-                  )
-                }
-                placeholder={t('Örn: Elektrik firması')}
-              />
-            </div>
-
-            <div className="form-group">
-              <label>{t('Fatura / Belge Numarası')}</label>
-              <input
-                value={expenseForm.documentNumber}
-                onChange={(event) =>
-                  handleExpenseFormChange(
-                    'documentNumber',
-                    event.target.value
-                  )
-                }
-                placeholder={t('İsteğe bağlı')}
-              />
-            </div>
-
-            <div className="form-group full-width">
-              <label>{t('Not')}</label>
-              <textarea
-                value={expenseForm.note}
-                onChange={(event) =>
-                  handleExpenseFormChange(
-                    'note',
-                    event.target.value
-                  )
-                }
-                placeholder={t('Giderle ilgili açıklama')}
-              />
-            </div>
-          </div>
-
-          <div className="form-actions finance-form-actions">
-            <button
-              type="button"
-              className="cancel-button"
-              onClick={closeExpenseForm}
-            >
-              {tc('düğme', 'İptal')}
-            </button>
-            <button
-              type="submit"
-              className="save-button"
-              disabled={isSavingExpense}
-            >
-              {isSavingExpense
-                ? t('Kaydediliyor...')
-                : t('Gideri Kaydet')}
-            </button>
-          </div>
-        </form>
+          </form>
+        </FormModal>
       )}
 
 {(expenseError || expenseRows.length > 0) && (
@@ -2507,343 +2516,346 @@ useEffect(() => {
         </div>
 
         {showTeacherPaymentForm && (
-          <form className="finance-entry-form" onSubmit={saveTeacherPayment}>
-            <div className="finance-entry-form-heading">
-              <h3>{t('Yeni Öğretmen Ödemesi')}</h3>
-              <p>
-                {t('Öğretmeni seçin; hakediş bilgileri sistem tarafından otomatik gösterilir.')}
-              </p>
-            </div>
+          <FormModal
+            eyebrow={t('Öğretmen Ödemeleri')}
+            title={t('Yeni Öğretmen Ödemesi')}
+            description={t('Öğretmeni seçin; hakediş bilgileri sistem tarafından otomatik gösterilir.')}
+            onClose={closeTeacherPaymentForm}
+            closeDisabled={isSavingTeacherPayment}
+            size="large"
+          >
+            <form className="finance-entry-form form-modal-content" onSubmit={saveTeacherPayment}>
 
-            <div className="form-grid">
-              <div className="form-group full-width">
-                <label>
-                  {t('Öğretmen')}{' '}<RequiredStar />
-                </label>
-                <select
-                  value={teacherPaymentForm.teacherId}
-                  onChange={(event) =>
-                    handleTeacherSelectionChange(
-                      event.target.value
-                    )
-                  }
-                >
-                  <option value="">{t('Öğretmen seçiniz')}</option>
-                  {teachers.map((teacher) => {
-                    const summary = teacherSummaries.find(
-                      (item) =>
-                        String(item.teacher.id) === String(teacher.id)
-                    )
-
-                    return (
-                      <option key={teacher.id} value={teacher.id}>
-                        {getTeacherName(teacher)}
-                        {getTeacherBranch(teacher) !== '-'
-                          ? ` - ${getTeacherBranch(teacher)}`
-                          : ''}
-                        {Number(summary?.remainingPayment || 0) < 0
-                          ? t(' — Fazla ödeme ₺{0}', formatPrice(
-                              Math.abs(summary.remainingPayment)
-                            ))
-                          : t(' — Bekleyen ₺{0}', formatPrice(
-                              summary?.remainingPayment || 0
-                            ))}
-                      </option>
-                    )
-                  })}
-                </select>
-              </div>
-            </div>
-
-            {teachers.length === 0 && (
-              <div className="finance-empty-warning">
-                {t('Öğretmen listesi boş. App.jsx içinde Finance bileşenine {0} gönderildiğinden emin olun.', 'teachers={teachers}')}
-              </div>
-            )}
-
-            {selectedTeacherSummary && (
-              <div className="teacher-payment-summary">
-                <div className="teacher-payment-summary-head">
-                  <div>
-                    <span>{t('Hakediş Özeti')}</span>
-                    <h4>{getTeacherName(selectedTeacherSummary.teacher)}</h4>
-                    <p>
-                      {getTeacherBranch(selectedTeacherSummary.teacher)}
-                      {' · %'}
-                      {t('{0} hakediş', selectedTeacherSummary.commissionRate)}
-                    </p>
-                  </div>
-
-                  <span
-                    className={`finance-status ${
-                      getTeacherEarningStatusInfo(selectedTeacherSummary)
-                        .className
-                    }`}
+              <div className="form-grid">
+                <div className="form-group full-width">
+                  <label>
+                    {t('Öğretmen')}{' '}<RequiredStar />
+                  </label>
+                  <select
+                    value={teacherPaymentForm.teacherId}
+                    onChange={(event) =>
+                      handleTeacherSelectionChange(
+                        event.target.value
+                      )
+                    }
                   >
-                    {getTeacherEarningStatusInfo(selectedTeacherSummary)
-                      .label}
-                  </span>
+                    <option value="">{t('Öğretmen seçiniz')}</option>
+                    {teachers.map((teacher) => {
+                      const summary = teacherSummaries.find(
+                        (item) =>
+                          String(item.teacher.id) === String(teacher.id)
+                      )
+
+                      return (
+                        <option key={teacher.id} value={teacher.id}>
+                          {getTeacherName(teacher)}
+                          {getTeacherBranch(teacher) !== '-'
+                            ? ` - ${getTeacherBranch(teacher)}`
+                            : ''}
+                          {Number(summary?.remainingPayment || 0) < 0
+                            ? t(' — Fazla ödeme ₺{0}', formatPrice(
+                                Math.abs(summary.remainingPayment)
+                              ))
+                            : t(' — Bekleyen ₺{0}', formatPrice(
+                                summary?.remainingPayment || 0
+                              ))}
+                        </option>
+                      )
+                    })}
+                  </select>
                 </div>
-
-                <div className="teacher-payment-summary-grid compact">
-                  <div className="teacher-payment-summary-item">
-                    <small>{t('Toplam Hakediş')}</small>
-                    <strong>
-                      ₺{formatPrice(selectedTeacherSummary.totalEarning)}
-                    </strong>
-                  </div>
-
-                  <div className="teacher-payment-summary-item paid">
-                    <small>{t('Daha Önce Ödenen')}</small>
-                    <strong>
-                      ₺{formatPrice(selectedTeacherSummary.totalPaid)}
-                    </strong>
-                  </div>
-
-                  {selectedTeacherSummary.remainingPayment < 0 ? (
-                    <div className="teacher-payment-summary-item overpaid">
-                      <small>{t('Fazla Ödeme')}</small>
-                      <strong>
-                        -₺{formatPrice(
-                          Math.abs(selectedTeacherSummary.remainingPayment)
-                        )}
-                      </strong>
-                    </div>
-                  ) : (
-                    <div className="teacher-payment-summary-item pending">
-                      <small>{t('Kalan Hakediş')}</small>
-                      <strong>
-                        ₺{formatPrice(selectedTeacherSummary.remainingPayment)}
-                      </strong>
-                    </div>
-                  )}
-                </div>
-
-                <div className="teacher-payment-summary-footer">
-                  <span>
-                    {t('{0} hakedişe esas yapılan ders', selectedTeacherSummary.completedLessonCount)}
-                  </span>
-
-                  {selectedTeacherSummary.completedLessons.length > 0 && (
-                    <button
-                      type="button"
-                      className="teacher-package-toggle"
-                            disabled={
-                              teacherLessonLoading
-                            }
-                      onClick={
-                              toggleTeacherLessonDetails
-                            }
-                    >
-                      {showTeacherLessonDetails
-                        ? t('Ders Detaylarını Gizle')
-                        : t('Ders Detaylarını Görüntüle')}
-                    </button>
-                  )}
-                </div>
-
-                {showTeacherLessonDetails &&
-                  selectedTeacherSummary.completedLessons.length > 0 && (
-                    <div className="teacher-package-list">
-                      <div className="teacher-package-list-grid">
-                        {selectedTeacherSummary.completedLessons.map(
-                          (lessonRecord) => (
-                            <div
-                              className="teacher-package-list-item"
-                              key={lessonRecord.earningRecordId}
-                            >
-                              <div>
-                                <strong>
-                                  {lessonRecord.instrument ||
-                                    lessonRecord.packageName}
-                                </strong>
-                                <small>
-                                  {lessonRecord.studentName}
-                                  {' · '}
-                                  {lessonRecord.packageName}
-                                  {lessonRecord.lessonDate
-                                    ? ` · ${formatDate(
-                                        String(
-                                          lessonRecord.lessonDate
-                                        ).slice(0, 10)
-                                      )}`
-                                    : lessonRecord.day
-                                      ? ` · ${lessonRecord.day}`
-                                      : ''}
-                                  {lessonRecord.time
-                                    ? ` ${lessonRecord.time}`
-                                    : ''}
-                                </small>
-                              </div>
-
-                              <div className="teacher-package-amounts">
-                                <span>
-                                  {t('Ders bedeli: ₺{0}', formatPrice(
-                                    lessonRecord.unitPrice
-                                  ))}
-                                </span>
-                                <span>
-                                  {t('Öğretmen hakedişi: ₺{0}', formatPrice(
-                                    lessonRecord.teacherEarning
-                                  ))}
-                                </span>
-                              </div>
-                            </div>
-                          )
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                {selectedTeacherSummary.completedLessons.length === 0 && (
-                  <div className="finance-empty-warning compact">
-                    {t('Bu öğretmenin henüz "Yapıldı" veya "Telafi yapıldı" durumunda bir dersi bulunmamaktadır.')}
-                  </div>
-                )}
               </div>
-            )}
 
-            <div className="form-grid teacher-payment-entry-grid">
-              <div className="form-group finance-payment-amount-group">
-                <label>
-                  {t('Ödenen Tutar')}{' '}<RequiredStar />
-                </label>
+              {teachers.length === 0 && (
+                <div className="finance-empty-warning">
+                  {t('Öğretmen listesi boş. App.jsx içinde Finance bileşenine {0} gönderildiğinden emin olun.', 'teachers={teachers}')}
+                </div>
+              )}
 
-                <input
-                  type="number"
-                  value={teacherPaymentForm.amount}
-                  onChange={(event) =>
-                    handleTeacherPaymentFormChange(
-                      'amount',
-                      event.target.value
-                    )
-                  }
-                  min="0.01"
-                  max={selectedTeacherRemaining || undefined}
-                  step="0.01"
-                  placeholder={t('Örn: 2500')}
-                  disabled={!selectedTeacherSummary}
-                />
+              {selectedTeacherSummary && (
+                <div className="teacher-payment-summary">
+                  <div className="teacher-payment-summary-head">
+                    <div>
+                      <span>{t('Hakediş Özeti')}</span>
+                      <h4>{getTeacherName(selectedTeacherSummary.teacher)}</h4>
+                      <p>
+                        {getTeacherBranch(selectedTeacherSummary.teacher)}
+                        {' · %'}
+                        {t('{0} hakediş', selectedTeacherSummary.commissionRate)}
+                      </p>
+                    </div>
 
-                {selectedTeacherSummary && (
-                  <div className="finance-payment-quick-row">
-                    <small className="finance-payment-remaining-note">
-                      {teacherPaymentAmount > 0
-                        ? t('Bu ödeme sonrasında kalan hakediş: ₺{0}', formatPrice(
-                            remainingAfterTeacherPayment
-                          ))
-                        : t('Kaydedilebilecek en yüksek tutar: ₺{0}', formatPrice(
-                            selectedTeacherRemaining
-                          ))}
-                    </small>
+                    <span
+                      className={`finance-status ${
+                        getTeacherEarningStatusInfo(selectedTeacherSummary)
+                          .className
+                      }`}
+                    >
+                      {getTeacherEarningStatusInfo(selectedTeacherSummary)
+                        .label}
+                    </span>
+                  </div>
 
-                    {selectedTeacherRemaining > 0 && (
+                  <div className="teacher-payment-summary-grid compact">
+                    <div className="teacher-payment-summary-item">
+                      <small>{t('Toplam Hakediş')}</small>
+                      <strong>
+                        ₺{formatPrice(selectedTeacherSummary.totalEarning)}
+                      </strong>
+                    </div>
+
+                    <div className="teacher-payment-summary-item paid">
+                      <small>{t('Daha Önce Ödenen')}</small>
+                      <strong>
+                        ₺{formatPrice(selectedTeacherSummary.totalPaid)}
+                      </strong>
+                    </div>
+
+                    {selectedTeacherSummary.remainingPayment < 0 ? (
+                      <div className="teacher-payment-summary-item overpaid">
+                        <small>{t('Fazla Ödeme')}</small>
+                        <strong>
+                          -₺{formatPrice(
+                            Math.abs(selectedTeacherSummary.remainingPayment)
+                          )}
+                        </strong>
+                      </div>
+                    ) : (
+                      <div className="teacher-payment-summary-item pending">
+                        <small>{t('Kalan Hakediş')}</small>
+                        <strong>
+                          ₺{formatPrice(selectedTeacherSummary.remainingPayment)}
+                        </strong>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="teacher-payment-summary-footer">
+                    <span>
+                      {t('{0} hakedişe esas yapılan ders', selectedTeacherSummary.completedLessonCount)}
+                    </span>
+
+                    {selectedTeacherSummary.completedLessons.length > 0 && (
                       <button
                         type="button"
-                        className="finance-fill-remaining-button"
+                        className="teacher-package-toggle"
+                              disabled={
+                                teacherLessonLoading
+                              }
                         onClick={
-                          applyRemainingTeacherPayment
-                        }
+                                toggleTeacherLessonDetails
+                              }
                       >
-                        {t('Kalan Tutarı Uygula')}
+                        {showTeacherLessonDetails
+                          ? t('Ders Detaylarını Gizle')
+                          : t('Ders Detaylarını Görüntüle')}
                       </button>
                     )}
                   </div>
-                )}
+
+                  {showTeacherLessonDetails &&
+                    selectedTeacherSummary.completedLessons.length > 0 && (
+                      <div className="teacher-package-list">
+                        <div className="teacher-package-list-grid">
+                          {selectedTeacherSummary.completedLessons.map(
+                            (lessonRecord) => (
+                              <div
+                                className="teacher-package-list-item"
+                                key={lessonRecord.earningRecordId}
+                              >
+                                <div>
+                                  <strong>
+                                    {lessonRecord.instrument ||
+                                      lessonRecord.packageName}
+                                  </strong>
+                                  <small>
+                                    {lessonRecord.studentName}
+                                    {' · '}
+                                    {lessonRecord.packageName}
+                                    {lessonRecord.lessonDate
+                                      ? ` · ${formatDate(
+                                          String(
+                                            lessonRecord.lessonDate
+                                          ).slice(0, 10)
+                                        )}`
+                                      : lessonRecord.day
+                                        ? ` · ${lessonRecord.day}`
+                                        : ''}
+                                    {lessonRecord.time
+                                      ? ` ${lessonRecord.time}`
+                                      : ''}
+                                  </small>
+                                </div>
+
+                                <div className="teacher-package-amounts">
+                                  <span>
+                                    {t('Ders bedeli: ₺{0}', formatPrice(
+                                      lessonRecord.unitPrice
+                                    ))}
+                                  </span>
+                                  <span>
+                                    {t('Öğretmen hakedişi: ₺{0}', formatPrice(
+                                      lessonRecord.teacherEarning
+                                    ))}
+                                  </span>
+                                </div>
+                              </div>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                  {selectedTeacherSummary.completedLessons.length === 0 && (
+                    <div className="finance-empty-warning compact">
+                      {t('Bu öğretmenin henüz "Yapıldı" veya "Telafi yapıldı" durumunda bir dersi bulunmamaktadır.')}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="form-grid teacher-payment-entry-grid">
+                <div className="form-group finance-payment-amount-group">
+                  <label>
+                    {t('Ödenen Tutar')}{' '}<RequiredStar />
+                  </label>
+
+                  <input
+                    type="number"
+                    value={teacherPaymentForm.amount}
+                    onChange={(event) =>
+                      handleTeacherPaymentFormChange(
+                        'amount',
+                        event.target.value
+                      )
+                    }
+                    min="0.01"
+                    max={selectedTeacherRemaining || undefined}
+                    step="0.01"
+                    placeholder={t('Örn: 2500')}
+                    disabled={!selectedTeacherSummary}
+                  />
+
+                  {selectedTeacherSummary && (
+                    <div className="finance-payment-quick-row">
+                      <small className="finance-payment-remaining-note">
+                        {teacherPaymentAmount > 0
+                          ? t('Bu ödeme sonrasında kalan hakediş: ₺{0}', formatPrice(
+                              remainingAfterTeacherPayment
+                            ))
+                          : t('Kaydedilebilecek en yüksek tutar: ₺{0}', formatPrice(
+                              selectedTeacherRemaining
+                            ))}
+                      </small>
+
+                      {selectedTeacherRemaining > 0 && (
+                        <button
+                          type="button"
+                          className="finance-fill-remaining-button"
+                          onClick={
+                            applyRemainingTeacherPayment
+                          }
+                        >
+                          {t('Kalan Tutarı Uygula')}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label>
+                    {t('Ödeme Tarihi')}{' '}<RequiredStar />
+                  </label>
+                  <input
+                    type="date"
+                    value={teacherPaymentForm.paymentDate}
+                    onChange={(event) =>
+                      handleTeacherPaymentFormChange(
+                        'paymentDate',
+                        event.target.value
+                      )
+                    }
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>
+                    {t('Ödeme Yöntemi')}{' '}<RequiredStar />
+                  </label>
+                  <select
+                    value={teacherPaymentForm.paymentMethod}
+                    onChange={(event) =>
+                      handleTeacherPaymentFormChange(
+                        'paymentMethod',
+                        event.target.value
+                      )
+                    }
+                  >
+                    <option value="">{t('Seçiniz')}</option>
+                    {paymentMethods
+                      .filter((method) => method !== 'Kredi Kartı')
+                      .map((method) => (
+                        <option key={method} value={method}>
+                          {t(method)}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label>{t('İşlem / Dekont Numarası')}</label>
+                  <input
+                    value={teacherPaymentForm.referenceNumber}
+                    onChange={(event) =>
+                      handleTeacherPaymentFormChange(
+                        'referenceNumber',
+                        event.target.value
+                      )
+                    }
+                    placeholder={t('İsteğe bağlı')}
+                  />
+                </div>
+
+                <div className="form-group full-width">
+                  <label>{t('Not')}</label>
+                  <textarea
+                    value={teacherPaymentForm.note}
+                    onChange={(event) =>
+                      handleTeacherPaymentFormChange(
+                        'note',
+                        event.target.value
+                      )
+                    }
+                    placeholder={t('Öğretmen ödemesiyle ilgili açıklama')}
+                  />
+                </div>
               </div>
 
-              <div className="form-group">
-                <label>
-                  {t('Ödeme Tarihi')}{' '}<RequiredStar />
-                </label>
-                <input
-                  type="date"
-                  value={teacherPaymentForm.paymentDate}
-                  onChange={(event) =>
-                    handleTeacherPaymentFormChange(
-                      'paymentDate',
-                      event.target.value
-                    )
-                  }
-                />
-              </div>
-
-              <div className="form-group">
-                <label>
-                  {t('Ödeme Yöntemi')}{' '}<RequiredStar />
-                </label>
-                <select
-                  value={teacherPaymentForm.paymentMethod}
-                  onChange={(event) =>
-                    handleTeacherPaymentFormChange(
-                      'paymentMethod',
-                      event.target.value
-                    )
+              <div className="form-actions finance-form-actions">
+                <button
+                  type="button"
+                  className="cancel-button"
+                  onClick={closeTeacherPaymentForm}
+                >
+                  {tc('düğme', 'İptal')}
+                </button>
+                <button
+                  type="submit"
+                  className="save-button"
+                  disabled={
+                    !selectedTeacherSummary ||
+                    selectedTeacherRemaining <= 0 ||
+                    isSavingTeacherPayment
                   }
                 >
-                  <option value="">{t('Seçiniz')}</option>
-                  {paymentMethods
-                    .filter((method) => method !== 'Kredi Kartı')
-                    .map((method) => (
-                      <option key={method} value={method}>
-                        {t(method)}
-                      </option>
-                    ))}
-                </select>
+                  {isSavingTeacherPayment
+                    ? t('Kaydediliyor...')
+                    : t('Ödemeyi Kaydet')}
+                </button>
               </div>
-
-              <div className="form-group">
-                <label>{t('İşlem / Dekont Numarası')}</label>
-                <input
-                  value={teacherPaymentForm.referenceNumber}
-                  onChange={(event) =>
-                    handleTeacherPaymentFormChange(
-                      'referenceNumber',
-                      event.target.value
-                    )
-                  }
-                  placeholder={t('İsteğe bağlı')}
-                />
-              </div>
-
-              <div className="form-group full-width">
-                <label>{t('Not')}</label>
-                <textarea
-                  value={teacherPaymentForm.note}
-                  onChange={(event) =>
-                    handleTeacherPaymentFormChange(
-                      'note',
-                      event.target.value
-                    )
-                  }
-                  placeholder={t('Öğretmen ödemesiyle ilgili açıklama')}
-                />
-              </div>
-            </div>
-
-            <div className="form-actions finance-form-actions">
-              <button
-                type="button"
-                className="cancel-button"
-                onClick={closeTeacherPaymentForm}
-              >
-                {tc('düğme', 'İptal')}
-              </button>
-              <button
-                type="submit"
-                className="save-button"
-                disabled={
-                  !selectedTeacherSummary ||
-                  selectedTeacherRemaining <= 0 ||
-                  isSavingTeacherPayment
-                }
-              >
-                {isSavingTeacherPayment
-                  ? t('Kaydediliyor...')
-                  : t('Ödemeyi Kaydet')}
-              </button>
-            </div>
-          </form>
+            </form>
+          </FormModal>
         )}
 
         <div className="finance-subsection-heading">

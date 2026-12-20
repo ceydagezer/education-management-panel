@@ -1676,6 +1676,9 @@ function App() {
           event.key ===
           'Escape'
         ) {
+          // Arkadaki form penceresi aynı tuşla kapanmaya çalışmasın
+          event.preventDefault()
+
           setPendingAction(null)
 
           setShowUnsavedModal(

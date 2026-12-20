@@ -9,6 +9,8 @@ import {
   useQueryClient
 } from '@tanstack/react-query'
 
+import FormModal from '../components/FormModal'
+
 import {
   addStudentToLessonGroup,
   createLessonGroup,
@@ -30,7 +32,7 @@ import {
   confirmDialog,
   notify
 } from '../lib/feedback'
-import { t, getLocale } from '../i18n'
+import { t, tc, getLocale } from '../i18n'
 const normalizeText = (value) =>
   String(value || '')
     .toLocaleLowerCase('tr-TR')
@@ -97,41 +99,28 @@ function LessonGroups({
     setDeletingGroupId
   ] = useState('')
 
-  const formCardRef = useRef(null)
   const nameInputRef = useRef(null)
 
-  // Aynı gruba tekrar "Düzenle" basılınca da kaydırma çalışsın diye sayaç.
+  // Grup ekleme / düzenleme penceresi
   const [
-    editScrollRequest,
-    setEditScrollRequest
-  ] = useState(0)
+    isGroupModalOpen,
+    setIsGroupModalOpen
+  ] = useState(false)
 
-  /*
-   * Düzenleme başlayınca form yeniden çizildikten sonra forma kaydırılır
-   * ve Grup Adı alanına odaklanılır. Odaklanma, kaydırma herhangi bir
-   * nedenle çalışmazsa da alanı görünür hale getirir.
-   */
+  // Pencere açılınca Grup Adı alanına odaklan
   useEffect(() => {
-    if (!editScrollRequest) {
+    if (!isGroupModalOpen) {
       return undefined
     }
 
     const frameId = window.requestAnimationFrame(() => {
-      formCardRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      })
-    })
-
-    const focusTimeoutId = window.setTimeout(() => {
       nameInputRef.current?.focus()
-    }, 450)
+    })
 
     return () => {
       window.cancelAnimationFrame(frameId)
-      window.clearTimeout(focusTimeoutId)
     }
-  }, [editScrollRequest])
+  }, [isGroupModalOpen])
 
   const [
     selectedGroupId,
@@ -457,6 +446,30 @@ function LessonGroups({
     unsavedChanges?.markClean?.()
   }
 
+  const closeGroupModal = () => {
+    resetForm()
+    setIsGroupModalOpen(false)
+  }
+
+  // Kaydedilmemiş değişiklik varsa önce onay istenir
+  const requestCloseGroupModal = () => {
+    if (saving) {
+      return
+    }
+
+    if (unsavedChanges?.requestAction) {
+      unsavedChanges.requestAction(closeGroupModal)
+      return
+    }
+
+    closeGroupModal()
+  }
+
+  const openNewGroupModal = () => {
+    resetForm()
+    setIsGroupModalOpen(true)
+  }
+
   const startEditGroup = (group) => {
     setEditingGroupId(group.id)
     setForm({
@@ -467,7 +480,7 @@ function LessonGroups({
       capacity: group.capacity,
       isActive: group.isActive
     })
-    setEditScrollRequest((current) => current + 1)
+    setIsGroupModalOpen(true)
   }
 
   const deleteGroup = async (group) => {
@@ -512,7 +525,7 @@ function LessonGroups({
       }
 
       if (String(editingGroupId) === String(group.id)) {
-        resetForm()
+        closeGroupModal()
       }
     } catch (deleteError) {
       if (deleteError?.isBlocked) {
@@ -584,7 +597,7 @@ function LessonGroups({
         )
       }
 
-      resetForm()
+      closeGroupModal()
     } catch (saveError) {
       console.error(
         'Ders grubu kaydedilemedi:',
@@ -810,173 +823,170 @@ function LessonGroups({
         </div>
       </section>
 
-      <section
-        ref={formCardRef}
-        className={`lesson-table-card lesson-group-form-card ${
-          editingGroupId ? 'is-editing' : ''
-        }`}
-      >
-        <div className="section-title-row">
-          <div>
-            <h2>
-              {editingGroupId
-                ? t('Grubu Düzenle')
-                : t('Yeni Grup Oluştur')}
-            </h2>
+      {isGroupModalOpen && (
+        <FormModal
+          eyebrow={t('Grup Yönetimi')}
+          title={
+            editingGroupId
+              ? t('Grubu Düzenle')
+              : t('Yeni Grup Oluştur')
+          }
+          description={
+            editingGroupId
+              ? t('Grup bilgilerini güncelleyip kaydedin.')
+              : t('Önce grubun temel bilgilerini kaydedin.')
+          }
+          onClose={requestCloseGroupModal}
+          closeDisabled={saving}
+        >
+          <form
+            className="lesson-group-form"
+            onSubmit={handleSubmit}
+            autoComplete="off"
+          >
+            <div className="lesson-group-form-grid">
+              <div className="form-group">
+                <label>{t('Grup Adı')}</label>
 
-            <p>
-              {editingGroupId
-                ? t('Grup bilgilerini güncelleyip kaydedin.')
-                : t('Önce grubun temel bilgilerini kaydedin.')}
-            </p>
-          </div>
-        </div>
+                <input
+                  ref={nameInputRef}
+                  autoComplete="off"
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder={t('Örn. Başlangıç Gitar Grubu')}
+                  required
+                />
+              </div>
 
-        <form onSubmit={handleSubmit} autoComplete="off">
-          <div className="lesson-group-form-grid">
-            <div className="form-group">
-              <label>{t('Grup Adı')}</label>
+              <div className="form-group">
+                <label>{t('Branş')}</label>
 
-              <input
-                ref={nameInputRef}
-                autoComplete="off"
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-                placeholder={t('Örn. Başlangıç Gitar Grubu')}
-                required
-              />
-            </div>
+                <select
+                  name="specialtyId"
+                  value={form.specialtyId}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">
+                    {t('Branş seçiniz')}
+                  </option>
 
-            <div className="form-group">
-              <label>{t('Branş')}</label>
+                  {specialties.map(
+                    (specialty) => (
+                      <option
+                        key={specialty.id}
+                        value={specialty.id}
+                      >
+                        {specialty.name}
+                      </option>
+                    )
+                  )}
+                </select>
+              </div>
 
-              <select
-                name="specialtyId"
-                value={form.specialtyId}
-                onChange={handleChange}
-                required
-              >
-                <option value="">
-                  {t('Branş seçiniz')}
-                </option>
+              <div className="form-group">
+                <label>
+                  {t('Varsayılan Öğretmen')}
+                </label>
 
-                {specialties.map(
-                  (specialty) => (
-                    <option
-                      key={specialty.id}
-                      value={specialty.id}
-                    >
-                      {specialty.name}
-                    </option>
-                  )
-                )}
-              </select>
-            </div>
+                <select
+                  name="defaultTeacherId"
+                  value={form.defaultTeacherId}
+                  onChange={handleChange}
+                >
+                  <option value="">
+                    {t('Öğretmen seçilmedi')}
+                  </option>
 
-            <div className="form-group">
-              <label>
-                {t('Varsayılan Öğretmen')}
-              </label>
+                  {teachers
+                    .filter(
+                      (teacher) =>
+                        teacher.isActive !== false
+                    )
+                    .map((teacher) => (
+                      <option
+                        key={teacher.id}
+                        value={teacher.id}
+                      >
+                        {teacher.fullName ||
+                          teacher.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
 
-              <select
-                name="defaultTeacherId"
-                value={form.defaultTeacherId}
-                onChange={handleChange}
-              >
-                <option value="">
-                  {t('Öğretmen seçilmedi')}
-                </option>
+              <div className="form-group">
+                <label>
+                  {t('Varsayılan Süre')}
+                </label>
 
-                {teachers
-                  .filter(
-                    (teacher) =>
-                      teacher.isActive !== false
-                  )
-                  .map((teacher) => (
-                    <option
-                      key={teacher.id}
-                      value={teacher.id}
-                    >
-                      {teacher.fullName ||
-                        teacher.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
+                <div className="lesson-group-number-field">
+                  <input
+                    autoComplete="off"
+                    type="number"
+                    name="defaultDurationMinutes"
+                    min="1"
+                    value={form.defaultDurationMinutes}
+                    onChange={handleChange}
+                    required
+                  />
+                  <span>dk</span>
+                </div>
+              </div>
 
-            <div className="form-group">
-              <label>
-                {t('Varsayılan Süre')}
-              </label>
+              <div className="form-group">
+                <label>{t('Kontenjan')}</label>
 
-              <div className="lesson-group-number-field">
                 <input
                   autoComplete="off"
                   type="number"
-                  name="defaultDurationMinutes"
+                  name="capacity"
                   min="1"
-                  value={form.defaultDurationMinutes}
+                  value={form.capacity}
                   onChange={handleChange}
                   required
                 />
-                <span>dk</span>
+              </div>
+
+              <div className="form-group lesson-group-checkbox-field">
+                <label className="lesson-group-checkbox">
+                  <input
+                    type="checkbox"
+                    name="isActive"
+                    checked={form.isActive}
+                    onChange={handleChange}
+                  />
+                  <span>{t('Aktif grup')}</span>
+                </label>
               </div>
             </div>
 
-            <div className="form-group">
-              <label>{t('Kontenjan')}</label>
+            <div className="form-actions">
+              <button
+                type="button"
+                className="cancel-button"
+                onClick={requestCloseGroupModal}
+                disabled={saving}
+              >
+                {tc('düğme', 'İptal')}
+              </button>
 
-              <input
-                autoComplete="off"
-                type="number"
-                name="capacity"
-                min="1"
-                value={form.capacity}
-                onChange={handleChange}
-                required
-              />
+              <button
+                type="submit"
+                className="save-button"
+                disabled={saving}
+              >
+                {saving
+                  ? t('Kaydediliyor...')
+                  : editingGroupId
+                    ? t('Değişiklikleri Kaydet')
+                    : t('Grubu Kaydet')}
+              </button>
             </div>
-
-            <div className="form-group lesson-group-checkbox-field">
-              <label className="lesson-group-checkbox">
-                <input
-                  type="checkbox"
-                  name="isActive"
-                  checked={form.isActive}
-                  onChange={handleChange}
-                />
-                <span>{t('Aktif grup')}</span>
-              </label>
-            </div>
-          </div>
-
-          <div className="form-actions">
-            <button
-              type="button"
-              className="cancel-button"
-              onClick={resetForm}
-              disabled={saving}
-            >
-              {editingGroupId
-                ? t('Vazgeç')
-                : t('Temizle')}
-            </button>
-
-            <button
-              type="submit"
-              className="save-button"
-              disabled={saving}
-            >
-              {saving
-                ? t('Kaydediliyor...')
-                : editingGroupId
-                  ? t('Değişiklikleri Kaydet')
-                  : t('Grubu Kaydet')}
-            </button>
-          </div>
-        </form>
-      </section>
+          </form>
+        </FormModal>
+      )}
 
       <section className="lesson-table-card">
         <div className="table-head">
@@ -988,9 +998,19 @@ function LessonGroups({
             </p>
           </div>
 
-          <span className="lesson-count">
-            {t('{0} grup', groups.length)}
-          </span>
+          <div className="lesson-group-list-actions">
+            <span className="lesson-count">
+              {t('{0} grup', groups.length)}
+            </span>
+
+            <button
+              type="button"
+              className="save-button"
+              onClick={openNewGroupModal}
+            >
+              {t('+ Yeni Grup Oluştur')}
+            </button>
+          </div>
         </div>
 
         {loading ? (

@@ -582,3 +582,21 @@
 .lesson-group-form-card.is-editing h2 {
   color: #4338ca;
 }
+
+/* Kayıtlı Gruplar başlığı: grup sayısı + "Yeni Grup" düğmesi */
+.lesson-group-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.lesson-group-list-actions .lesson-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.form-modal .lesson-group-form .form-actions {
+  margin-top: 24px;
+}
