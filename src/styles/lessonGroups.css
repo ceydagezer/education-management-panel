@@ -33,6 +33,7 @@
 }
 
 .lesson-group-number-field input {
+  width: 100%;
   padding-right: 52px;
 }
 
@@ -45,14 +46,18 @@
   font-weight: 700;
 }
 
+/* Etiketi olmadığı için kutu, yandaki alanların kutusuyla aynı hizaya alttan oturur */
 .lesson-group-checkbox-field {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
-.lesson-group-checkbox {
-  min-height: 58px;
+.lesson-group-checkbox-field .lesson-group-checkbox {
+  box-sizing: border-box;
+  min-height: 47px;
   width: 100%;
+  margin: 0;
   display: flex;
   align-items: center;
   gap: 10px;
