@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 /*
  * Ortak geri bildirim sistemi
  *
@@ -193,14 +195,14 @@ const splitTitle = (options, fallbackTitle) => {
  * tonda gösterilir; ton ayrıca verilirse o kullanılır.
  */
 const DANGER_PATTERN =
-  /(silin|silmek|sil\b|iptal|kaldır|pasife|vazgeç|çıkarmak|geçersiz)/i
+  /(silin|silmek|sil\b|iptal|kaldır|pasife|vazgeç|çıkarmak|geçersiz|delete|cancel|remove|deactivat|invalid)/i
 
 const DANGER_CONFIRM_TEXTS = [
-  [/silin|silmek|sil\b/i, 'Evet, Sil'],
-  [/iptal/i, 'Evet, İptal Et'],
-  [/kaldır/i, 'Evet, Kaldır'],
-  [/pasife/i, 'Evet, Pasife Al'],
-  [/çıkarmak/i, 'Evet, Çıkar']
+  [/silin|silmek|sil\b|delete/i, t('Evet, Sil')],
+  [/iptal|cancel/i, t('Evet, İptal Et')],
+  [/kaldır|remove/i, t('Evet, Kaldır')],
+  [/pasife|deactivat/i, t('Evet, Pasife Al')],
+  [/çıkarmak|remove .* from/i, t('Evet, Çıkar')]
 ]
 
 /*
@@ -234,14 +236,14 @@ export function confirmDialog(options) {
         ? raw.message
         : cleanQuestionTail(raw.message)
     },
-    isDanger ? 'Emin misiniz?' : 'Onaylıyor musunuz?'
+    isDanger ? t('Emin misiniz?') : t('Onaylıyor musunuz?')
   )
 
   return openDialog({
     type: 'confirm',
     tone: isDanger ? 'danger' : 'default',
-    confirmText: dangerText || (isDanger ? 'Evet, Devam Et' : 'Onayla'),
-    cancelText: 'Vazgeç',
+    confirmText: dangerText || (isDanger ? t('Evet, Devam Et') : t('Onayla')),
+    cancelText: t('Vazgeç'),
     ...normalized
   })
 }
@@ -249,14 +251,14 @@ export function confirmDialog(options) {
 export function promptDialog(options) {
   const normalized = splitTitle(
     normalizeOptions(options),
-    'Bilgi girin'
+    t('Bilgi girin')
   )
 
   return openDialog({
     type: 'prompt',
     tone: 'default',
-    confirmText: 'Kaydet',
-    cancelText: 'Vazgeç',
+    confirmText: t('Kaydet'),
+    cancelText: t('Vazgeç'),
     defaultValue: '',
     placeholder: '',
     inputType: 'text',
@@ -277,13 +279,13 @@ export function promptDialog(options) {
 export function alertDialog(options) {
   const normalized = splitTitle(
     normalizeOptions(options),
-    'Uyarı'
+    t('Uyarı')
   )
 
   return openDialog({
     type: 'alert',
     tone: 'warning',
-    confirmText: 'Tamam',
+    confirmText: t('Tamam'),
     ...normalized
   })
 }

@@ -46,6 +46,7 @@ import {
   confirmDialog,
   notify
 } from '../lib/feedback'
+import { t, getLocale, tc } from '../i18n'
 const formatLocalDateKey = (date) => {
   const year = date.getFullYear()
   const month = String(
@@ -111,7 +112,7 @@ const formatShortDate = (
   new Date(
     `${dateKey}T12:00:00`
   ).toLocaleDateString(
-    'tr-TR',
+    getLocale(),
     {
       day: '2-digit',
       month: '2-digit'
@@ -135,7 +136,7 @@ const formatMonthLabel = (monthKey) =>
   new Date(
     `${monthKey}-01T12:00:00`
   ).toLocaleDateString(
-    'tr-TR',
+    getLocale(),
     {
       month: 'long',
       year: 'numeric'
@@ -240,7 +241,7 @@ const formatLongDate = (dateKey) =>
   new Date(
     `${dateKey}T12:00:00`
   ).toLocaleDateString(
-    'tr-TR',
+    getLocale(),
     {
       day: '2-digit',
       month: 'long',
@@ -279,7 +280,7 @@ const getLessonHistoryErrorMessage = (
     !navigator.onLine
 
   if (isOffline) {
-    return 'İnternet bağlantısı bulunamadı. Ders geçmişi yüklenemedi.'
+    return t('İnternet bağlantısı bulunamadı. Ders geçmişi yüklenemedi.')
   }
 
   const errorMessage =
@@ -301,8 +302,8 @@ const getLessonHistoryErrorMessage = (
     )
 
   return isNetworkError
-    ? 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyiniz.'
-    : 'Ders geçmişi şu anda yüklenemedi.'
+    ? t('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyiniz.')
+    : t('Ders geçmişi şu anda yüklenemedi.')
 }
 
 function LessonStatusTracking({
@@ -442,7 +443,7 @@ function LessonStatusTracking({
     new Date(
       `${todayDateKey}T12:00:00`
     ).toLocaleDateString(
-      'tr-TR',
+      getLocale(),
       {
         day: '2-digit',
         month: 'long',
@@ -860,8 +861,8 @@ function LessonStatusTracking({
       lesson
     )} • ${
       studentCount > 0
-        ? `${studentCount} öğrenci`
-        : 'Grup'
+        ? t('{0} öğrenci', studentCount)
+        : t('Grup')
     }`
   }
 
@@ -1403,8 +1404,8 @@ function LessonStatusTracking({
       }
 
       notify.success(newStatus === 'Geri al'
-          ? 'Ders işareti geri alındı.'
-          : `Ders "${statusToSave}" olarak işaretlendi.`)
+          ? t('Ders işareti geri alındı.')
+          : t('Ders "{0}" olarak işaretlendi.', statusToSave))
 
       queryClient.invalidateQueries({
         queryKey:
@@ -1426,7 +1427,7 @@ function LessonStatusTracking({
       notify(
         error instanceof Error
           ? error.message
-          : 'Ders durumu güncellenemedi.'
+          : t('Ders durumu güncellenemedi.')
       )
     } finally {
       setUpdatingLessonId(null)
@@ -1442,7 +1443,7 @@ function LessonStatusTracking({
 
     const confirmDelete =
       await confirmDialog(
-        'Bu telafi dersini kaldırmak istediğinize emin misiniz?'
+        t('Bu telafi dersini kaldırmak istediğinize emin misiniz?')
       )
 
     if (!confirmDelete) {
@@ -1454,7 +1455,7 @@ function LessonStatusTracking({
     try {
       await deleteLessonOccurrence(lessonId)
 
-      notify.success('Ders kaydı silindi.')
+      notify.success(t('Ders kaydı silindi.'))
 
       setLessons((currentLessons) =>
         currentLessons.filter(
@@ -1481,7 +1482,7 @@ function LessonStatusTracking({
       notify(
         error instanceof Error
           ? error.message
-          : 'Telafi dersi silinemedi.'
+          : t('Telafi dersi silinemedi.')
       )
     } finally {
       setDeletingLessonId(null)
@@ -1782,44 +1783,44 @@ function LessonStatusTracking({
       makeupForm.lessonType === 'group' &&
       !makeupForm.lessonPlanId
     ) {
-      notify('Grup dersi seçilmelidir.')
+      notify(t('Grup dersi seçilmelidir.'))
       return
     }
 
     if (!makeupForm.studentId) {
-      notify('Öğrenci seçilmelidir.')
+      notify(t('Öğrenci seçilmelidir.'))
       return
     }
 
     if (!makeupForm.teacherId) {
-      notify('Öğretmen seçilmelidir.')
+      notify(t('Öğretmen seçilmelidir.'))
       return
     }
 
     if (!makeupForm.packageId) {
       notify(
         makeupForm.lessonType === 'group'
-          ? 'Seçilen grup dersinin paket bilgisi bulunamadı.'
-          : 'Öğrenciye tanımlı bir paket seçilmelidir.'
+          ? t('Seçilen grup dersinin paket bilgisi bulunamadı.')
+          : t('Öğrenciye tanımlı bir paket seçilmelidir.')
       )
       return
     }
 
     if (!makeupForm.day) {
-      notify('Gün seçilmelidir.')
+      notify(t('Gün seçilmelidir.'))
       return
     }
 
     if (!makeupForm.time) {
-      notify('Saat seçilmelidir.')
+      notify(t('Saat seçilmelidir.'))
       return
     }
 
     if (hasConflict()) {
       notify(
         makeupForm.lessonType === 'group'
-          ? 'Seçilen gün ve saatte öğretmenin veya gruptaki öğrencilerden birinin başka bir dersi var (ders süreleri dikkate alınarak). Lütfen başka bir saat yazınız.'
-          : 'Seçilen gün ve saatte öğretmenin veya öğrencinin başka bir dersi var (ders süreleri dikkate alınarak). Lütfen başka bir saat yazınız.'
+          ? t('Seçilen gün ve saatte öğretmenin veya gruptaki öğrencilerden birinin başka bir dersi var (ders süreleri dikkate alınarak). Lütfen başka bir saat yazınız.')
+          : t('Seçilen gün ve saatte öğretmenin veya öğrencinin başka bir dersi var (ders süreleri dikkate alınarak). Lütfen başka bir saat yazınız.')
       )
       return
     }
@@ -1865,7 +1866,7 @@ function LessonStatusTracking({
             null
         })
 
-      notify.success('Telafi dersi kaydedildi.')
+      notify.success(t('Telafi dersi kaydedildi.'))
 
       setLessons((currentLessons) => [
         ...currentLessons,
@@ -1888,7 +1889,7 @@ function LessonStatusTracking({
       notify(
         error instanceof Error
           ? error.message
-          : 'Telafi dersi kaydedilemedi.'
+          : t('Telafi dersi kaydedilemedi.')
       )
     } finally {
       setIsSavingMakeup(false)
@@ -2169,7 +2170,7 @@ function LessonStatusTracking({
   }
 
   const formatMoney = (value) =>
-    `₺${Number(value || 0).toLocaleString('tr-TR', {
+    `₺${Number(value || 0).toLocaleString(getLocale(), {
       maximumFractionDigits: 2
     })}`
 
@@ -2184,39 +2185,39 @@ function LessonStatusTracking({
     const isGroup = form.lessonType === 'group'
 
     if (isGroup && !backdatedPlan) {
-      notify('Grup dersi seçilmelidir.')
+      notify(t('Grup dersi seçilmelidir.'))
       return
     }
 
     if (!isGroup && !form.studentId) {
-      notify('Öğrenci seçilmelidir.')
+      notify(t('Öğrenci seçilmelidir.'))
       return
     }
 
     if (!isGroup && !form.packageId) {
-      notify('Öğrencinin paketi seçilmelidir.')
+      notify(t('Öğrencinin paketi seçilmelidir.'))
       return
     }
 
     if (!form.teacherId) {
-      notify('Öğretmen seçilmelidir.')
+      notify(t('Öğretmen seçilmelidir.'))
       return
     }
 
     if (!form.lessonDate) {
-      notify('Ders tarihi seçilmelidir.')
+      notify(t('Ders tarihi seçilmelidir.'))
       return
     }
 
     if (form.lessonDate > todayDateKey) {
       notify(
-        'İleri tarihli ders buradan eklenemez. Ders Programı ekranını kullanınız.'
+        t('İleri tarihli ders buradan eklenemez. Ders Programı ekranını kullanınız.')
       )
       return
     }
 
     if (!form.time) {
-      notify('Ders saati yazılmalıdır.')
+      notify(t('Ders saati yazılmalıdır.'))
       return
     }
 
@@ -2234,9 +2235,9 @@ function LessonStatusTracking({
      */
     if (isGroup && isPlannedOccurrence(backdatedPlan)) {
       notify(
-        `Bu grubun ${formatLongDate(
+        t('Bu grubun {0} tarihinde programda zaten dersi var. Takvimde o derse tıklayarak "Yapıldı" olarak işaretleyiniz.', formatLongDate(
           form.lessonDate
-        )} tarihinde programda zaten dersi var. Takvimde o derse tıklayarak "Yapıldı" olarak işaretleyiniz.`
+        ))
       )
       return
     }
@@ -2253,9 +2254,9 @@ function LessonStatusTracking({
       if (
         plannedLesson &&
         !await confirmDialog(
-          `Öğrencinin bu pakette ${formatLongDate(
+          t('Öğrencinin bu pakette {0} tarihinde programda zaten dersi var ({1}). Programdaki dersi işaretlemek için takvimi kullanınız.\n\nYine de ayrı bir ek ders olarak eklensin mi?', formatLongDate(
             form.lessonDate
-          )} tarihinde programda zaten dersi var (${plannedLesson.time}). Programdaki dersi işaretlemek için takvimi kullanınız.\n\nYine de ayrı bir ek ders olarak eklensin mi?`
+          ), plannedLesson.time)
         )
       ) {
         return
@@ -2284,7 +2285,7 @@ function LessonStatusTracking({
         relatedLessonId: null
       })
 
-      notify.success('Geçmiş ders kaydedildi ve hakedişe eklendi.')
+      notify.success(t('Geçmiş ders kaydedildi ve hakedişe eklendi.'))
 
       // Takvim, geçmiş, hakediş ve dashboard özetleri yenilenir.
       await queryClient.invalidateQueries()
@@ -2304,7 +2305,7 @@ function LessonStatusTracking({
       notify(
         error instanceof Error
           ? error.message
-          : 'Geçmiş ders kaydedilemedi.'
+          : t('Geçmiş ders kaydedilemedi.')
       )
     } finally {
       setIsSavingBackdated(false)
@@ -2320,19 +2321,18 @@ function LessonStatusTracking({
       <section className="page-card">
         <div>
           <span className="page-badge">
-            Ders Takibi
+            {t('Ders Takibi')}
           </span>
 
-          <h1>Ders Durum Takibi</h1>
+          <h1>{t('Ders Durum Takibi')}</h1>
 
           <p>
-            Haftalık ders programını görüntüleyin,
-            iptal ve telafi süreçlerini takip edin.
+            {t('Haftalık ders programını görüntüleyin, iptal ve telafi süreçlerini takip edin.')}
           </p>
         </div>
 
         <div className="status-today-date">
-          <span>Bugün</span>
+          <span>{t('Bugün')}</span>
           <strong>{formattedToday}</strong>
         </div>
       </section>
@@ -2341,7 +2341,7 @@ function LessonStatusTracking({
         <div className="status-filter-grid">
           <div className="form-group">
             <label>
-              Öğretmene Göre Filtrele
+              {t('Öğretmene Göre Filtrele')}
             </label>
 
             <select
@@ -2353,7 +2353,7 @@ function LessonStatusTracking({
               }
             >
               <option value="all">
-                Tüm öğretmenler
+                {t('Tüm öğretmenler')}
               </option>
 
               {teachers.map((teacher) => (
@@ -2373,7 +2373,7 @@ function LessonStatusTracking({
             ref={studentSearchRef}
           >
             <label htmlFor="student-status-search">
-              Öğrenci Ara
+              {t('Öğrenci Ara')}
             </label>
 
             <div className="student-search-control">
@@ -2395,7 +2395,7 @@ function LessonStatusTracking({
                 onFocus={() =>
                   setShowStudentSuggestions(true)
                 }
-                placeholder="Ad veya TC ile ara"
+                placeholder={t('Ad veya TC ile ara')}
                 autoComplete="off"
                 role="combobox"
                 aria-expanded={showStudentSuggestions}
@@ -2407,7 +2407,7 @@ function LessonStatusTracking({
                   type="button"
                   className="student-search-clear"
                   onClick={clearStudentFilter}
-                  aria-label="Öğrenci filtresini temizle"
+                  aria-label={t('Öğrenci filtresini temizle')}
                 >
                   ×
                 </button>
@@ -2454,7 +2454,7 @@ function LessonStatusTracking({
                           </strong>
                           {student.tcNo && (
                             <small>
-                              TC: {student.tcNo}
+                              {t('TC: {0}', student.tcNo)}
                             </small>
                           )}
                         </span>
@@ -2462,7 +2462,7 @@ function LessonStatusTracking({
                     ))
                   ) : (
                     <div className="student-search-empty">
-                      Eşleşen öğrenci bulunamadı.
+                      {t('Eşleşen öğrenci bulunamadı.')}
                     </div>
                   )}
                 </div>
@@ -2471,7 +2471,7 @@ function LessonStatusTracking({
 
           <div className="form-group">
             <label>
-              Duruma Göre Filtrele
+              {t('Duruma Göre Filtrele')}
             </label>
 
             <select
@@ -2483,7 +2483,7 @@ function LessonStatusTracking({
               }
             >
               <option value="all">
-                Tüm durumlar
+                {t('Tüm durumlar')}
               </option>
 
               {statusOptions.map(
@@ -2493,8 +2493,8 @@ function LessonStatusTracking({
                     value={status}
                   >
                     {status === 'Planlandı'
-                      ? 'Düzenli Ders'
-                      : status}
+                      ? t('Düzenli Ders')
+                      : t(status)}
                   </option>
                 )
               )}
@@ -2509,7 +2509,7 @@ function LessonStatusTracking({
               type="button"
               onClick={clearFilters}
             >
-              Filtreleri Temizle
+              {t('Filtreleri Temizle')}
             </button>
           </div>
         </div>
@@ -2519,12 +2519,10 @@ function LessonStatusTracking({
         <section className="lesson-table-card slide-down-panel">
           <div className="section-title-row">
             <div>
-              <h2>Telafi Dersi Ekle</h2>
+              <h2>{t('Telafi Dersi Ekle')}</h2>
 
               <p>
-                Bireysel telafi için öğrenci ve
-                paketini, grup telafisi için grup
-                dersini seçin.
+                {t('Bireysel telafi için öğrenci ve paketini, grup telafisi için grup dersini seçin.')}
               </p>
             </div>
 
@@ -2534,14 +2532,14 @@ function LessonStatusTracking({
               onClick={closeMakeupForm}
               disabled={isSavingMakeup}
             >
-              Kapat
+              {t('Kapat')}
             </button>
           </div>
 
           <form onSubmit={saveMakeupLesson}>
             <div className="makeup-form-grid">
               <div className="form-group">
-                <label>Telafi Türü</label>
+                <label>{t('Telafi Türü')}</label>
 
                 <select
                   name="lessonType"
@@ -2549,17 +2547,17 @@ function LessonStatusTracking({
                   onChange={handleMakeupChange}
                 >
                   <option value="individual">
-                    Bireysel ders
+                    {t('Bireysel ders')}
                   </option>
                   <option value="group">
-                    Grup dersi
+                    {t('Grup dersi')}
                   </option>
                 </select>
               </div>
 
               {makeupForm.lessonType === 'group' ? (
                 <div className="form-group">
-                  <label>Grup Dersi</label>
+                  <label>{t('Grup Dersi')}</label>
 
                   <select
                     name="lessonPlanId"
@@ -2568,8 +2566,8 @@ function LessonStatusTracking({
                   >
                     <option value="">
                       {groupLessonPlans.length > 0
-                        ? 'Grup dersi seçiniz'
-                        : 'Planlanmış grup dersi yok'}
+                        ? t('Grup dersi seçiniz')
+                        : t('Planlanmış grup dersi yok')}
                     </option>
 
                     {groupLessonPlans.map(
@@ -2580,7 +2578,7 @@ function LessonStatusTracking({
                         >
                           {getGroupName(lessonPlan)}
                           {' · '}
-                          {lessonPlan.day}{' '}
+                          {t(lessonPlan.day)}{' '}
                           {lessonPlan.time}
                           {' · '}
                           {getTeacherName(lessonPlan)}
@@ -2593,7 +2591,7 @@ function LessonStatusTracking({
                 <>
               <div className="form-group">
                 <label htmlFor="makeup-student-search">
-                  Öğrenci
+                  {t('Öğrenci')}
                 </label>
 
                 <StudentSearchSelect
@@ -2615,7 +2613,7 @@ function LessonStatusTracking({
               )}
 
               <div className="form-group">
-                <label>Öğretmen</label>
+                <label>{t('Öğretmen')}</label>
 
                 <select
                   name="teacherId"
@@ -2623,7 +2621,7 @@ function LessonStatusTracking({
                   onChange={handleMakeupChange}
                 >
                   <option value="">
-                    Öğretmen seçiniz
+                    {t('Öğretmen seçiniz')}
                   </option>
 
                   {activeTeachers.map(
@@ -2643,7 +2641,7 @@ function LessonStatusTracking({
               {makeupForm.lessonType !== 'group' && (
               <div className="form-group">
                 <label>
-                  Öğrencinin Paketi
+                  {t('Öğrencinin Paketi')}
                 </label>
 
                 <select
@@ -2656,8 +2654,8 @@ function LessonStatusTracking({
                 >
                   <option value="">
                     {makeupForm.studentId
-                      ? 'Paket seçiniz'
-                      : 'Önce öğrenci seçiniz'}
+                      ? t('Paket seçiniz')
+                      : t('Önce öğrenci seçiniz')}
                   </option>
 
                   {studentPackageOptions.map(
@@ -2676,7 +2674,7 @@ function LessonStatusTracking({
               )}
 
               <div className="form-group">
-                <label>Gün</label>
+                <label>{t('Gün')}</label>
 
                 <select
                   name="day"
@@ -2688,14 +2686,14 @@ function LessonStatusTracking({
                       key={day}
                       value={day}
                     >
-                      {day}
+                      {t(day)}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div className="form-group">
-                <label>Saat</label>
+                <label>{t('Saat')}</label>
 
                 <input
                   type="time"
@@ -2711,8 +2709,8 @@ function LessonStatusTracking({
                   <div className="selected-package-card">
                     <span>
                       {makeupForm.lessonType === 'group'
-                        ? 'Seçilen Grup Dersi'
-                        : 'Seçilen Paket'}
+                        ? t('Seçilen Grup Dersi')
+                        : t('Seçilen Paket')}
                     </span>
 
                     <h3>
@@ -2721,20 +2719,20 @@ function LessonStatusTracking({
 
                     <div className="selected-package-grid">
                       <p>
-                        <strong>Ders:</strong>{' '}
+                        <strong>{t('Ders:')}</strong>{' '}
                         {makeupForm.instrument ||
                           '-'}
                       </p>
 
                       <p>
-                        <strong>Süre:</strong>{' '}
+                        <strong>{t('Süre:')}</strong>{' '}
                         {makeupForm.duration ||
                           '-'}
                       </p>
 
                       {makeupForm.lessonType === 'group' && (
                         <p>
-                          <strong>Öğrenciler:</strong>{' '}
+                          <strong>{t('Öğrenciler:')}</strong>{' '}
                           {makeupGroupStudentNames.join(', ') ||
                             '-'}
                         </p>
@@ -2745,21 +2743,21 @@ function LessonStatusTracking({
                   <div className="selected-package-card empty">
                     <span>
                       {makeupForm.lessonType === 'group'
-                        ? 'Grup dersi seçildiğinde ders ve öğrenci bilgileri burada görüntülenecektir.'
-                        : 'Öğrenci ve paket seçimi tamamlandığında ders bilgileri burada görüntülenecektir.'}
+                        ? t('Grup dersi seçildiğinde ders ve öğrenci bilgileri burada görüntülenecektir.')
+                        : t('Öğrenci ve paket seçimi tamamlandığında ders bilgileri burada görüntülenecektir.')}
                     </span>
                   </div>
                 )}
               </div>
 
               <div className="form-group full-width">
-                <label>Not</label>
+                <label>{t('Not')}</label>
 
                 <textarea
                   name="note"
                   value={makeupForm.note}
                   onChange={handleMakeupChange}
-                  placeholder="Telafi dersiyle ilgili not..."
+                  placeholder={t('Telafi dersiyle ilgili not...')}
                 />
               </div>
             </div>
@@ -2771,7 +2769,7 @@ function LessonStatusTracking({
                 onClick={closeMakeupForm}
                 disabled={isSavingMakeup}
               >
-                İptal
+                {tc('düğme', 'İptal')}
               </button>
 
               <button
@@ -2780,8 +2778,8 @@ function LessonStatusTracking({
                 disabled={isSavingMakeup}
               >
                 {isSavingMakeup
-                  ? 'Kaydediliyor...'
-                  : 'Telafi Dersini Kaydet'}
+                  ? t('Kaydediliyor...')
+                  : t('Telafi Dersini Kaydet')}
               </button>
             </div>
           </form>
@@ -2791,11 +2789,10 @@ function LessonStatusTracking({
       <section className="lesson-table-card">
         <div className="table-head">
           <div>
-            <h2>Haftalık Program</h2>
+            <h2>{t('Haftalık Program')}</h2>
 
             <p>
-              Güncel haftalık program ve ders
-              durumları.
+              {t('Güncel haftalık program ve ders durumları.')}
             </p>
           </div>
 
@@ -2816,8 +2813,8 @@ function LessonStatusTracking({
               }
             >
               {showMonthlyCheck
-                ? 'Aylık Kontrolü Kapat'
-                : 'Aylık Kontrol'}
+                ? t('Aylık Kontrolü Kapat')
+                : t('Aylık Kontrol')}
               {allUnmarkedLessons.length > 0 && (
                 <span>
                   {allUnmarkedLessons.length}
@@ -2830,14 +2827,14 @@ function LessonStatusTracking({
               type="button"
               onClick={openMakeupForm}
             >
-              + Telafi Ekle
+              {t('+ Telafi Ekle')}
             </button>
 
             <button
               className="lesson-count"
               type="button"
             >
-              {weeklyLessons.length} ders
+              {t('{0} ders', weeklyLessons.length)}
             </button>
           </div>
         </div>
@@ -2848,7 +2845,7 @@ function LessonStatusTracking({
               <tr>
                 {days.map((day) => (
                   <th key={day}>
-                    <span>{day}</span>
+                    <span>{t(day)}</span>
                     <small>
                       {formatShortDate(
                         getLessonDateForDay(
@@ -2898,7 +2895,7 @@ function LessonStatusTracking({
                                     <div className="day-time-group-head">
                                       <b>{timeGroup.time}</b>
                                       <span>
-                                        {timeGroup.lessons.length} ders aynı saatte
+                                        {t('{0} ders aynı saatte', timeGroup.lessons.length)}
                                       </span>
                                     </div>
                                   )}
@@ -2957,7 +2954,7 @@ function LessonStatusTracking({
                                               (lesson.occurrenceId || lesson.id)
                                             )
                                           }
-                                          title="Telafi dersini kaldır"
+                                          title={t('Telafi dersini kaldır')}
                                         >
                                           {areIdsEqual(
                                             deletingLessonId,
@@ -3001,10 +2998,9 @@ function LessonStatusTracking({
                                                 lesson
                                               )}
                                               <b>•</b>
-                                              {getGroupStudentCount(
+                                              {t('{0} öğrenci', getGroupStudentCount(
                                                 lesson
-                                              )}{' '}
-                                              öğrenci
+                                              ))}
                                             </>
                                           ) : (
                                             <>
@@ -3044,7 +3040,7 @@ function LessonStatusTracking({
                                                 : (lesson.occurrenceId || lesson.id)
                                             )
                                           }}
-                                          aria-label="Ders işlemleri"
+                                          aria-label={t('Ders işlemleri')}
                                         >
                                           ⋯
                                         </button>
@@ -3078,7 +3074,7 @@ function LessonStatusTracking({
                                                     updatingLessonId,
                                                     (lesson.occurrenceId || lesson.id)
                                                   )
-                                                    ? 'Kaydediliyor...'
+                                                    ? t('Kaydediliyor...')
                                                     : action}
                                                 </button>
                                               )
@@ -3098,7 +3094,7 @@ function LessonStatusTracking({
                           </div>
                         ) : (
                           <span className="empty-slot">
-                            Ders yok
+                            {t('Ders yok')}
                           </span>
                         )}
                       </td>
@@ -3128,14 +3124,10 @@ function LessonStatusTracking({
       >
         <div className="table-head unmarked-lessons-head">
           <div>
-            <h2 id="monthly-check-title">Aylık Ders Kontrolü</h2>
+            <h2 id="monthly-check-title">{t('Aylık Ders Kontrolü')}</h2>
 
             <p>
-              Ayın tüm dersleri takvim üzerinde. Turuncu
-              dersler işaretlenmemiş geçmiş derslerdir;
-              derse tıklayarak geçmiş tarihli dersleri de
-              işaretleyebilirsiniz (1 Eylül'den itibaren).
-              İşaretlenmeyen ders öğretmen hakedişine girmez.
+              {t('Ayın tüm dersleri takvim üzerinde. Turuncu dersler işaretlenmemiş geçmiş derslerdir; derse tıklayarak geçmiş tarihli dersleri de işaretleyebilirsiniz (1 Eylül\'den itibaren). İşaretlenmeyen ders öğretmen hakedişine girmez.')}
             </p>
           </div>
 
@@ -3145,7 +3137,7 @@ function LessonStatusTracking({
               className="makeup-add-button backdated-add-button"
               onClick={() => openBackdatedForm()}
             >
-              + Geçmiş Ders Ekle
+              {t('+ Geçmiş Ders Ekle')}
             </button>
 
             <button
@@ -3159,7 +3151,7 @@ function LessonStatusTracking({
                   ]
                 )
               }
-              aria-label="Önceki ay"
+              aria-label={t('Önceki ay')}
             >
               ‹
             </button>
@@ -3207,7 +3199,7 @@ function LessonStatusTracking({
                   ]
                 )
               }
-              aria-label="Sonraki ay"
+              aria-label={t('Sonraki ay')}
             >
               ›
             </button>
@@ -3218,7 +3210,7 @@ function LessonStatusTracking({
               onClick={() =>
                 setShowMonthlyCheck(false)
               }
-              aria-label="Aylık kontrolü kapat"
+              aria-label={t('Aylık kontrolü kapat')}
             >
               ×
             </button>
@@ -3233,7 +3225,7 @@ function LessonStatusTracking({
           ) {
             return (
               <p className="unmarked-lessons-empty">
-                Takvim hazırlanıyor...
+                {t('Takvim hazırlanıyor...')}
               </p>
             )
           }
@@ -3242,7 +3234,7 @@ function LessonStatusTracking({
             return (
               <p className="unmarked-lessons-empty error">
                 {calendarQuery.error?.message ||
-                  'Ders takvimi alınamadı.'}
+                  t('Ders takvimi alınamadı.')}
               </p>
             )
           }
@@ -3283,12 +3275,12 @@ function LessonStatusTracking({
                 }`}
               >
                 {monthUnmarkedCount > 0
-                  ? `${formatMonthLabel(
+                  ? t('{0}: {1} ders işaretlenmemiş', formatMonthLabel(
                       unmarkedMonth
-                    )}: ${monthUnmarkedCount} ders işaretlenmemiş`
-                  : `${formatMonthLabel(
+                    ), monthUnmarkedCount)
+                  : t('{0}: işaretlenmemiş geçmiş ders yok', formatMonthLabel(
                       unmarkedMonth
-                    )}: işaretlenmemiş geçmiş ders yok`}
+                    ))}
               </p>
 
               <div className="lesson-calendar">
@@ -3297,7 +3289,7 @@ function LessonStatusTracking({
                     key={label}
                     className="lesson-calendar-weekday"
                   >
-                    {label}
+                    {t(label)}
                   </div>
                 ))}
 
@@ -3344,10 +3336,10 @@ function LessonStatusTracking({
                             onClick={() =>
                               openBackdatedForm(dateKey)
                             }
-                            title="Bu tarihe geçmiş ders ekle"
-                            aria-label={`${formatLongDate(
+                            title={t('Bu tarihe geçmiş ders ekle')}
+                            aria-label={t('{0} tarihine geçmiş ders ekle', formatLongDate(
                               dateKey
-                            )} tarihine geçmiş ders ekle`}
+                            ))}
                           >
                             +
                           </button>
@@ -3437,7 +3429,7 @@ function LessonStatusTracking({
                           {isUnmarkedPastLesson(
                             selectedLesson
                           )
-                            ? 'İşaretlenmemiş'
+                            ? t('İşaretlenmemiş')
                             : getLessonStatusLabel(
                                 selectedLesson.status
                               )}
@@ -3450,7 +3442,7 @@ function LessonStatusTracking({
                         onClick={() =>
                           setSelectedCalendarKey('')
                         }
-                        aria-label="Pencereyi kapat"
+                        aria-label={t('Pencereyi kapat')}
                       >
                         ×
                       </button>
@@ -3459,8 +3451,7 @@ function LessonStatusTracking({
                     {selectedLesson.lessonDate >
                     todayDateKey ? (
                       <p className="unmarked-lessons-empty">
-                        Bu ders ileri bir tarihte. Ders günü
-                        geldiğinde işaretlenebilir.
+                        {t('Bu ders ileri bir tarihte. Ders günü geldiğinde işaretlenebilir.')}
                       </p>
                     ) : (
                       <div className="payment-edit-modal-actions">
@@ -3490,10 +3481,10 @@ function LessonStatusTracking({
                             }}
                           >
                             {updatingLessonId
-                              ? 'Kaydediliyor...'
+                              ? t('Kaydediliyor...')
                               : action === 'Geri al'
-                              ? 'İşareti Geri Al'
-                              : action}
+                              ? t('İşareti Geri Al')
+                              : t(action)}
                           </button>
                         ))}
                       </div>
@@ -3528,15 +3519,12 @@ function LessonStatusTracking({
             >
               <div className="payment-edit-modal-heading">
                 <div>
-                  <span>Geçmiş Tarihli Ders</span>
+                  <span>{t('Geçmiş Tarihli Ders')}</span>
                   <h2 id="backdated-lesson-title">
-                    Geçmiş Ders Ekle
+                    {t('Geçmiş Ders Ekle')}
                   </h2>
                   <p>
-                    Programda olmayan ama yapılmış bir
-                    dersi "Yapıldı" olarak kaydedin. Ders,
-                    seçilen tarihle öğretmen hakedişine
-                    girer.
+                    {t('Programda olmayan ama yapılmış bir dersi "Yapıldı" olarak kaydedin. Ders, seçilen tarihle öğretmen hakedişine girer.')}
                   </p>
                 </div>
 
@@ -3544,7 +3532,7 @@ function LessonStatusTracking({
                   type="button"
                   className="payment-modal-close-button"
                   onClick={closeBackdatedForm}
-                  aria-label="Pencereyi kapat"
+                  aria-label={t('Pencereyi kapat')}
                 >
                   ×
                 </button>
@@ -3552,24 +3540,24 @@ function LessonStatusTracking({
 
               <div className="backdated-form-grid">
                 <div className="form-group">
-                  <label>Ders Türü</label>
+                  <label>{t('Ders Türü')}</label>
                   <select
                     name="lessonType"
                     value={backdatedForm.lessonType}
                     onChange={handleBackdatedChange}
                   >
                     <option value="individual">
-                      Bireysel ders
+                      {t('Bireysel ders')}
                     </option>
                     <option value="group">
-                      Grup dersi
+                      {t('Grup dersi')}
                     </option>
                   </select>
                 </div>
 
                 {backdatedForm.lessonType === 'group' ? (
                   <div className="form-group">
-                    <label>Grup Dersi</label>
+                    <label>{t('Grup Dersi')}</label>
                     <select
                       name="lessonPlanId"
                       value={backdatedForm.lessonPlanId}
@@ -3577,8 +3565,8 @@ function LessonStatusTracking({
                     >
                       <option value="">
                         {groupLessonPlans.length > 0
-                          ? 'Grup dersi seçiniz'
-                          : 'Planlanmış grup dersi yok'}
+                          ? t('Grup dersi seçiniz')
+                          : t('Planlanmış grup dersi yok')}
                       </option>
 
                       {groupLessonPlans.map(
@@ -3589,7 +3577,7 @@ function LessonStatusTracking({
                           >
                             {getGroupName(lessonPlan)}
                             {' · '}
-                            {lessonPlan.day}{' '}
+                            {t(lessonPlan.day)}{' '}
                             {lessonPlan.time}
                           </option>
                         )
@@ -3600,7 +3588,7 @@ function LessonStatusTracking({
                   <>
                     <div className="form-group">
                       <label htmlFor="backdated-student-search">
-                        Öğrenci
+                        {t('Öğrenci')}
                       </label>
 
                       <StudentSearchSelect
@@ -3627,7 +3615,7 @@ function LessonStatusTracking({
                     </div>
 
                     <div className="form-group">
-                      <label>Paket</label>
+                      <label>{t('Paket')}</label>
                       <select
                         name="packageId"
                         value={backdatedForm.packageId}
@@ -3637,9 +3625,9 @@ function LessonStatusTracking({
                         <option value="">
                           {backdatedForm.studentId
                             ? backdatedPackageOptions.length > 0
-                              ? 'Paket seçiniz'
-                              : 'Öğrenciye tanımlı paket yok'
-                            : 'Önce öğrenci seçiniz'}
+                              ? t('Paket seçiniz')
+                              : t('Öğrenciye tanımlı paket yok')
+                            : t('Önce öğrenci seçiniz')}
                         </option>
 
                         {backdatedPackageOptions.map(
@@ -3658,14 +3646,14 @@ function LessonStatusTracking({
                 )}
 
                 <div className="form-group">
-                  <label>Öğretmen</label>
+                  <label>{t('Öğretmen')}</label>
                   <select
                     name="teacherId"
                     value={backdatedForm.teacherId}
                     onChange={handleBackdatedChange}
                   >
                     <option value="">
-                      Öğretmen seçiniz
+                      {t('Öğretmen seçiniz')}
                     </option>
 
                     {teachers.map((teacher) => (
@@ -3681,7 +3669,7 @@ function LessonStatusTracking({
                 </div>
 
                 <div className="form-group">
-                  <label>Ders Tarihi</label>
+                  <label>{t('Ders Tarihi')}</label>
                   <input
                     type="date"
                     name="lessonDate"
@@ -3692,7 +3680,7 @@ function LessonStatusTracking({
                 </div>
 
                 <div className="form-group">
-                  <label>Saat</label>
+                  <label>{t('Saat')}</label>
                   <input
                     type="time"
                     step="300"
@@ -3703,12 +3691,12 @@ function LessonStatusTracking({
                 </div>
 
                 <div className="form-group full-width">
-                  <label>Not</label>
+                  <label>{t('Not')}</label>
                   <textarea
                     name="note"
                     value={backdatedForm.note}
                     onChange={handleBackdatedChange}
-                    placeholder="Ör. Programa eklenmeyi unutulan ders"
+                    placeholder={t('Ör. Programa eklenmeyi unutulan ders')}
                   />
                 </div>
               </div>
@@ -3716,7 +3704,7 @@ function LessonStatusTracking({
               {backdatedEstimate ? (
                 <div className="backdated-estimate">
                   <div className="backdated-estimate-head">
-                    <span>Tahmini öğretmen hakedişi</span>
+                    <span>{t('Tahmini öğretmen hakedişi')}</span>
                     <strong>
                       {formatMoney(
                         backdatedEstimate.teacherEarning
@@ -3738,22 +3726,19 @@ function LessonStatusTracking({
                   </ul>
 
                   <p>
-                    Toplam ders ücreti{' '}
-                    {formatMoney(
+                    {t('Toplam ders ücreti {0} × öğretmen yüzdesi %{1}', formatMoney(
                       backdatedEstimate.totalUnitPrice
-                    )}{' '}
-                    × öğretmen yüzdesi %
-                    {backdatedEstimate.commissionRate}
+                    ), backdatedEstimate.commissionRate)}
                     {backdatedForm.lessonType === 'group'
-                      ? ' · Gruptaki her öğrencinin kendi paket ücreti toplanır.'
+                      ? t(' · Gruptaki her öğrencinin kendi paket ücreti toplanır.')
                       : ''}
                   </p>
                 </div>
               ) : (
                 <p className="unmarked-lessons-empty">
                   {backdatedForm.lessonType === 'group'
-                    ? 'Grup dersi ve öğretmen seçildiğinde hakediş hesabı burada görünür.'
-                    : 'Öğrenci, paket ve öğretmen seçildiğinde hakediş hesabı burada görünür.'}
+                    ? t('Grup dersi ve öğretmen seçildiğinde hakediş hesabı burada görünür.')
+                    : t('Öğrenci, paket ve öğretmen seçildiğinde hakediş hesabı burada görünür.')}
                 </p>
               )}
 
@@ -3764,7 +3749,7 @@ function LessonStatusTracking({
                   onClick={closeBackdatedForm}
                   disabled={isSavingBackdated}
                 >
-                  İptal
+                  {tc('düğme', 'İptal')}
                 </button>
 
                 <button
@@ -3773,8 +3758,8 @@ function LessonStatusTracking({
                   disabled={isSavingBackdated}
                 >
                   {isSavingBackdated
-                    ? 'Kaydediliyor...'
-                    : 'Dersi Kaydet'}
+                    ? t('Kaydediliyor...')
+                    : t('Dersi Kaydet')}
                 </button>
               </div>
             </form>
@@ -3787,12 +3772,10 @@ function LessonStatusTracking({
       <section className="lesson-table-card status-history-card">
         <div className="table-head status-history-head">
           <div>
-            <h2>Bugünkü Dersler</h2>
+            <h2>{t('Bugünkü Dersler')}</h2>
 
             <p className="recent-records-note">
-              Bugün sonuçlanan dersler. Haftalık ve tarih
-              aralığıyla tüm geçmiş için Raporlar sayfasını
-              kullanın.
+              {t('Bugün sonuçlanan dersler. Haftalık ve tarih aralığıyla tüm geçmiş için Raporlar sayfasını kullanın.')}
             </p>
           </div>
 
@@ -3814,7 +3797,7 @@ function LessonStatusTracking({
                 historyQuery.refetch()
               }
             >
-              Tekrar Dene
+              {t('Tekrar Dene')}
             </button>
           </div>
         ) : (
@@ -3822,14 +3805,14 @@ function LessonStatusTracking({
             <table className="lesson-table status-history-table">
               <thead>
                 <tr>
-                  <th>Tarih</th>
-                  <th>Gün</th>
-                  <th>Saat</th>
-                  <th>Öğretmen</th>
-                  <th>Öğrenci</th>
-                  <th>Ders</th>
-                  <th>Durum</th>
-                  <th>Not</th>
+                  <th>{t('Tarih')}</th>
+                  <th>{t('Gün')}</th>
+                  <th>{t('Saat')}</th>
+                  <th>{t('Öğretmen')}</th>
+                  <th>{t('Öğrenci')}</th>
+                  <th>{t('Ders')}</th>
+                  <th>{t('Durum')}</th>
+                  <th>{t('Not')}</th>
                 </tr>
               </thead>
 
@@ -3840,7 +3823,7 @@ function LessonStatusTracking({
                       colSpan="8"
                       className="empty-table"
                     >
-                      Ders geçmişi yükleniyor...
+                      {t('Ders geçmişi yükleniyor...')}
                     </td>
                   </tr>
                 ) : historyRows.length > 0 ? (
@@ -3853,7 +3836,7 @@ function LessonStatusTracking({
                               ? new Date(
                                   `${lesson.lessonDate}T00:00:00`
                                 ).toLocaleDateString(
-                                  'tr-TR'
+                                  getLocale()
                                 )
                               : '—'}
                           </span>
@@ -3861,7 +3844,7 @@ function LessonStatusTracking({
 
                         <td className="status-history-day-cell">
                           <span className="status-day-text">
-                            {lesson.day}
+                            {t(lesson.day)}
                           </span>
                         </td>
 
@@ -3913,9 +3896,9 @@ function LessonStatusTracking({
                               {isGroupLessonRecord(
                                 lesson
                               )
-                                ? `${getGroupStudentCount(
+                                ? t('{0} öğrenci', getGroupStudentCount(
                                     lesson
-                                  )} öğrenci`
+                                  ))
                                 : getLessonTitle(
                                     lesson
                                   )}
@@ -3956,8 +3939,7 @@ function LessonStatusTracking({
                       colSpan="8"
                       className="empty-table"
                     >
-                      Bugün sonuçlanan ders
-                      bulunmamaktadır.
+                      {t('Bugün sonuçlanan ders bulunmamaktadır.')}
                     </td>
                   </tr>
                 )}

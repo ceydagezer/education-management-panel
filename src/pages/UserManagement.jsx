@@ -16,6 +16,7 @@ import {
 
 import { confirmDialog } from '../lib/feedback'
 import '../styles/UserManagement.css'
+import { t, getLocale } from '../i18n'
 
 const PASSWORD_LENGTH = 14
 const LOWERCASE = 'abcdefghijkmnopqrstuvwxyz'
@@ -80,7 +81,7 @@ const formatDateTime = (value) => {
   }
 
   return new Intl.DateTimeFormat(
-    'tr-TR',
+    getLocale(),
     {
       dateStyle: 'short',
       timeStyle: 'short'
@@ -189,7 +190,7 @@ function UserManagement() {
 
         setError(
           loadError?.message ||
-            'Kullanıcı listesi alınamadı.'
+            t('Kullanıcı listesi alınamadı.')
         )
       } finally {
         setLoading(false)
@@ -254,12 +255,12 @@ function UserManagement() {
 
         setActionError('')
         setActionMessage(
-          'Panoya kopyalandı.'
+          t('Panoya kopyalandı.')
         )
       } catch {
         setActionMessage('')
         setActionError(
-          'Panoya kopyalanamadı.'
+          t('Panoya kopyalanamadı.')
         )
       }
     }
@@ -315,7 +316,7 @@ function UserManagement() {
 
         setCreateError(
           requestError?.message ||
-            'Kullanıcı oluşturulamadı.'
+            t('Kullanıcı oluşturulamadı.')
         )
       } finally {
         setCreateLoading(false)
@@ -340,7 +341,7 @@ function UserManagement() {
 
       if (
         !await confirmDialog(
-          `${user.fullName || user.email} kullanıcısını ${label} yapmak istediğinize emin misiniz?`
+          t('{0} kullanıcısını {1} yapmak istediğinize emin misiniz?', user.fullName || user.email, label)
         )
       ) {
         return
@@ -359,7 +360,7 @@ function UserManagement() {
 
         setActionMessage(
           result?.message ||
-            'Kullanıcı rolü güncellendi.'
+            t('Kullanıcı rolü güncellendi.')
         )
 
         await loadUsers()
@@ -371,7 +372,7 @@ function UserManagement() {
 
         setActionError(
           roleError?.message ||
-            'Kullanıcı rolü değiştirilemedi.'
+            t('Kullanıcı rolü değiştirilemedi.')
         )
       } finally {
         setRoleLoadingUserId('')
@@ -387,7 +388,7 @@ function UserManagement() {
       if (user.role === 'admin') {
         setActionMessage('')
         setActionError(
-          'Admin kullanıcı doğrudan silinemez. Önce Personel Yap işlemini kullanınız.'
+          t('Admin kullanıcı doğrudan silinemez. Önce Personel Yap işlemini kullanınız.')
         )
         return
       }
@@ -395,11 +396,11 @@ function UserManagement() {
       const userLabel =
         user.fullName ||
         user.email ||
-        'Bu kullanıcı'
+        t('Bu kullanıcı')
 
       const confirmed =
         await confirmDialog(
-          `${userLabel} hesabı kalıcı olarak silinecek ve artık sisteme giriş yapamayacak. Devam edilsin mi?`
+          t('{0} hesabı kalıcı olarak silinecek ve artık sisteme giriş yapamayacak. Devam edilsin mi?', userLabel)
         )
 
       if (!confirmed) {
@@ -418,7 +419,7 @@ function UserManagement() {
 
         setActionMessage(
           result?.message ||
-            'Kullanıcı sistemden silindi.'
+            t('Kullanıcı sistemden silindi.')
         )
 
         await loadUsers()
@@ -430,7 +431,7 @@ function UserManagement() {
 
         setActionError(
           deleteError?.message ||
-            'Kullanıcı silinemedi.'
+            t('Kullanıcı silinemedi.')
         )
       } finally {
         setDeleteLoadingUserId('')
@@ -485,14 +486,14 @@ function UserManagement() {
         resetPasswordAgain
       ) {
         setActionError(
-          'Yeni şifreler birbiriyle aynı olmalıdır.'
+          t('Yeni şifreler birbiriyle aynı olmalıdır.')
         )
         return
       }
 
       if (
         !await confirmDialog(
-          `${resetUser.fullName || resetUser.email} kullanıcısının mevcut şifresi geçersiz olacak ve yeni şifre kaydedilecek. Devam edilsin mi?`
+          t('{0} kullanıcısının mevcut şifresi geçersiz olacak ve yeni şifre kaydedilecek. Devam edilsin mi?', resetUser.fullName || resetUser.email)
         )
       ) {
         return
@@ -514,7 +515,7 @@ function UserManagement() {
 
         setActionMessage(
           result?.message ||
-            'Kullanıcının şifresi yenilendi.'
+            t('Kullanıcının şifresi yenilendi.')
         )
 
         setCreatedCredential({
@@ -541,7 +542,7 @@ function UserManagement() {
 
         setActionError(
           resetError?.message ||
-            'Şifre yenilenemedi.'
+            t('Şifre yenilenemedi.')
         )
       } finally {
         setResetLoading(false)
@@ -552,28 +553,26 @@ function UserManagement() {
     <div className="user-management-page">
       <div className="user-management-header">
         <div>
-          <h1>Kullanıcı Yönetimi</h1>
+          <h1>{t('Kullanıcı Yönetimi')}</h1>
           <p>
-            Panel kullanıcılarını oluşturun,
-            rollerini yönetin ve gerektiğinde
-            yeni şifre belirleyin.
+            {t('Panel kullanıcılarını oluşturun, rollerini yönetin ve gerektiğinde yeni şifre belirleyin.')}
           </p>
         </div>
       </div>
 
       <div className="user-management-summary">
         <div className="user-summary-card">
-          <span>Toplam Kullanıcı</span>
+          <span>{t('Toplam Kullanıcı')}</span>
           <strong>{users.length}</strong>
         </div>
 
         <div className="user-summary-card">
-          <span>Admin</span>
+          <span>{t('Admin')}</span>
           <strong>{adminCount}</strong>
         </div>
 
         <div className="user-summary-card">
-          <span>Personel</span>
+          <span>{t('Personel')}</span>
           <strong>{staffCount}</strong>
         </div>
       </div>
@@ -581,13 +580,9 @@ function UserManagement() {
       <section className="user-management-card">
         <div className="user-card-heading">
           <div>
-            <h2>Kullanıcı Oluştur</h2>
+            <h2>{t('Kullanıcı Oluştur')}</h2>
             <p>
-              Şifreyi siz belirleyebilir veya
-              güvenli rastgele şifre
-              oluşturabilirsiniz. Şifre daha
-              sonra görüntülenemez; unutulursa
-              admin yeni şifre belirler.
+              {t('Şifreyi siz belirleyebilir veya güvenli rastgele şifre oluşturabilirsiniz. Şifre daha sonra görüntülenemez; unutulursa admin yeni şifre belirler.')}
             </p>
           </div>
         </div>
@@ -597,7 +592,7 @@ function UserManagement() {
           onSubmit={handleCreateUser}
         >
           <label>
-            <span>Ad Soyad *</span>
+            <span>{t('Ad Soyad *')}</span>
             <input
               type="text"
               name="fullName"
@@ -606,12 +601,12 @@ function UserManagement() {
               maxLength={120}
               required
               autoComplete="off"
-              placeholder="Örn. Ad Soyad"
+              placeholder={t('Örn. Ad Soyad')}
             />
           </label>
 
           <label>
-            <span>E-posta *</span>
+            <span>{t('E-posta *')}</span>
             <input
               type="email"
               name="email"
@@ -619,28 +614,28 @@ function UserManagement() {
               onChange={handleCreateFieldChange}
               required
               autoComplete="off"
-              placeholder="ornek@firma.com"
+              placeholder={t('ornek@firma.com')}
             />
           </label>
 
           <label>
-            <span>Rol *</span>
+            <span>{t('Rol *')}</span>
             <select
               name="role"
               value={createForm.role}
               onChange={handleCreateFieldChange}
             >
               <option value="staff">
-                Personel
+                {t('Personel')}
               </option>
               <option value="admin">
-                Admin
+                {t('Admin')}
               </option>
             </select>
           </label>
 
           <label className="user-password-field">
-            <span>İlk Şifre *</span>
+            <span>{t('İlk Şifre *')}</span>
 
             <div className="user-password-input-row">
               <input
@@ -655,7 +650,7 @@ function UserManagement() {
                 required
                 minLength={10}
                 autoComplete="new-password"
-                placeholder="En az 10 karakter"
+                placeholder={t('En az 10 karakter')}
               />
 
               <button
@@ -669,8 +664,8 @@ function UserManagement() {
                 }
               >
                 {showCreatePassword
-                  ? 'Gizle'
-                  : 'Göster'}
+                  ? t('Gizle')
+                  : t('Göster')}
               </button>
             </div>
           </label>
@@ -681,7 +676,7 @@ function UserManagement() {
               className="user-secondary-button"
               onClick={generateCreatePassword}
             >
-              Rastgele Şifre Oluştur
+              {t('Rastgele Şifre Oluştur')}
             </button>
 
             <button
@@ -690,8 +685,8 @@ function UserManagement() {
               disabled={createLoading}
             >
               {createLoading
-                ? 'Oluşturuluyor...'
-                : 'Kullanıcı Oluştur'}
+                ? t('Oluşturuluyor...')
+                : t('Kullanıcı Oluştur')}
             </button>
           </div>
         </form>
@@ -707,23 +702,21 @@ function UserManagement() {
             <div>
               <strong>
                 {createdCredential.isPasswordReset
-                  ? 'Yeni giriş bilgileri hazır'
-                  : 'Kullanıcı oluşturuldu'}
+                  ? t('Yeni giriş bilgileri hazır')
+                  : t('Kullanıcı oluşturuldu')}
               </strong>
               <p>
-                Bu şifreyi kullanıcıya güvenli
-                şekilde iletin. Sistem eski
-                şifreyi daha sonra göstermez.
+                {t('Bu şifreyi kullanıcıya güvenli şekilde iletin. Sistem eski şifreyi daha sonra göstermez.')}
               </p>
             </div>
 
             <div className="user-credential-grid">
-              <span>E-posta</span>
+              <span>{t('E-posta')}</span>
               <code>
                 {createdCredential.email}
               </code>
 
-              <span>Şifre</span>
+              <span>{t('Şifre')}</span>
               <code>
                 {createdCredential.password}
               </code>
@@ -737,7 +730,7 @@ function UserManagement() {
                   copyText(createdCredential.email)
                 }
               >
-                E-postayı Kopyala
+                {t('E-postayı Kopyala')}
               </button>
 
               <button
@@ -747,7 +740,7 @@ function UserManagement() {
                   copyText(createdCredential.password)
                 }
               >
-                Şifreyi Kopyala
+                {t('Şifreyi Kopyala')}
               </button>
 
               <button
@@ -757,7 +750,7 @@ function UserManagement() {
                   setCreatedCredential(null)
                 }
               >
-                Kapat
+                {t('Kapat')}
               </button>
             </div>
           </div>
@@ -779,11 +772,9 @@ function UserManagement() {
       <section className="user-management-card">
         <div className="user-card-heading user-list-heading">
           <div>
-            <h2>Panel Kullanıcıları</h2>
+            <h2>{t('Panel Kullanıcıları')}</h2>
             <p>
-              Adminler kullanıcı yönetimini
-              yapabilir; personel diğer iş
-              modüllerini kullanır.
+              {t('Adminler kullanıcı yönetimini yapabilir; personel diğer iş modüllerini kullanır.')}
             </p>
           </div>
 
@@ -793,13 +784,13 @@ function UserManagement() {
             onClick={loadUsers}
             disabled={loading}
           >
-            Yenile
+            {t('Yenile')}
           </button>
         </div>
 
         {loading ? (
           <div className="user-list-state">
-            Kullanıcılar yükleniyor...
+            {t('Kullanıcılar yükleniyor...')}
           </div>
         ) : error ? (
           <div className="user-list-state user-list-error">
@@ -809,23 +800,23 @@ function UserManagement() {
               className="user-secondary-button"
               onClick={loadUsers}
             >
-              Tekrar Dene
+              {t('Tekrar Dene')}
             </button>
           </div>
         ) : users.length === 0 ? (
           <div className="user-list-state">
-            Henüz kullanıcı bulunmuyor.
+            {t('Henüz kullanıcı bulunmuyor.')}
           </div>
         ) : (
           <div className="user-table-wrap">
             <table className="user-management-table">
               <thead>
                 <tr>
-                  <th>Ad Soyad</th>
-                  <th>E-posta</th>
-                  <th>Rol</th>
-                  <th>Kayıt Tarihi</th>
-                  <th>İşlemler</th>
+                  <th>{t('Ad Soyad')}</th>
+                  <th>{t('E-posta')}</th>
+                  <th>{t('Rol')}</th>
+                  <th>{t('Kayıt Tarihi')}</th>
+                  <th>{t('İşlemler')}</th>
                 </tr>
               </thead>
 
@@ -847,8 +838,8 @@ function UserManagement() {
                         }`}
                       >
                         {user.role === 'admin'
-                          ? 'Admin'
-                          : 'Personel'}
+                          ? t('Admin')
+                          : t('Personel')}
                       </span>
                     </td>
                     <td>
@@ -863,7 +854,7 @@ function UserManagement() {
                             openResetPassword(user)
                           }
                         >
-                          Yeni Şifre
+                          {t('Yeni Şifre')}
                         </button>
 
                         <button
@@ -877,10 +868,10 @@ function UserManagement() {
                           }
                         >
                           {roleLoadingUserId === user.id
-                            ? 'Kaydediliyor...'
+                            ? t('Kaydediliyor...')
                             : user.role === 'admin'
-                              ? 'Personel Yap'
-                              : 'Admin Yap'}
+                              ? t('Personel Yap')
+                              : t('Admin Yap')}
                         </button>
 
                         {user.role !== 'admin' && (
@@ -895,8 +886,8 @@ function UserManagement() {
                             }
                           >
                             {deleteLoadingUserId === user.id
-                              ? 'Siliniyor...'
-                              : 'Kullanıcıyı Sil'}
+                              ? t('Siliniyor...')
+                              : t('Kullanıcıyı Sil')}
                           </button>
                         )}
                       </div>
@@ -931,7 +922,7 @@ function UserManagement() {
             <div className="user-password-modal-heading">
               <div>
                 <h2 id="user-password-modal-title">
-                  Yeni Şifre Belirle
+                  {t('Yeni Şifre Belirle')}
                 </h2>
                 <p>
                   {resetUser.fullName ||
@@ -944,7 +935,7 @@ function UserManagement() {
                 className="user-modal-close"
                 onClick={closeResetPassword}
                 disabled={resetLoading}
-                aria-label="Kapat"
+                aria-label={t('Kapat')}
               >
                 ×
               </button>
@@ -955,7 +946,7 @@ function UserManagement() {
               onSubmit={handleResetPassword}
             >
               <label>
-                <span>Yeni Şifre *</span>
+                <span>{t('Yeni Şifre *')}</span>
                 <input
                   type={
                     showResetPassword
@@ -976,7 +967,7 @@ function UserManagement() {
 
               <label>
                 <span>
-                  Yeni Şifre Tekrar *
+                  {t('Yeni Şifre Tekrar *')}
                 </span>
                 <input
                   type={
@@ -1002,7 +993,7 @@ function UserManagement() {
                   className="user-secondary-button"
                   onClick={generateResetPassword}
                 >
-                  Rastgele Şifre Oluştur
+                  {t('Rastgele Şifre Oluştur')}
                 </button>
 
                 <button
@@ -1016,8 +1007,8 @@ function UserManagement() {
                   }
                 >
                   {showResetPassword
-                    ? 'Şifreyi Gizle'
-                    : 'Şifreyi Göster'}
+                    ? t('Şifreyi Gizle')
+                    : t('Şifreyi Göster')}
                 </button>
               </div>
 
@@ -1028,7 +1019,7 @@ function UserManagement() {
                   onClick={closeResetPassword}
                   disabled={resetLoading}
                 >
-                  Vazgeç
+                  {t('Vazgeç')}
                 </button>
 
                 <button
@@ -1037,8 +1028,8 @@ function UserManagement() {
                   disabled={resetLoading}
                 >
                   {resetLoading
-                    ? 'Kaydediliyor...'
-                    : 'Yeni Şifreyi Kaydet'}
+                    ? t('Kaydediliyor...')
+                    : t('Yeni Şifreyi Kaydet')}
                 </button>
               </div>
             </form>

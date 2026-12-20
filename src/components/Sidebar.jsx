@@ -20,63 +20,64 @@ import {
   PanelLeftOpen,
   X
 } from 'lucide-react'
+import { t } from '../i18n'
 
 const menuItems = [
   {
     id: 'dashboard',
-    label: 'Ana Sayfa',
+    label: t('Ana Sayfa'),
     icon: Home
   },
   {
     id: 'students',
-    label: 'Öğrenciler',
+    label: t('Öğrenciler'),
     icon: Users
   },
   {
     id: 'teachers',
-    label: 'Öğretmenler',
+    label: t('Öğretmenler'),
     icon: GraduationCap
   },
   {
     id: 'lesson-groups',
-    label: 'Ders Grupları',
+    label: t('Ders Grupları'),
     icon: Layers
   },
   {
     id: 'schedule',
-    label: 'Ders Programı',
+    label: t('Ders Programı'),
     icon: CalendarDays
   },
   {
     id: 'lesson-status',
-    label: 'Ders Durum Takibi',
+    label: t('Ders Durum Takibi'),
     icon: ClipboardCheck
   },
   {
     id: 'packages',
-    label: 'Paketler',
+    label: t('Paketler'),
     icon: Package
   },
   {
     id: 'payments',
-    label: 'Öğrenci Tahsilatları',
+    label: t('Öğrenci Tahsilatları'),
     icon: CreditCard
   },
   {
     id: 'finance',
-    label: 'Finans',
+    label: t('Finans'),
     icon: Wallet
   },
   {
     id: 'reports',
-    label: 'Raporlar',
+    label: t('Raporlar'),
     icon: BarChart3
   }
 ]
 
 const adminMenuItem = {
   id: 'user-management',
-  label: 'Kullanıcı Yönetimi',
+  label: t('Kullanıcı Yönetimi'),
   icon: UserCog
 }
 
@@ -105,7 +106,8 @@ function Sidebar({
   activePage,
   handleMenuClick,
   handleLogout,
-  isAdmin = false
+  isAdmin = false,
+  onLanguageChange
 }) {
   const [collapsed, setCollapsed] =
     useState(readCollapsedPreference)
@@ -175,7 +177,7 @@ function Sidebar({
           type="button"
           className="mobile-menu-button"
           onClick={() => setMobileOpen(true)}
-          aria-label="Menüyü aç"
+          aria-label={t('Menüyü aç')}
           aria-expanded={mobileOpen}
         >
           <Menu size={22} strokeWidth={2.2} />
@@ -192,7 +194,7 @@ function Sidebar({
             />
           </span>
           <span>
-            {activeItem?.label || 'Eğitim Yönetimi'}
+            {activeItem?.label || t('Eğitim Yönetimi')}
           </span>
         </div>
       </header>
@@ -209,7 +211,7 @@ function Sidebar({
         className={`sidebar ${
           collapsed ? 'collapsed' : ''
         } ${mobileOpen ? 'mobile-open' : ''}`}
-        aria-label="Ana menü"
+        aria-label={t('Ana menü')}
       >
         <div className="brand">
           <div
@@ -223,15 +225,15 @@ function Sidebar({
           </div>
 
           <div className="brand-text">
-            <h2>Eğitim Yönetimi</h2>
-            <p>Yönetici Paneli</p>
+            <h2>{t('Eğitim Yönetimi')}</h2>
+            <p>{t('Yönetici Paneli')}</p>
           </div>
 
           <button
             type="button"
             className="sidebar-close-button"
             onClick={() => setMobileOpen(false)}
-            aria-label="Menüyü kapat"
+            aria-label={t('Menüyü kapat')}
           >
             <X size={20} />
           </button>
@@ -245,13 +247,13 @@ function Sidebar({
           }
           title={
             collapsed
-              ? 'Menüyü genişlet'
-              : 'Menüyü daralt'
+              ? t('Menüyü genişlet')
+              : t('Menüyü daralt')
           }
           aria-label={
             collapsed
-              ? 'Menüyü genişlet'
-              : 'Menüyü daralt'
+              ? t('Menüyü genişlet')
+              : t('Menüyü daralt')
           }
         >
           {collapsed ? (
@@ -259,7 +261,7 @@ function Sidebar({
           ) : (
             <>
               <PanelLeftClose size={18} />
-              <span>Menüyü daralt</span>
+              <span>{t('Menüyü daralt')}</span>
             </>
           )}
         </button>
@@ -305,6 +307,9 @@ function Sidebar({
 
         <PreferenceControls
           collapsed={collapsed}
+          onLanguageChange={
+            onLanguageChange
+          }
         />
 
         <button
@@ -313,7 +318,7 @@ function Sidebar({
           onClick={handleLogout}
           title={
             collapsed
-              ? 'Çıkış Yap'
+              ? t('Çıkış Yap')
               : undefined
           }
         >
@@ -324,7 +329,7 @@ function Sidebar({
           />
 
           <span className="logout-label">
-            Çıkış Yap
+            {t('Çıkış Yap')}
           </span>
         </button>
       </aside>

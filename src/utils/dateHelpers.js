@@ -1,3 +1,5 @@
+import { getLocale } from '../i18n'
+
 /*
  * ORTAK TARİH YARDIMCI FONKSİYONLARI
  *
@@ -438,7 +440,7 @@ export const formatPrice = (
 
   return numericValue
     .toLocaleString(
-      'tr-TR',
+      getLocale(),
       {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2
@@ -473,7 +475,7 @@ export const formatDate = (
   )
 
   return date.toLocaleDateString(
-    'tr-TR'
+    getLocale()
   )
 }
 
@@ -519,7 +521,7 @@ export const formatPeriod = (
     month - 1,
     1
   ).toLocaleDateString(
-    'tr-TR',
+    getLocale(),
     {
       month: 'long',
       year: 'numeric'

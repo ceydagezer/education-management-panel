@@ -56,6 +56,7 @@ import UserManagement from './pages/UserManagement'
 
 
 import { notify } from './lib/feedback'
+import { t } from './i18n'
 const VALID_PAGES = [
   'dashboard',
   'students',
@@ -96,7 +97,7 @@ const getReadableConnectionError = (
     typeof navigator !== 'undefined' &&
     !navigator.onLine
   ) {
-    return 'İnternet bağlantısı bulunamadı. Bağlantınızı kontrol edip tekrar deneyiniz.'
+    return t('İnternet bağlantısı bulunamadı. Bağlantınızı kontrol edip tekrar deneyiniz.')
   }
 
   const message = String(
@@ -110,10 +111,10 @@ const getReadableConnectionError = (
     message.includes('timeout') ||
     message.includes('zaman aşımı')
   ) {
-    return 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyiniz.'
+    return t('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyiniz.')
   }
 
-  return fallbackMessage
+  return t(fallbackMessage)
 }
 
 function App() {
@@ -513,7 +514,7 @@ function App() {
         ) {
           if (isMounted) {
             setDataError(
-              'İnternet bağlantısı bulunamadı. Bağlantınızı kontrol edip tekrar deneyiniz.'
+              t('İnternet bağlantısı bulunamadı. Bağlantınızı kontrol edip tekrar deneyiniz.')
             )
             setDataLoading(false)
           }
@@ -543,7 +544,7 @@ function App() {
                     () => {
                       reject(
                         new Error(
-                          'Panel verileri zaman aşımına uğradı.'
+                          t('Panel verileri zaman aşımına uğradı.')
                         )
                       )
                     },
@@ -644,7 +645,7 @@ function App() {
             setDataError(
               getReadableConnectionError(
                 error,
-                'Panel verileri şu anda yüklenemedi. Lütfen kısa bir süre sonra tekrar deneyiniz.'
+                t('Panel verileri şu anda yüklenemedi. Lütfen kısa bir süre sonra tekrar deneyiniz.')
               )
             )
           }
@@ -724,7 +725,7 @@ function App() {
           setStudentsError(
             getReadableConnectionError(
               error,
-              'Öğrenci verileri şu anda alınamadı. Lütfen tekrar deneyiniz.'
+              t('Öğrenci verileri şu anda alınamadı. Lütfen tekrar deneyiniz.')
             )
           )
         }
@@ -796,7 +797,7 @@ function App() {
           setLessonPlansError(
             getReadableConnectionError(
               error,
-              'Ders planları şu anda alınamadı. Lütfen tekrar deneyiniz.'
+              t('Ders planları şu anda alınamadı. Lütfen tekrar deneyiniz.')
             )
           )
         }
@@ -870,7 +871,7 @@ function App() {
           setScheduleStudentsError(
             getReadableConnectionError(
               error,
-              'Öğrenci-paket bilgileri şu anda alınamadı. Lütfen tekrar deneyiniz.'
+              t('Öğrenci-paket bilgileri şu anda alınamadı. Lütfen tekrar deneyiniz.')
             )
           )
         }
@@ -970,7 +971,7 @@ function App() {
           setPaymentStudentsError(
             getReadableConnectionError(
               error,
-              'Tahsilat için öğrenci ve paket bilgileri şu anda alınamadı. Lütfen tekrar deneyiniz.'
+              t('Tahsilat için öğrenci ve paket bilgileri şu anda alınamadı. Lütfen tekrar deneyiniz.')
             )
           )
         }
@@ -1118,7 +1119,7 @@ function App() {
             setLessonOccurrencesError(
               getReadableConnectionError(
                 error,
-                'Ders durum kayıtları şu anda alınamadı. Lütfen tekrar deneyiniz.'
+                t('Ders durum kayıtları şu anda alınamadı. Lütfen tekrar deneyiniz.')
               )
             )
           }
@@ -1165,7 +1166,7 @@ function App() {
             setSession(null)
             setAuthLoading(false)
             setAuthError(
-              'İnternet bağlantısı bulunamadı. Bağlantınızı kontrol edip tekrar deneyiniz.'
+              t('İnternet bağlantısı bulunamadı. Bağlantınızı kontrol edip tekrar deneyiniz.')
             )
           }
 
@@ -1184,7 +1185,7 @@ function App() {
                     () => {
                       reject(
                         new Error(
-                          'Oturum kontrolü zaman aşımına uğradı.'
+                          t('Oturum kontrolü zaman aşımına uğradı.')
                         )
                       )
                     },
@@ -1238,7 +1239,7 @@ function App() {
             setAuthError(
               getReadableConnectionError(
                 error,
-                'Oturum kontrolü tamamlanamadı. Lütfen tekrar deneyiniz.'
+                t('Oturum kontrolü tamamlanamadı. Lütfen tekrar deneyiniz.')
               )
             )
             setAuthLoading(false)
@@ -1312,7 +1313,7 @@ function App() {
 
       setAuthLoading(false)
       setAuthError(
-        'İnternet bağlantısı kesildi. Bağlantınızı kontrol edip tekrar deneyiniz.'
+        t('İnternet bağlantısı kesildi. Bağlantınızı kontrol edip tekrar deneyiniz.')
       )
     }
 
@@ -1398,7 +1399,7 @@ function App() {
           if (!data?.role) {
             setCurrentUserRole(null)
             setUserRoleError(
-              'Kullanıcı rolü bulunamadı.'
+              t('Kullanıcı rolü bulunamadı.')
             )
             return
           }
@@ -1417,7 +1418,7 @@ function App() {
             setUserRoleError(
               getReadableConnectionError(
                 error,
-                'Kullanıcı rolü şu anda alınamadı.'
+                t('Kullanıcı rolü şu anda alınamadı.')
               )
             )
           }
@@ -1471,7 +1472,7 @@ function App() {
   const setUnsavedSource = (
     sourceKey,
     isDirty,
-    sourceLabel = 'Bu ekran'
+    sourceLabel = t('Bu ekran')
   ) => {
     setUnsavedSources(
       (current) => {
@@ -1711,7 +1712,7 @@ function App() {
         !password
       ) {
         setLoginError(
-          'Lütfen e-posta ve şifre alanlarını doldurunuz.'
+          t('Lütfen e-posta ve şifre alanlarını doldurunuz.')
         )
 
         return
@@ -1736,13 +1737,13 @@ function App() {
             'Invalid login credentials'
           ) {
             setLoginError(
-              'E-posta veya şifre hatalı.'
+              t('E-posta veya şifre hatalı.')
             )
           } else {
             setLoginError(
               getReadableConnectionError(
                 error,
-                'Giriş yapılamadı. Lütfen bilgilerinizi kontrol edip tekrar deneyiniz.'
+                t('Giriş yapılamadı. Lütfen bilgilerinizi kontrol edip tekrar deneyiniz.')
               )
             )
           }
@@ -1761,7 +1762,7 @@ function App() {
         setLoginError(
           getReadableConnectionError(
             error,
-            'Giriş sırasında beklenmeyen bir hata oluştu.'
+            t('Giriş sırasında beklenmeyen bir hata oluştu.')
           )
         )
       } finally {
@@ -1833,7 +1834,7 @@ function App() {
           notify(
             getReadableConnectionError(
               error,
-              'Çıkış işlemi tamamlanamadı. Lütfen tekrar deneyiniz.'
+              t('Çıkış işlemi tamamlanamadı. Lütfen tekrar deneyiniz.')
             )
           )
 
@@ -1876,7 +1877,7 @@ function App() {
         notify(
           getReadableConnectionError(
             error,
-            'Çıkış sırasında beklenmeyen bir hata oluştu.'
+            t('Çıkış sırasında beklenmeyen bir hata oluştu.')
           )
         )
       }
@@ -1898,7 +1899,7 @@ function App() {
     return (
       <div className="app-loading-screen">
         <LoadingState
-          text="Oturum kontrol ediliyor..."
+          text={t('Oturum kontrol ediliyor...')}
         />
       </div>
     )
@@ -1908,7 +1909,7 @@ function App() {
     return (
       <div className="app-loading-screen">
         <ErrorState
-          title="Bağlantı kurulamadı"
+          title={t('Bağlantı kurulamadı')}
           message={authError}
           onRetry={() => {
             setAuthError('')
@@ -1954,7 +1955,7 @@ function App() {
     return (
       <div className="app-loading-screen">
         <LoadingState
-          text="Panel verileri yükleniyor..."
+          text={t('Panel verileri yükleniyor...')}
         />
       </div>
     )
@@ -1964,7 +1965,7 @@ function App() {
     return (
       <div className="app-loading-screen">
         <ErrorState
-          title="Panel verileri yüklenemedi"
+          title={t('Panel verileri yüklenemedi')}
           message={dataError}
           onRetry={
             retryPanelDataLoad
@@ -1998,6 +1999,9 @@ function App() {
         isAdmin={
           isAdmin
         }
+        onLanguageChange={
+          requestUnsavedAction
+        }
         userRoleLoading={
           userRoleLoading
         }
@@ -2011,7 +2015,7 @@ function App() {
         !studentsLoaded ? (
           studentsError ? (
             <ErrorState
-              title="Öğrenci verileri yüklenemedi"
+              title={t('Öğrenci verileri yüklenemedi')}
               message={studentsError}
               onRetry={
                 retryFullStudentsLoad
@@ -2021,8 +2025,8 @@ function App() {
             <LoadingState
               text={
                 studentsLoading
-                  ? 'Öğrenci detayları yükleniyor...'
-                  : 'Öğrenci detayları hazırlanıyor...'
+                  ? t('Öğrenci detayları yükleniyor...')
+                  : t('Öğrenci detayları hazırlanıyor...')
               }
             />
           )
@@ -2030,7 +2034,7 @@ function App() {
           !lessonPlansLoaded ? (
           lessonPlansError ? (
             <ErrorState
-              title="Ders planları yüklenemedi"
+              title={t('Ders planları yüklenemedi')}
               message={lessonPlansError}
               onRetry={
                 retryLessonPlansLoad
@@ -2040,8 +2044,8 @@ function App() {
             <LoadingState
               text={
                 lessonPlansLoading
-                  ? 'Ders planları yükleniyor...'
-                  : 'Ders planları hazırlanıyor...'
+                  ? t('Ders planları yükleniyor...')
+                  : t('Ders planları hazırlanıyor...')
               }
             />
           )
@@ -2089,7 +2093,7 @@ function App() {
             }
             unsavedChanges={createUnsavedPageApi(
               'students',
-              'Öğrenci işlemleri'
+              t('Öğrenci işlemleri')
             )}
           />
         )}
@@ -2111,7 +2115,7 @@ function App() {
             }
             unsavedChanges={createUnsavedPageApi(
               'packages',
-              'Paket işlemleri'
+              t('Paket işlemleri')
             )}
           />
         )}
@@ -2136,7 +2140,7 @@ function App() {
             }
             unsavedChanges={createUnsavedPageApi(
               'teachers',
-              'Öğretmen işlemleri'
+              t('Öğretmen işlemleri')
             )}
           />
         )}
@@ -2146,12 +2150,12 @@ function App() {
           scheduleStudentsLoading &&
           !scheduleStudentsLoaded ? (
             <LoadingState
-              text="Ders programı öğrenci listesi yükleniyor..."
+              text={t('Ders programı öğrenci listesi yükleniyor...')}
             />
           ) : scheduleStudentsError &&
             !scheduleStudentsLoaded ? (
             <ErrorState
-              title="Ders programı öğrenci listesi yüklenemedi"
+              title={t('Ders programı öğrenci listesi yüklenemedi')}
               message={
                 scheduleStudentsError
               }
@@ -2178,7 +2182,7 @@ function App() {
               }
               unsavedChanges={createUnsavedPageApi(
                 'schedule',
-                'Ders programı işlemleri'
+                t('Ders programı işlemleri')
               )}
             />
           )
@@ -2189,12 +2193,12 @@ function App() {
           scheduleStudentsLoading &&
           !scheduleStudentsLoaded ? (
             <LoadingState
-              text="Ders durumu öğrenci listesi yükleniyor..."
+              text={t('Ders durumu öğrenci listesi yükleniyor...')}
             />
           ) : scheduleStudentsError &&
             !scheduleStudentsLoaded ? (
             <ErrorState
-              title="Ders durumu öğrenci listesi yüklenemedi"
+              title={t('Ders durumu öğrenci listesi yüklenemedi')}
               message={
                 scheduleStudentsError
               }
@@ -2205,12 +2209,12 @@ function App() {
           ) : lessonOccurrencesLoading &&
             !lessonOccurrencesLoaded ? (
             <LoadingState
-              text="Bu haftanın ders durumları yükleniyor..."
+              text={t('Bu haftanın ders durumları yükleniyor...')}
             />
           ) : lessonOccurrencesError &&
             !lessonOccurrencesLoaded ? (
             <ErrorState
-              title="Ders durum kayıtları yüklenemedi"
+              title={t('Ders durum kayıtları yüklenemedi')}
               message={
                 lessonOccurrencesError
               }
@@ -2244,7 +2248,7 @@ function App() {
               }
               unsavedChanges={createUnsavedPageApi(
                 'lesson-status',
-                'Ders durumu işlemleri'
+                t('Ders durumu işlemleri')
               )}
               onOpenReport={
                 openReport
@@ -2264,7 +2268,7 @@ function App() {
             }
             unsavedChanges={createUnsavedPageApi(
               'lesson-groups',
-              'Ders grubu işlemleri'
+              t('Ders grubu işlemleri')
             )}
           />
         )}
@@ -2273,11 +2277,11 @@ function App() {
           'payments' && (
           paymentStudentsLoading &&
           paymentStudents.length === 0 ? (
-            <LoadingState message="Tahsilat öğrenci bilgileri yükleniyor..." />
+            <LoadingState message={t('Tahsilat öğrenci bilgileri yükleniyor...')} />
           ) : paymentStudentsError &&
             paymentStudents.length === 0 ? (
             <ErrorState
-              title="Tahsilat öğrenci bilgileri yüklenemedi"
+              title={t('Tahsilat öğrenci bilgileri yüklenemedi')}
               message={
                 paymentStudentsError
               }
@@ -2295,7 +2299,7 @@ function App() {
               }
               unsavedChanges={createUnsavedPageApi(
                 'payments',
-                'Tahsilat işlemleri'
+                t('Tahsilat işlemleri')
               )}
               onOpenReport={
                 openReport
@@ -2318,7 +2322,7 @@ function App() {
             }
             unsavedChanges={createUnsavedPageApi(
               'finance',
-              'Finans işlemleri'
+              t('Finans işlemleri')
             )}
             onOpenReport={
               openReport
@@ -2379,12 +2383,11 @@ function App() {
 
             <div className="unsaved-changes-content">
               <h2 id="unsaved-changes-title">
-                Değişiklikleriniz kaydedilmedi
+                {t('Değişiklikleriniz kaydedilmedi')}
               </h2>
 
               <p id="unsaved-changes-description">
-                Şimdi çıkarsanız yaptığınız değişiklikler
-                kaybolacak. Kaydetmek için sayfada kalın.
+                {t('Şimdi çıkarsanız yaptığınız değişiklikler kaybolacak. Kaydetmek için sayfada kalın.')}
               </p>
 
               {unsavedSourceLabels.length >
@@ -2418,7 +2421,7 @@ function App() {
                 }
                 autoFocus
               >
-                Sayfada Kal
+                {t('Sayfada Kal')}
               </button>
 
               <button
@@ -2428,7 +2431,7 @@ function App() {
                   discardChangesAndContinue
                 }
               >
-                Kaydetmeden Çık
+                {t('Kaydetmeden Çık')}
               </button>
             </div>
           </div>

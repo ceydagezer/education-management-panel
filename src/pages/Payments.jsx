@@ -47,6 +47,7 @@ import {
   notify,
   promptDialog
 } from '../lib/feedback'
+import { t, getLocale, tc } from '../i18n'
 const PAYMENT_QUERY_STALE_TIME = 30_000
 
 async function refreshFinanceAfterPaymentChange() {
@@ -200,24 +201,24 @@ function Payments({
     const amount = roundMoney(settlementPayment.amount)
 
     if (amount <= 0) {
-      notify('Tahsilat tutarı 0’dan büyük olmalıdır.')
+      notify(t('Tahsilat tutarı 0’dan büyük olmalıdır.'))
       return
     }
 
     if (moneyToCents(amount) > moneyToCents(settlement.balance)) {
       notify(
-        `En fazla ₺${formatPrice(settlement.balance)} tahsil edilebilir.`
+        t('En fazla ₺{0} tahsil edilebilir.', formatPrice(settlement.balance))
       )
       return
     }
 
     if (!settlementPayment.paymentDate) {
-      notify('Tahsilat tarihi seçiniz.')
+      notify(t('Tahsilat tarihi seçiniz.'))
       return
     }
 
     if (!settlementPayment.paymentMethod) {
-      notify('Ödeme yöntemi seçiniz.')
+      notify(t('Ödeme yöntemi seçiniz.'))
       return
     }
 
@@ -242,7 +243,7 @@ function Payments({
         note: settlementPayment.note
       })
 
-      notify.success('Tahsilat kaydedildi.')
+      notify.success(t('Tahsilat kaydedildi.'))
 
       setSettlementPayment(null)
       refreshSettlements()
@@ -268,7 +269,7 @@ function Payments({
       notify(
         error instanceof Error
           ? error.message
-          : 'Tahsilat kaydedilemedi.'
+          : t('Tahsilat kaydedilemedi.')
       )
     }
   }
@@ -283,12 +284,12 @@ function Payments({
 
     const message =
       resolution === 'Vazgeçildi'
-        ? `${settlement.studentName} adlı öğrencinin ₺${formatPrice(
+        ? t('{0} adlı öğrencinin ₺{1} tutarındaki alacağından vazgeçilecek. Bu tutar artık alacak olarak görünmeyecek. Devam edilsin mi?', settlement.studentName, formatPrice(
             settlement.balance
-          )} tutarındaki alacağından vazgeçilecek. Bu tutar artık alacak olarak görünmeyecek. Devam edilsin mi?`
-        : `${settlement.studentName} adlı öğrenciye ₺${formatPrice(
+          ))
+        : t('{0} adlı öğrenciye ₺{1} iade yapıldığı kaydedilecek. Devam edilsin mi?', settlement.studentName, formatPrice(
             -settlement.balance
-          )} iade yapıldığı kaydedilecek. Devam edilsin mi?`
+          ))
 
     if (!await confirmDialog(message)) {
       return
@@ -304,7 +305,7 @@ function Payments({
         resolution
       )
 
-      notify.success('Hesap kaydı kapatıldı.')
+      notify.success(t('Hesap kaydı kapatıldı.'))
 
       refreshSettlements()
     } catch (error) {
@@ -316,7 +317,7 @@ function Payments({
       notify(
         error instanceof Error
           ? error.message
-          : 'Hesap kaydı kapatılamadı.'
+          : t('Hesap kaydı kapatılamadı.')
       )
     } finally {
       setResolvingSettlementId(null)
@@ -652,10 +653,10 @@ function Payments({
 
             setMovementError(
               isOffline
-                ? 'İnternet bağlantısı bulunamadı. Tahsilat hareketleri yüklenemedi.'
+                ? t('İnternet bağlantısı bulunamadı. Tahsilat hareketleri yüklenemedi.')
                 : isNetworkError
-                  ? 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyiniz.'
-                  : 'Tahsilat hareketleri şu anda yüklenemedi.'
+                  ? t('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyiniz.')
+                  : t('Tahsilat hareketleri şu anda yüklenemedi.')
             )
           }
         } finally {
@@ -1002,10 +1003,10 @@ function Payments({
 
             setPaymentContextError(
               isOffline
-                ? 'İnternet bağlantısı bulunamadı. Paket tahsilatları yüklenemedi.'
+                ? t('İnternet bağlantısı bulunamadı. Paket tahsilatları yüklenemedi.')
                 : isNetworkError
-                  ? 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyiniz.'
-                  : 'Seçilen paketin tahsilatları şu anda yüklenemedi.'
+                  ? t('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyiniz.')
+                  : t('Seçilen paketin tahsilatları şu anda yüklenemedi.')
             )
           }
         } finally {
@@ -1221,34 +1222,34 @@ function Payments({
 
   const validatePaymentForm = () => {
     if (!paymentForm.studentId) {
-      notify('Öğrenci seçiniz.')
+      notify(t('Öğrenci seçiniz.'))
       return false
     }
 
     if (!paymentForm.studentPackageId) {
-      notify('Öğrenci paketi seçiniz.')
+      notify(t('Öğrenci paketi seçiniz.'))
       return false
     }
 
     if (!selectedStudentPackage || !selectedPackageRecord) {
-      notify('Seçilen öğrenci paketi bulunamadı.')
+      notify(t('Seçilen öğrenci paketi bulunamadı.'))
       return false
     }
 
     if (!selectedPackageRecord.dueDate) {
       notify(
-        'Bu paket için ödeme tarihi tanımlanmamıştır. Öğrenci detayından ödeme tarihi ekleyiniz.'
+        t('Bu paket için ödeme tarihi tanımlanmamıştır. Öğrenci detayından ödeme tarihi ekleyiniz.')
       )
       return false
     }
 
     if (selectedPackagePrice <= 0) {
-      notify('Paketin aylık ücreti geçerli değildir.')
+      notify(t('Paketin aylık ücreti geçerli değildir.'))
       return false
     }
 
     if (selectedRemainingDebt <= 0) {
-      notify('Bu döneme ait kalan ödeme bulunmamaktadır.')
+      notify(t('Bu döneme ait kalan ödeme bulunmamaktadır.'))
       return false
     }
 
@@ -1257,7 +1258,7 @@ function Payments({
       !Number.isFinite(enteredAmount) ||
       enteredAmount <= 0
     ) {
-      notify('Alınan tutar 0’dan büyük olmalıdır.')
+      notify(t('Alınan tutar 0’dan büyük olmalıdır.'))
       return false
     }
 
@@ -1266,20 +1267,20 @@ function Payments({
       moneyToCents(selectedRemainingDebt)
     ) {
       notify(
-        `Bu dönem için en fazla ₺${formatPrice(
+        t('Bu dönem için en fazla ₺{0} tahsil edilebilir.', formatPrice(
           selectedRemainingDebt
-        )} tahsil edilebilir.`
+        ))
       )
       return false
     }
 
     if (!paymentForm.paymentDate) {
-      notify('Tahsilat tarihi seçiniz.')
+      notify(t('Tahsilat tarihi seçiniz.'))
       return false
     }
 
     if (!paymentForm.paymentMethod) {
-      notify('Ödeme yöntemi seçiniz.')
+      notify(t('Ödeme yöntemi seçiniz.'))
       return false
     }
 
@@ -1326,7 +1327,7 @@ function Payments({
             paymentForm.note
         })
 
-      notify.success('Tahsilat kaydedildi.')
+      notify.success(t('Tahsilat kaydedildi.'))
 
       const updatedPayments = [
         ...payments,
@@ -1379,7 +1380,7 @@ function Payments({
       notify(
         error instanceof Error
           ? error.message
-          : 'Tahsilat kaydedilemedi.'
+          : t('Tahsilat kaydedilemedi.')
       )
     } finally {
       setIsSavingPayment(false)
@@ -1405,7 +1406,7 @@ function Payments({
       return '-'
     }
 
-    return date.toLocaleString('tr-TR', {
+    return date.toLocaleString(getLocale(), {
       dateStyle: 'short',
       timeStyle: 'short'
     })
@@ -1476,17 +1477,17 @@ function Payments({
       !Number.isFinite(amount) ||
       amount <= 0
     ) {
-      notify('Alınan tutar 0’dan büyük olmalıdır.')
+      notify(t('Alınan tutar 0’dan büyük olmalıdır.'))
       return
     }
 
     if (!editForm.paymentDate) {
-      notify('Tahsilat tarihi seçiniz.')
+      notify(t('Tahsilat tarihi seçiniz.'))
       return
     }
 
     if (!editForm.paymentMethod) {
-      notify('Ödeme yöntemi seçiniz.')
+      notify(t('Ödeme yöntemi seçiniz.'))
       return
     }
 
@@ -1518,9 +1519,9 @@ function Payments({
 
     if (amount > maximumAllowed) {
       notify(
-        `Bu dönem için en fazla ₺${formatPrice(
+        t('Bu dönem için en fazla ₺{0} girilebilir.', formatPrice(
           maximumAllowed
-        )} girilebilir.`
+        ))
       )
       return
     }
@@ -1544,7 +1545,7 @@ function Payments({
           }
         )
 
-      notify.success('Tahsilat güncellendi.')
+      notify.success(t('Tahsilat güncellendi.'))
 
       const updatedPayments = payments.map(
         (item) =>
@@ -1590,7 +1591,7 @@ function Payments({
       notify(
         error instanceof Error
           ? error.message
-          : 'Tahsilat güncellenemedi.'
+          : t('Tahsilat güncellenemedi.')
       )
     } finally {
       setUpdatingPaymentId(null)
@@ -1606,13 +1607,13 @@ function Payments({
     }
 
     const reason = await promptDialog({
-      title: 'Tahsilat iptal edilecek',
+      title: t('Tahsilat iptal edilecek'),
       message:
-        'Kayıt silinmez; kim tarafından ve ne zaman iptal edildiği saklanır. İptal edilen tahsilat toplamlardan düşer.',
-      label: 'İptal nedeni (isteğe bağlı)',
-      placeholder: 'Ör. Yanlış tutar girildi',
+        t('Kayıt silinmez; kim tarafından ve ne zaman iptal edildiği saklanır. İptal edilen tahsilat toplamlardan düşer.'),
+      label: t('İptal nedeni (isteğe bağlı)'),
+      placeholder: t('Ör. Yanlış tutar girildi'),
       multiline: true,
-      confirmText: 'Tahsilatı İptal Et',
+      confirmText: t('Tahsilatı İptal Et'),
       tone: 'danger'
     })
 
@@ -1628,7 +1629,7 @@ function Payments({
         reason
       )
 
-      notify.success('Tahsilat iptal edildi.')
+      notify.success(t('Tahsilat iptal edildi.'))
 
       const updatedPayments = payments.filter(
         (item) =>
@@ -1672,7 +1673,7 @@ function Payments({
       notify(
         error instanceof Error
           ? error.message
-          : 'Tahsilat iptal edilemedi.'
+          : t('Tahsilat iptal edilemedi.')
       )
     } finally {
       setDeletingPaymentId(null)
@@ -1739,19 +1740,18 @@ function Payments({
       <section className="page-card">
         <div>
           <span className="page-badge">
-            Tahsilat Yönetimi
+            {t('Tahsilat Yönetimi')}
           </span>
-          <h1>Öğrenci Tahsilatları</h1>
+          <h1>{t('Öğrenci Tahsilatları')}</h1>
           <p>
-            Öğrenci ödemelerini kaydedin, bu ay alınan
-            tahsilatları ve tüm ödeme hareketlerini görüntüleyin.
+            {t('Öğrenci ödemelerini kaydedin, bu ay alınan tahsilatları ve tüm ödeme hareketlerini görüntüleyin.')}
           </p>
         </div>
       </section>
 
       <section className="payment-metric-grid">
         <div className="payment-metric-card blue">
-          <span>Bu Dönem Beklenen</span>
+          <span>{t('Bu Dönem Beklenen')}</span>
           <h3>
             {renderPackageCurrency(
               selectedPackagePrice
@@ -1760,7 +1760,7 @@ function Payments({
         </div>
 
         <div className="payment-metric-card green">
-          <span>Bu Dönem Tahsil Edilen</span>
+          <span>{t('Bu Dönem Tahsil Edilen')}</span>
           <h3>
             {renderPackageCurrency(
               selectedCollectedAmount
@@ -1769,7 +1769,7 @@ function Payments({
         </div>
 
         <div className="payment-metric-card red">
-          <span>Bu Dönem Kalan</span>
+          <span>{t('Bu Dönem Kalan')}</span>
           <h3>
             {renderPackageCurrency(
               selectedRemainingDebt
@@ -1778,7 +1778,7 @@ function Payments({
         </div>
 
         <div className="payment-metric-card gray">
-          <span>Kritik Gecikme</span>
+          <span>{t('Kritik Gecikme')}</span>
           <h3>
             {renderPackageCount(
               selectedPackageRecord
@@ -1794,10 +1794,9 @@ function Payments({
 
       <section className="payment-form-card">
         <div className="payment-form-heading">
-          <h2>Yeni Tahsilat Kaydı</h2>
+          <h2>{t('Yeni Tahsilat Kaydı')}</h2>
           <p>
-            Tahsilatı öğrencinin açık olan aylık
-            ödeme dönemine kaydedin.
+            {t('Tahsilatı öğrencinin açık olan aylık ödeme dönemine kaydedin.')}
           </p>
         </div>
 
@@ -1805,7 +1804,7 @@ function Payments({
           <div className="form-grid">
             <div className="form-group">
               <label>
-                Öğrenci <RequiredStar />
+                {t('Öğrenci')}{' '}<RequiredStar />
               </label>
 <div
                 className="schedule-student-filter-group payment-student-search"
@@ -1843,7 +1842,7 @@ function Payments({
                         setShowStudentResults(true)
                       }
                     }}
-                    placeholder="Ad veya TC yazarak ara"
+                    placeholder={t('Ad veya TC yazarak ara')}
                     autoComplete="off"
                     role="combobox"
                     aria-expanded={showStudentResults}
@@ -1864,7 +1863,7 @@ function Payments({
                           }
                         })
                       }}
-                      aria-label="Seçili öğrenciyi temizle"
+                      aria-label={t('Seçili öğrenciyi temizle')}
                     >
                       ×
                     </button>
@@ -1910,7 +1909,7 @@ function Payments({
                       ))
                     ) : (
                       <div className="schedule-student-search-empty">
-                        Eşleşen aktif öğrenci bulunamadı.
+                        {t('Eşleşen aktif öğrenci bulunamadı.')}
                       </div>
                     )}
                   </div>
@@ -1920,7 +1919,7 @@ function Payments({
 
             <div className="form-group">
               <label>
-                Öğrenci Paketi <RequiredStar />
+                {t('Öğrenci Paketi')}{' '}<RequiredStar />
               </label>
               <select
                 name="studentPackageId"
@@ -1931,7 +1930,7 @@ function Payments({
                 disabled={!paymentForm.studentId}
               >
                 <option value="">
-                  Paket seçiniz
+                  {t('Paket seçiniz')}
                 </option>
                 {selectedStudentPackages.map(
                   (packageItem) => (
@@ -1960,7 +1959,7 @@ function Payments({
                 className="finance-empty-warning"
                 role="status"
               >
-                Seçilen paketin tahsilat bilgileri yükleniyor...
+                {t('Seçilen paketin tahsilat bilgileri yükleniyor...')}
               </div>
             )}
 
@@ -1978,18 +1977,18 @@ function Payments({
             <div className="selected-payment-package">
               <div className="selected-package-heading">
                 <div>
-                  <span>Seçilen Öğrenci Paketi</span>
+                  <span>{t('Seçilen Öğrenci Paketi')}</span>
                   <h3>
                     {selectedPackageRecord.packageName}
                   </h3>
                   <p>
                     {selectedPackageRecord.teacher ||
-                      'Öğretmen belirtilmemiş'}
+                      t('Öğretmen belirtilmemiş')}
                     {' · '}
                     {formatPeriod(
                       selectedPackageRecord.period
                     )}
-                    {' · Son ödeme: '}
+                    {t(' · Son ödeme: ')}
                     {formatDate(
                       selectedPackageRecord.dueDate
                     )}
@@ -2005,19 +2004,19 @@ function Payments({
 
               <div className="selected-package-finance-grid">
                 <div className="selected-package-finance-item">
-                  <small>Aylık Ücret</small>
+                  <small>{t('Aylık Ücret')}</small>
                   <strong>
                     ₺{formatPrice(selectedPackagePrice)}
                   </strong>
                 </div>
                 <div className="selected-package-finance-item">
-                  <small>Bu Dönem Ödenen</small>
+                  <small>{t('Bu Dönem Ödenen')}</small>
                   <strong>
                     ₺{formatPrice(selectedCollectedAmount)}
                   </strong>
                 </div>
                 <div className="selected-package-finance-item remaining">
-                  <small>Bu Dönem Kalan</small>
+                  <small>{t('Bu Dönem Kalan')}</small>
                   <strong>
                     ₺{formatPrice(selectedRemainingDebt)}
                   </strong>
@@ -2033,14 +2032,14 @@ function Payments({
           <div className="form-grid payment-entry-grid">
             <div className="form-group">
               <label>
-                Alınan Tutar <RequiredStar />
+                {t('Alınan Tutar')}{' '}<RequiredStar />
               </label>
               <input
                 type="number"
                 name="amount"
                 value={paymentForm.amount}
                 onChange={handlePaymentChange}
-                placeholder="Örn: 2000"
+                placeholder={t('Örn: 2000')}
                 min="0.01"
                 max={
                   selectedRemainingDebt > 0
@@ -2053,7 +2052,7 @@ function Payments({
               {selectedPackageRecord &&
                 enteredAmount > 0 && (
                   <small className="payment-field-help">
-                    Bu işlemden sonra dönem borcu:
+                    {t('Bu işlemden sonra dönem borcu:')}
                     {' ₺'}
                     {formatPrice(
                       remainingAfterPayment
@@ -2064,7 +2063,7 @@ function Payments({
 
             <div className="form-group">
               <label>
-                Tahsilat Tarihi <RequiredStar />
+                {t('Tahsilat Tarihi')}{' '}<RequiredStar />
               </label>
               <input
                 type="date"
@@ -2076,46 +2075,46 @@ function Payments({
 
             <div className="form-group">
               <label>
-                Ödeme Yöntemi <RequiredStar />
+                {t('Ödeme Yöntemi')}{' '}<RequiredStar />
               </label>
               <select
                 name="paymentMethod"
                 value={paymentForm.paymentMethod}
                 onChange={handlePaymentChange}
               >
-                <option value="">Seçiniz</option>
-                <option value="Nakit">Nakit</option>
+                <option value="">{t('Seçiniz')}</option>
+                <option value="Nakit">{t('Nakit')}</option>
                 <option value="Havale / EFT">
-                  Havale / EFT
+                  {t('Havale / EFT')}
                 </option>
                 <option value="Kredi Kartı">
-                  Kredi Kartı
+                  {t('Kredi Kartı')}
                 </option>
                 <option value="Banka Kartı">
-                  Banka Kartı
+                  {t('Banka Kartı')}
                 </option>
               </select>
             </div>
 
             <div className="form-group">
-              <label>İşlem / Dekont Numarası</label>
+              <label>{t('İşlem / Dekont Numarası')}</label>
               <input
                 name="referenceNumber"
                 value={
                   paymentForm.referenceNumber
                 }
                 onChange={handlePaymentChange}
-                placeholder="İsteğe bağlı"
+                placeholder={t('İsteğe bağlı')}
               />
             </div>
 
             <div className="form-group full-width">
-              <label>Not</label>
+              <label>{t('Not')}</label>
               <textarea
                 name="note"
                 value={paymentForm.note}
                 onChange={handlePaymentChange}
-                placeholder="Tahsilat ile ilgili açıklama"
+                placeholder={t('Tahsilat ile ilgili açıklama')}
               />
             </div>
           </div>
@@ -2130,8 +2129,8 @@ function Payments({
               }
             >
               {isSavingPayment
-                ? 'Kaydediliyor...'
-                : 'Tahsilatı Kaydet'}
+                ? t('Kaydediliyor...')
+                : t('Tahsilatı Kaydet')}
             </button>
           </div>
         </form>
@@ -2142,10 +2141,9 @@ function Payments({
         <section className="lesson-table-card settlement-list-card">
           <div className="settlement-list-heading">
             <div>
-              <h2>Ayrılan Öğrenci Hesapları</h2>
+              <h2>{t('Ayrılan Öğrenci Hesapları')}</h2>
               <p>
-                Pasife alınan öğrencilerden kalan alacaklar ve
-                yapılacak iadeler. Kapanmadan öğrenci silinemez.
+                {t('Pasife alınan öğrencilerden kalan alacaklar ve yapılacak iadeler. Kapanmadan öğrenci silinemez.')}
               </p>
             </div>
           </div>
@@ -2153,19 +2151,19 @@ function Payments({
           {settlementsQuery.isError ? (
             <p className="settlement-list-error">
               {settlementsQuery.error?.message ||
-                'Ayrılan öğrenci hesapları alınamadı.'}
+                t('Ayrılan öğrenci hesapları alınamadı.')}
             </p>
           ) : (
             <div className="settlement-table-wrap">
               <table className="settlement-table">
                 <thead>
                   <tr>
-                    <th>Öğrenci</th>
-                    <th>Paket</th>
-                    <th>Alınması Gereken</th>
-                    <th>Ödenen</th>
-                    <th>Durum</th>
-                    <th aria-label="İşlemler" />
+                    <th>{t('Öğrenci')}</th>
+                    <th>{t('Paket')}</th>
+                    <th>{t('Alınması Gereken')}</th>
+                    <th>{t('Ödenen')}</th>
+                    <th>{t('Durum')}</th>
+                    <th aria-label={t('İşlemler')} />
                   </tr>
                 </thead>
                 <tbody>
@@ -2182,7 +2180,7 @@ function Payments({
                           <strong>{settlement.studentName}</strong>
                           {settlement.settledAt && (
                             <small>
-                              Ayrılış: {formatDate(settlement.settledAt)}
+                              {t('Ayrılış: {0}', formatDate(settlement.settledAt))}
                             </small>
                           )}
                         </td>
@@ -2201,8 +2199,8 @@ function Payments({
                             }`}
                           >
                             {isReceivable
-                              ? `Alacak ₺${formatPrice(settlement.balance)}`
-                              : `İade ₺${formatPrice(-settlement.balance)}`}
+                              ? t('Alacak ₺{0}', formatPrice(settlement.balance))
+                              : t('İade ₺{0}', formatPrice(-settlement.balance))}
                           </span>
                         </td>
                         <td>
@@ -2217,7 +2215,7 @@ function Payments({
                                   }
                                   disabled={isBusy}
                                 >
-                                  Tahsil Et
+                                  {t('Tahsil Et')}
                                 </button>
                                 <button
                                   type="button"
@@ -2230,7 +2228,7 @@ function Payments({
                                   }
                                   disabled={isBusy}
                                 >
-                                  Alacaktan Vazgeç
+                                  {t('Alacaktan Vazgeç')}
                                 </button>
                               </>
                             ) : (
@@ -2245,7 +2243,7 @@ function Payments({
                                 }
                                 disabled={isBusy}
                               >
-                                İade Yapıldı
+                                {t('İade Yapıldı')}
                               </button>
                             )}
                           </div>
@@ -2281,13 +2279,13 @@ function Payments({
           >
             <div className="payment-edit-modal-heading">
               <div>
-                <span>Kalan Alacak Tahsilatı</span>
+                <span>{t('Kalan Alacak Tahsilatı')}</span>
                 <h2 id="settlement-payment-title">
                   {settlementPayment.settlement.studentName}
                 </h2>
                 <p>
                   {settlementPayment.settlement.packageName}
-                  {' · Kalan alacak ₺'}
+                  {t(' · Kalan alacak ₺')}
                   {formatPrice(
                     settlementPayment.settlement.balance
                   )}
@@ -2299,7 +2297,7 @@ function Payments({
                 className="payment-modal-close-button"
                 onClick={() => setSettlementPayment(null)}
                 disabled={settlementPayment.saving}
-                aria-label="Pencereyi kapat"
+                aria-label={t('Pencereyi kapat')}
               >
                 ×
               </button>
@@ -2308,7 +2306,7 @@ function Payments({
             <div className="payment-edit-modal-grid">
               <div className="form-group">
                 <label>
-                  Alınan Tutar <RequiredStar />
+                  {t('Alınan Tutar')}{' '}<RequiredStar />
                 </label>
                 <input
                   type="number"
@@ -2322,7 +2320,7 @@ function Payments({
 
               <div className="form-group">
                 <label>
-                  Tahsilat Tarihi <RequiredStar />
+                  {t('Tahsilat Tarihi')}{' '}<RequiredStar />
                 </label>
                 <input
                   type="date"
@@ -2334,33 +2332,33 @@ function Payments({
 
               <div className="form-group">
                 <label>
-                  Ödeme Yöntemi <RequiredStar />
+                  {t('Ödeme Yöntemi')}{' '}<RequiredStar />
                 </label>
                 <select
                   name="paymentMethod"
                   value={settlementPayment.paymentMethod}
                   onChange={updateSettlementPaymentField}
                 >
-                  <option value="">Seçiniz</option>
-                  <option value="Nakit">Nakit</option>
-                  <option value="Havale / EFT">Havale / EFT</option>
-                  <option value="Kredi Kartı">Kredi Kartı</option>
-                  <option value="Banka Kartı">Banka Kartı</option>
+                  <option value="">{t('Seçiniz')}</option>
+                  <option value="Nakit">{t('Nakit')}</option>
+                  <option value="Havale / EFT">{t('Havale / EFT')}</option>
+                  <option value="Kredi Kartı">{t('Kredi Kartı')}</option>
+                  <option value="Banka Kartı">{t('Banka Kartı')}</option>
                 </select>
               </div>
 
               <div className="form-group">
-                <label>Dekont / İşlem Numarası</label>
+                <label>{t('Dekont / İşlem Numarası')}</label>
                 <input
                   name="referenceNumber"
                   value={settlementPayment.referenceNumber}
                   onChange={updateSettlementPaymentField}
-                  placeholder="İsteğe bağlı"
+                  placeholder={t('İsteğe bağlı')}
                 />
               </div>
 
               <div className="form-group full-width">
-                <label>Not</label>
+                <label>{t('Not')}</label>
                 <textarea
                   name="note"
                   value={settlementPayment.note}
@@ -2376,7 +2374,7 @@ function Payments({
                 onClick={() => setSettlementPayment(null)}
                 disabled={settlementPayment.saving}
               >
-                İptal
+                {tc('düğme', 'İptal')}
               </button>
 
               <button
@@ -2386,8 +2384,8 @@ function Payments({
                 disabled={settlementPayment.saving}
               >
                 {settlementPayment.saving
-                  ? 'Kaydediliyor...'
-                  : 'Tahsilatı Kaydet'}
+                  ? t('Kaydediliyor...')
+                  : t('Tahsilatı Kaydet')}
               </button>
             </div>
           </div>
@@ -2399,10 +2397,9 @@ function Payments({
           <section className="lesson-table-card payment-list-card">
             <div className="table-head payment-list-head">
               <div>
-                <h2>Bugünkü Tahsilatlar</h2>
+                <h2>{t('Bugünkü Tahsilatlar')}</h2>
                 <p className="recent-records-note">
-                  Bugün alınan tahsilatlar. Diğer tüm tahsilatlar
-                  için Raporlar sayfasını kullanın.
+                  {t('Bugün alınan tahsilatlar. Diğer tüm tahsilatlar için Raporlar sayfasını kullanın.')}
                 </p>
               </div>
 
@@ -2418,13 +2415,13 @@ function Payments({
               <table className="lesson-table payment-table payment-movements-table">
                 <thead>
                   <tr>
-                    <th>Öğrenci</th>
-                    <th>Paket / Dönem</th>
-                    <th>Ödeme Özeti</th>
-                    <th>Tahsilat Tarihi</th>
-                    <th>Ödeme Yöntemi</th>
-                    <th>Durum</th>
-                    <th>İşlem</th>
+                    <th>{t('Öğrenci')}</th>
+                    <th>{t('Paket / Dönem')}</th>
+                    <th>{t('Ödeme Özeti')}</th>
+                    <th>{t('Tahsilat Tarihi')}</th>
+                    <th>{t('Ödeme Yöntemi')}</th>
+                    <th>{t('Durum')}</th>
+                    <th>{t('İşlem')}</th>
                   </tr>
                 </thead>
 
@@ -2435,7 +2432,7 @@ function Payments({
                         colSpan="7"
                         className="empty-table"
                       >
-                        Tahsilat hareketleri yükleniyor...
+                        {t('Tahsilat hareketleri yükleniyor...')}
                       </td>
                     </tr>
                   ) : movementError ? (
@@ -2453,8 +2450,7 @@ function Payments({
                         colSpan="7"
                         className="empty-table"
                       >
-                        Henüz tahsilat hareketi
-                        bulunmamaktadır.
+                        {t('Henüz tahsilat hareketi bulunmamaktadır.')}
                       </td>
                     </tr>
                   ) : (
@@ -2463,11 +2459,11 @@ function Payments({
                         payment.collectionStatus ===
                         'Tamamlandı'
                           ? {
-                              label: 'Tamamlandı',
+                              label: t('Tamamlandı'),
                               className: 'paid'
                             }
                           : {
-                              label: 'Kısmi Ödeme',
+                              label: t('Kısmi Ödeme'),
                               className: 'partial'
                             }
 
@@ -2491,7 +2487,7 @@ function Payments({
                           <td>
                             <div className="payment-amount-summary">
                               <span>
-                                <small>Beklenen</small>
+                                <small>{t('Beklenen')}</small>
                                 <strong>
                                   ₺{formatPrice(
                                     payment.packagePrice
@@ -2500,7 +2496,7 @@ function Payments({
                               </span>
 
                               <span>
-                                <small>Alınan</small>
+                                <small>{t('Alınan')}</small>
                                 <strong>
                                   ₺{formatPrice(
                                     getPaymentAmount(payment)
@@ -2509,7 +2505,7 @@ function Payments({
                               </span>
 
                               <span>
-                                <small>Güncel Kalan</small>
+                                <small>{t('Güncel Kalan')}</small>
                                 <strong>
                                   ₺{formatPrice(
                                     payment.remainingAmount
@@ -2526,7 +2522,7 @@ function Payments({
                           </td>
 
                           <td>
-                            {payment.paymentMethod || '-'}
+                            {t(payment.paymentMethod) || '-'}
                           </td>
 
                           <td>
@@ -2547,8 +2543,8 @@ function Payments({
                               >
                                 {String(expandedPaymentId) ===
                                 String(payment.id)
-                                  ? 'Kapat'
-                                  : 'Detay'}
+                                  ? t('Kapat')
+                                  : t('Detay')}
                               </button>
 
                               <button
@@ -2558,7 +2554,7 @@ function Payments({
                                   startEditPayment(payment)
                                 }
                               >
-                                Düzenle
+                                {t('Düzenle')}
                               </button>
 
                               <button
@@ -2574,8 +2570,8 @@ function Payments({
                               >
                                 {String(deletingPaymentId) ===
                                 String(payment.id)
-                                  ? 'İptal ediliyor...'
-                                  : 'İptal Et'}
+                                  ? t('İptal ediliyor...')
+                                  : t('İptal Et')}
                               </button>
                             </div>
                           </td>
@@ -2587,35 +2583,35 @@ function Payments({
                             <td colSpan="7">
                               <div className="payment-detail-panel">
                                 <div>
-                                  <small>Dekont / İşlem No</small>
+                                  <small>{t('Dekont / İşlem No')}</small>
                                   <strong>
                                     {payment.referenceNumber || '-'}
                                   </strong>
                                 </div>
 
                                 <div>
-                                  <small>Öğretmen</small>
+                                  <small>{t('Öğretmen')}</small>
                                   <strong>
                                     {payment.teacherName || '-'}
                                   </strong>
                                 </div>
 
                                 <div>
-                                  <small>Oluşturulma</small>
+                                  <small>{t('Oluşturulma')}</small>
                                   <strong>
                                     {formatDateTime(payment.createdAt)}
                                   </strong>
                                 </div>
 
                                 <div>
-                                  <small>Son Güncelleme</small>
+                                  <small>{t('Son Güncelleme')}</small>
                                   <strong>
                                     {formatDateTime(payment.updatedAt)}
                                   </strong>
                                 </div>
 
                                 <div className="payment-detail-note">
-                                  <small>Not</small>
+                                  <small>{t('Not')}</small>
                                   <strong>
                                     {payment.note || '-'}
                                   </strong>
@@ -2655,7 +2651,7 @@ function Payments({
           >
             <div className="payment-edit-modal-heading">
               <div>
-                <span>Tahsilat Düzenle</span>
+                <span>{t('Tahsilat Düzenle')}</span>
                 <h2 id="payment-edit-title">
                   {editingPayment.studentName}
                 </h2>
@@ -2672,7 +2668,7 @@ function Payments({
                 type="button"
                 className="payment-modal-close-button"
                 onClick={cancelEditPayment}
-                aria-label="Düzenleme penceresini kapat"
+                aria-label={t('Düzenleme penceresini kapat')}
               >
                 ×
               </button>
@@ -2680,7 +2676,7 @@ function Payments({
 
             <div className="payment-edit-modal-grid">
               <div className="form-group">
-                <label>Alınan Tutar</label>
+                <label>{t('Alınan Tutar')}</label>
                 <input
                   type="number"
                   name="amount"
@@ -2692,7 +2688,7 @@ function Payments({
               </div>
 
               <div className="form-group">
-                <label>Tahsilat Tarihi</label>
+                <label>{t('Tahsilat Tarihi')}</label>
                 <input
                   type="date"
                   name="paymentDate"
@@ -2702,37 +2698,37 @@ function Payments({
               </div>
 
               <div className="form-group">
-                <label>Ödeme Yöntemi</label>
+                <label>{t('Ödeme Yöntemi')}</label>
                 <select
                   name="paymentMethod"
                   value={editForm.paymentMethod}
                   onChange={handleEditChange}
                 >
-                  <option value="">Seçiniz</option>
-                  <option value="Nakit">Nakit</option>
-                  <option value="Havale / EFT">Havale / EFT</option>
-                  <option value="Kredi Kartı">Kredi Kartı</option>
-                  <option value="Banka Kartı">Banka Kartı</option>
+                  <option value="">{t('Seçiniz')}</option>
+                  <option value="Nakit">{t('Nakit')}</option>
+                  <option value="Havale / EFT">{t('Havale / EFT')}</option>
+                  <option value="Kredi Kartı">{t('Kredi Kartı')}</option>
+                  <option value="Banka Kartı">{t('Banka Kartı')}</option>
                 </select>
               </div>
 
               <div className="form-group">
-                <label>Dekont / İşlem Numarası</label>
+                <label>{t('Dekont / İşlem Numarası')}</label>
                 <input
                   name="referenceNumber"
                   value={editForm.referenceNumber}
                   onChange={handleEditChange}
-                  placeholder="İsteğe bağlı"
+                  placeholder={t('İsteğe bağlı')}
                 />
               </div>
 
               <div className="form-group full-width">
-                <label>Not</label>
+                <label>{t('Not')}</label>
                 <textarea
                   name="note"
                   value={editForm.note}
                   onChange={handleEditChange}
-                  placeholder="Tahsilatla ilgili açıklama"
+                  placeholder={t('Tahsilatla ilgili açıklama')}
                 />
               </div>
             </div>
@@ -2743,7 +2739,7 @@ function Payments({
                 className="cancel-button"
                 onClick={cancelEditPayment}
               >
-                İptal
+                {tc('düğme', 'İptal')}
               </button>
 
               <button
@@ -2759,8 +2755,8 @@ function Payments({
               >
                 {String(updatingPaymentId) ===
                 String(editingPayment.id)
-                  ? 'Kaydediliyor...'
-                  : 'Değişiklikleri Kaydet'}
+                  ? t('Kaydediliyor...')
+                  : t('Değişiklikleri Kaydet')}
               </button>
             </div>
           </div>

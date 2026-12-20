@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { t } from '../i18n'
 
 const normalizeText = (value) =>
   String(value ?? '').trim()
@@ -35,7 +36,7 @@ async function invokeManageUser(body) {
     !accessToken
   ) {
     throw new Error(
-      'Oturum doğrulanamadı. Lütfen çıkış yapıp tekrar giriş yapınız.'
+      t('Oturum doğrulanamadı. Lütfen çıkış yapıp tekrar giriş yapınız.')
     )
   }
 
@@ -55,13 +56,13 @@ async function invokeManageUser(body) {
 
   if (!supabaseUrl) {
     throw new Error(
-      'Supabase bağlantı adresi bulunamadı.'
+      t('Supabase bağlantı adresi bulunamadı.')
     )
   }
 
   if (!supabaseAnonKey) {
     throw new Error(
-      'Supabase publishable anahtarı bulunamadı.'
+      t('Supabase publishable anahtarı bulunamadı.')
     )
   }
 
@@ -96,7 +97,7 @@ async function invokeManageUser(body) {
     )
 
     throw new Error(
-      'Kullanıcı yönetimi servisine ulaşılamadı.'
+      t('Kullanıcı yönetimi servisine ulaşılamadı.')
     )
   }
 
@@ -133,7 +134,7 @@ async function invokeManageUser(body) {
       result?.error ||
       result?.message ||
       responseText ||
-      `Kullanıcı yönetimi işlemi başarısız oldu (HTTP ${response.status}).`
+      t('Kullanıcı yönetimi işlemi başarısız oldu (HTTP {0}).', response.status)
     )
   }
 
@@ -152,7 +153,7 @@ async function invokeManageUser(body) {
       result?.error ||
       result?.message ||
       responseText ||
-      `Sunucu beklenmeyen bir yanıt döndürdü (HTTP ${response.status}).`
+      t('Sunucu beklenmeyen bir yanıt döndürdü (HTTP {0}).', response.status)
     )
   }
 
@@ -186,13 +187,13 @@ export async function getManagedUsers() {
 
   if (profileResult.error) {
     throw new Error(
-      `Kullanıcı profilleri alınamadı: ${profileResult.error.message}`
+      t('Kullanıcı profilleri alınamadı: {0}', profileResult.error.message)
     )
   }
 
   if (roleResult.error) {
     throw new Error(
-      `Kullanıcı rolleri alınamadı: ${roleResult.error.message}`
+      t('Kullanıcı rolleri alınamadı: {0}', roleResult.error.message)
     )
   }
 
@@ -294,7 +295,7 @@ export async function setPanelUserRole(
 
   if (!cleanUserId) {
     throw new Error(
-      'Kullanıcı kimliği bulunamadı.'
+      t('Kullanıcı kimliği bulunamadı.')
     )
   }
 
@@ -303,7 +304,7 @@ export async function setPanelUserRole(
     cleanRole !== 'staff'
   ) {
     throw new Error(
-      'Geçersiz kullanıcı rolü.'
+      t('Geçersiz kullanıcı rolü.')
     )
   }
 
@@ -324,7 +325,7 @@ export async function setPanelUserRole(
   if (error) {
     throw new Error(
       error.message ||
-        'Kullanıcı rolü güncellenemedi.'
+        t('Kullanıcı rolü güncellenemedi.')
     )
   }
 
@@ -332,8 +333,8 @@ export async function setPanelUserRole(
     success: true,
     message:
       cleanRole === 'admin'
-        ? 'Kullanıcı admin yapıldı.'
-        : 'Kullanıcı personel yapıldı.',
+        ? t('Kullanıcı admin yapıldı.')
+        : t('Kullanıcı personel yapıldı.'),
     result:
       data?.[0] || null
   }
@@ -348,7 +349,7 @@ export async function deletePanelUser(
 
   if (!cleanUserId) {
     throw new Error(
-      'Kullanıcı kimliği bulunamadı.'
+      t('Kullanıcı kimliği bulunamadı.')
     )
   }
 

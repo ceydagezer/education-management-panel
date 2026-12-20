@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { t } from '../i18n'
 
 const lessonGroupSelect = `
   id,
@@ -108,13 +109,13 @@ function validateLessonGroupInput(
 
   if (!name) {
     throw new Error(
-      'Grup adı girilmelidir.'
+      t('Grup adı girilmelidir.')
     )
   }
 
   if (!specialtyId) {
     throw new Error(
-      'Grubun branşı seçilmelidir.'
+      t('Grubun branşı seçilmelidir.')
     )
   }
 
@@ -154,7 +155,7 @@ export async function getLessonGroups({
 
   if (error) {
     throw new Error(
-      `Ders grupları alınamadı: ${error.message}`
+      t('Ders grupları alınamadı: {0}', error.message)
     )
   }
 
@@ -224,7 +225,7 @@ export async function searchLessonGroupStudents(
 
   if (error) {
     throw new Error(
-      `Öğrenci araması yapılamadı: ${error.message}`
+      t('Öğrenci araması yapılamadı: {0}', error.message)
     )
   }
 
@@ -298,7 +299,7 @@ export async function getLessonGroupStudentPackages(
 
   if (error) {
     throw new Error(
-      `Öğrenci paketleri alınamadı: ${error.message}`
+      t('Öğrenci paketleri alınamadı: {0}', error.message)
     )
   }
 
@@ -349,7 +350,7 @@ export async function createLessonGroup(
 
   if (error) {
     throw new Error(
-      `Ders grubu kaydedilemedi: ${error.message}`
+      t('Ders grubu kaydedilemedi: {0}', error.message)
     )
   }
 
@@ -368,7 +369,7 @@ export async function updateLessonGroup(
 
   if (!cleanGroupId) {
     throw new Error(
-      'Ders grubu kimliği bulunamadı.'
+      t('Ders grubu kimliği bulunamadı.')
     )
   }
 
@@ -388,7 +389,7 @@ export async function updateLessonGroup(
 
   if (currentGroupError || !currentGroup) {
     throw new Error(
-      'Ders grubu bulunamadı.'
+      t('Ders grubu bulunamadı.')
     )
   }
 
@@ -406,13 +407,13 @@ export async function updateLessonGroup(
 
   if (memberCountError) {
     throw new Error(
-      `Grup öğrencileri kontrol edilemedi: ${memberCountError.message}`
+      t('Grup öğrencileri kontrol edilemedi: {0}', memberCountError.message)
     )
   }
 
   if (row.capacity < (activeMemberCount || 0)) {
     throw new Error(
-      `Kontenjan, gruptaki öğrenci sayısından (${activeMemberCount}) az olamaz.`
+      t('Kontenjan, gruptaki öğrenci sayısından ({0}) az olamaz.', activeMemberCount)
     )
   }
 
@@ -422,7 +423,7 @@ export async function updateLessonGroup(
       String(row.specialty_id)
   ) {
     throw new Error(
-      'Grupta öğrenci varken branş değiştirilemez. Önce öğrencileri gruptan çıkarınız.'
+      t('Grupta öğrenci varken branş değiştirilemez. Önce öğrencileri gruptan çıkarınız.')
     )
   }
 
@@ -445,7 +446,7 @@ export async function updateLessonGroup(
 
   if (error) {
     throw new Error(
-      `Ders grubu güncellenemedi: ${error.message}`
+      t('Ders grubu güncellenemedi: {0}', error.message)
     )
   }
 
@@ -469,7 +470,7 @@ export async function deleteLessonGroup(
 
   if (!cleanGroupId) {
     throw new Error(
-      'Ders grubu kimliği bulunamadı.'
+      t('Ders grubu kimliği bulunamadı.')
     )
   }
 
@@ -486,13 +487,13 @@ export async function deleteLessonGroup(
 
   if (lessonPlanError) {
     throw new Error(
-      `Grubun ders planları kontrol edilemedi: ${lessonPlanError.message}`
+      t('Grubun ders planları kontrol edilemedi: {0}', lessonPlanError.message)
     )
   }
 
   if ((lessonPlanCount || 0) > 0) {
     const blockedError = new Error(
-      'Bu grubun ders programında kayıtlı dersleri var. Ders geçmişi korunması için grup silinemez; bunun yerine grubu pasif yapabilirsiniz.'
+      t('Bu grubun ders programında kayıtlı dersleri var. Ders geçmişi korunması için grup silinemez; bunun yerine grubu pasif yapabilirsiniz.')
     )
 
     blockedError.isBlocked = true
@@ -508,7 +509,7 @@ export async function deleteLessonGroup(
 
   if (error) {
     throw new Error(
-      `Ders grubu silinemedi: ${error.message}`
+      t('Ders grubu silinemedi: {0}', error.message)
     )
   }
 }
@@ -523,7 +524,7 @@ export async function setLessonGroupActive(
 
   if (!cleanGroupId) {
     throw new Error(
-      'Ders grubu kimliği bulunamadı.'
+      t('Ders grubu kimliği bulunamadı.')
     )
   }
 
@@ -547,7 +548,7 @@ export async function setLessonGroupActive(
 
   if (error) {
     throw new Error(
-      `Ders grubu durumu güncellenemedi: ${error.message}`
+      t('Ders grubu durumu güncellenemedi: {0}', error.message)
     )
   }
 
@@ -671,7 +672,7 @@ export async function getLessonGroupStudents(
 
   if (error) {
     throw new Error(
-      `Grup öğrencileri alınamadı: ${error.message}`
+      t('Grup öğrencileri alınamadı: {0}', error.message)
     )
   }
 
@@ -699,19 +700,19 @@ export async function addStudentToLessonGroup({
 
   if (!cleanGroupId) {
     throw new Error(
-      'Ders grubu seçilmelidir.'
+      t('Ders grubu seçilmelidir.')
     )
   }
 
   if (!cleanStudentId) {
     throw new Error(
-      'Öğrenci seçilmelidir.'
+      t('Öğrenci seçilmelidir.')
     )
   }
 
   if (!cleanStudentPackageId) {
     throw new Error(
-      'Öğrencinin paketi seçilmelidir.'
+      t('Öğrencinin paketi seçilmelidir.')
     )
   }
 
@@ -727,13 +728,13 @@ export async function addStudentToLessonGroup({
 
   if (packageError || !packageRecord) {
     throw new Error(
-      'Seçilen paket bu öğrenciye ait değildir.'
+      t('Seçilen paket bu öğrenciye ait değildir.')
     )
   }
 
   if (packageRecord.is_active === false) {
     throw new Error(
-      'Sonlandırılmış paket gruba bağlanamaz.'
+      t('Sonlandırılmış paket gruba bağlanamaz.')
     )
   }
 
@@ -749,7 +750,7 @@ export async function addStudentToLessonGroup({
 
   if (existingError) {
     throw new Error(
-      `Grup üyeliği kontrol edilemedi: ${existingError.message}`
+      t('Grup üyeliği kontrol edilemedi: {0}', existingError.message)
     )
   }
 
@@ -758,7 +759,7 @@ export async function addStudentToLessonGroup({
   if (existingRecord) {
     if (existingRecord.is_active !== false) {
       throw new Error(
-        'Bu öğrenci zaten gruba kayıtlıdır.'
+        t('Bu öğrenci zaten gruba kayıtlıdır.')
       )
     }
 
@@ -798,7 +799,7 @@ export async function addStudentToLessonGroup({
 
   if (error) {
     throw new Error(
-      `Öğrenci gruba eklenemedi: ${error.message}`
+      t('Öğrenci gruba eklenemedi: {0}', error.message)
     )
   }
 
@@ -816,7 +817,7 @@ export async function removeStudentFromLessonGroup(
 
   if (!cleanMembershipId) {
     throw new Error(
-      'Grup üyeliği bulunamadı.'
+      t('Grup üyeliği bulunamadı.')
     )
   }
 
@@ -838,7 +839,7 @@ export async function removeStudentFromLessonGroup(
 
   if (error) {
     throw new Error(
-      `Öğrenci gruptan çıkarılamadı: ${error.message}`
+      t('Öğrenci gruptan çıkarılamadı: {0}', error.message)
     )
   }
 

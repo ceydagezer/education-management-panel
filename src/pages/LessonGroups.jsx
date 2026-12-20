@@ -30,6 +30,7 @@ import {
   confirmDialog,
   notify
 } from '../lib/feedback'
+import { t, getLocale } from '../i18n'
 const normalizeText = (value) =>
   String(value || '')
     .toLocaleLowerCase('tr-TR')
@@ -37,7 +38,7 @@ const normalizeText = (value) =>
     .trim()
 
 const formatMoney = (value) =>
-  `₺${Number(value || 0).toLocaleString('tr-TR', {
+  `₺${Number(value || 0).toLocaleString(getLocale(), {
     maximumFractionDigits: 2
   })}`
 
@@ -219,7 +220,7 @@ function LessonGroups({
       ? (
           lessonGroupsQuery.error instanceof Error
             ? lessonGroupsQuery.error.message
-            : 'Ders grupları alınamadı.'
+            : t('Ders grupları alınamadı.')
         )
       : ''
 
@@ -253,7 +254,7 @@ function LessonGroups({
       ? (
           groupStudentsQuery.error instanceof Error
             ? groupStudentsQuery.error.message
-            : 'Grup öğrencileri alınamadı.'
+            : t('Grup öğrencileri alınamadı.')
         )
       : ''
 
@@ -354,7 +355,7 @@ function LessonGroups({
               setStudentSearchError(
                 searchError instanceof Error
                   ? searchError.message
-                  : 'Öğrenci araması yapılamadı.'
+                  : t('Öğrenci araması yapılamadı.')
               )
             }
           } finally {
@@ -414,7 +415,7 @@ function LessonGroups({
           setStudentPackagesError(
             packageError instanceof Error
               ? packageError.message
-              : 'Öğrenci paketleri alınamadı.'
+              : t('Öğrenci paketleri alınamadı.')
           )
         }
       } finally {
@@ -476,7 +477,7 @@ function LessonGroups({
 
     const confirmed =
       await confirmDialog(
-        `"${group.name}" grubunu kalıcı olarak silmek istediğinize emin misiniz? Gruptaki öğrenci bağlantıları da kaldırılır.`
+        t('"{0}" grubunu kalıcı olarak silmek istediğinize emin misiniz? Gruptaki öğrenci bağlantıları da kaldırılır.', group.name)
       )
 
     if (!confirmed) {
@@ -488,7 +489,7 @@ function LessonGroups({
     try {
       await deleteLessonGroup(group.id)
 
-      notify.success('Ders grubu silindi.')
+      notify.success(t('Ders grubu silindi.'))
 
       queryClient.setQueryData(
         LESSON_GROUPS_LIST_KEY,
@@ -516,7 +517,7 @@ function LessonGroups({
     } catch (deleteError) {
       if (deleteError?.isBlocked) {
         await alertDialog({
-          title: 'Grup silinemez',
+          title: t('Grup silinemez'),
           message: deleteError.message
         })
         return
@@ -530,7 +531,7 @@ function LessonGroups({
       notify(
         deleteError instanceof Error
           ? deleteError.message
-          : 'Ders grubu silinemedi.'
+          : t('Ders grubu silinemedi.')
       )
     } finally {
       setDeletingGroupId('')
@@ -554,7 +555,7 @@ function LessonGroups({
             form
           )
 
-        notify.success('Ders grubu güncellendi.')
+        notify.success(t('Ders grubu güncellendi.'))
 
         queryClient.setQueryData(
           LESSON_GROUPS_LIST_KEY,
@@ -571,7 +572,7 @@ function LessonGroups({
         const savedGroup =
           await createLessonGroup(form)
 
-        notify.success('Ders grubu kaydedildi.')
+        notify.success(t('Ders grubu kaydedildi.'))
 
         queryClient.setQueryData(
           LESSON_GROUPS_LIST_KEY,
@@ -593,7 +594,7 @@ function LessonGroups({
       notify(
         saveError instanceof Error
           ? saveError.message
-          : 'Ders grubu kaydedilemedi.'
+          : t('Ders grubu kaydedilemedi.')
       )
     } finally {
       setSaving(false)
@@ -610,7 +611,7 @@ function LessonGroups({
           !group.isActive
         )
 
-      notify.success(group.isActive ? 'Grup pasife alındı.' : 'Grup yeniden aktif edildi.')
+      notify.success(group.isActive ? t('Grup pasife alındı.') : t('Grup yeniden aktif edildi.'))
 
       queryClient.setQueryData(
         LESSON_GROUPS_LIST_KEY,
@@ -630,7 +631,7 @@ function LessonGroups({
       notify(
         statusError instanceof Error
           ? statusError.message
-          : 'Grup durumu güncellenemedi.'
+          : t('Grup durumu güncellenemedi.')
       )
     }
   }
@@ -670,13 +671,13 @@ function LessonGroups({
     }
 
     if (!selectedStudentId) {
-      notify('Öğrenci seçilmelidir.')
+      notify(t('Öğrenci seçilmelidir.'))
       return
     }
 
     if (!selectedStudentPackageId) {
       notify(
-        'Öğrencinin gruba uygun paketi seçilmelidir.'
+        t('Öğrencinin gruba uygun paketi seçilmelidir.')
       )
       return
     }
@@ -686,7 +687,7 @@ function LessonGroups({
       selectedGroup.capacity
     ) {
       notify(
-        'Grubun kontenjanı dolmuştur.'
+        t('Grubun kontenjanı dolmuştur.')
       )
       return
     }
@@ -704,7 +705,7 @@ function LessonGroups({
             selectedStudentPackageId
         })
 
-      notify.success('Öğrenci gruba eklendi.')
+      notify.success(t('Öğrenci gruba eklendi.'))
 
       queryClient.setQueryData(
         [
@@ -734,7 +735,7 @@ function LessonGroups({
       notify(
         addError instanceof Error
           ? addError.message
-          : 'Öğrenci gruba eklenemedi.'
+          : t('Öğrenci gruba eklenemedi.')
       )
     } finally {
       setAddingStudent(false)
@@ -746,7 +747,7 @@ function LessonGroups({
   ) => {
     const confirmed =
       await confirmDialog(
-        `${membership.studentName} adlı öğrenciyi gruptan çıkarmak istediğinize emin misiniz?`
+        t('{0} adlı öğrenciyi gruptan çıkarmak istediğinize emin misiniz?', membership.studentName)
       )
 
     if (!confirmed) {
@@ -762,7 +763,7 @@ function LessonGroups({
         membership.id
       )
 
-      notify.success('Öğrenci gruptan çıkarıldı.')
+      notify.success(t('Öğrenci gruptan çıkarıldı.'))
 
       queryClient.setQueryData(
         [
@@ -786,7 +787,7 @@ function LessonGroups({
       notify(
         removeError instanceof Error
           ? removeError.message
-          : 'Öğrenci gruptan çıkarılamadı.'
+          : t('Öğrenci gruptan çıkarılamadı.')
       )
     } finally {
       setRemovingMembershipId('')
@@ -798,15 +799,13 @@ function LessonGroups({
       <section className="page-card">
         <div>
           <span className="page-badge">
-            Grup Yönetimi
+            {t('Grup Yönetimi')}
           </span>
 
-          <h1>Ders Grupları</h1>
+          <h1>{t('Ders Grupları')}</h1>
 
           <p>
-            Kalıcı ders gruplarını oluşturun,
-            öğrencileri ve paket bağlantılarını
-            yönetin.
+            {t('Kalıcı ders gruplarını oluşturun, öğrencileri ve paket bağlantılarını yönetin.')}
           </p>
         </div>
       </section>
@@ -821,14 +820,14 @@ function LessonGroups({
           <div>
             <h2>
               {editingGroupId
-                ? 'Grubu Düzenle'
-                : 'Yeni Grup Oluştur'}
+                ? t('Grubu Düzenle')
+                : t('Yeni Grup Oluştur')}
             </h2>
 
             <p>
               {editingGroupId
-                ? 'Grup bilgilerini güncelleyip kaydedin.'
-                : 'Önce grubun temel bilgilerini kaydedin.'}
+                ? t('Grup bilgilerini güncelleyip kaydedin.')
+                : t('Önce grubun temel bilgilerini kaydedin.')}
             </p>
           </div>
         </div>
@@ -836,7 +835,7 @@ function LessonGroups({
         <form onSubmit={handleSubmit} autoComplete="off">
           <div className="lesson-group-form-grid">
             <div className="form-group">
-              <label>Grup Adı</label>
+              <label>{t('Grup Adı')}</label>
 
               <input
                 ref={nameInputRef}
@@ -844,13 +843,13 @@ function LessonGroups({
                 name="name"
                 value={form.name}
                 onChange={handleChange}
-                placeholder="Örn. Başlangıç Gitar Grubu"
+                placeholder={t('Örn. Başlangıç Gitar Grubu')}
                 required
               />
             </div>
 
             <div className="form-group">
-              <label>Branş</label>
+              <label>{t('Branş')}</label>
 
               <select
                 name="specialtyId"
@@ -859,7 +858,7 @@ function LessonGroups({
                 required
               >
                 <option value="">
-                  Branş seçiniz
+                  {t('Branş seçiniz')}
                 </option>
 
                 {specialties.map(
@@ -877,7 +876,7 @@ function LessonGroups({
 
             <div className="form-group">
               <label>
-                Varsayılan Öğretmen
+                {t('Varsayılan Öğretmen')}
               </label>
 
               <select
@@ -886,7 +885,7 @@ function LessonGroups({
                 onChange={handleChange}
               >
                 <option value="">
-                  Öğretmen seçilmedi
+                  {t('Öğretmen seçilmedi')}
                 </option>
 
                 {teachers
@@ -908,7 +907,7 @@ function LessonGroups({
 
             <div className="form-group">
               <label>
-                Varsayılan Süre
+                {t('Varsayılan Süre')}
               </label>
 
               <div className="lesson-group-number-field">
@@ -926,7 +925,7 @@ function LessonGroups({
             </div>
 
             <div className="form-group">
-              <label>Kontenjan</label>
+              <label>{t('Kontenjan')}</label>
 
               <input
                 autoComplete="off"
@@ -947,7 +946,7 @@ function LessonGroups({
                   checked={form.isActive}
                   onChange={handleChange}
                 />
-                <span>Aktif grup</span>
+                <span>{t('Aktif grup')}</span>
               </label>
             </div>
           </div>
@@ -960,8 +959,8 @@ function LessonGroups({
               disabled={saving}
             >
               {editingGroupId
-                ? 'Vazgeç'
-                : 'Temizle'}
+                ? t('Vazgeç')
+                : t('Temizle')}
             </button>
 
             <button
@@ -970,10 +969,10 @@ function LessonGroups({
               disabled={saving}
             >
               {saving
-                ? 'Kaydediliyor...'
+                ? t('Kaydediliyor...')
                 : editingGroupId
-                  ? 'Değişiklikleri Kaydet'
-                  : 'Grubu Kaydet'}
+                  ? t('Değişiklikleri Kaydet')
+                  : t('Grubu Kaydet')}
             </button>
           </div>
         </form>
@@ -982,22 +981,21 @@ function LessonGroups({
       <section className="lesson-table-card">
         <div className="table-head">
           <div>
-            <h2>Kayıtlı Gruplar</h2>
+            <h2>{t('Kayıtlı Gruplar')}</h2>
 
             <p>
-              Grup bilgileri ve öğrenci
-              kontenjanları.
+              {t('Grup bilgileri ve öğrenci kontenjanları.')}
             </p>
           </div>
 
           <span className="lesson-count">
-            {groups.length} grup
+            {t('{0} grup', groups.length)}
           </span>
         </div>
 
         {loading ? (
           <div className="lesson-group-empty">
-            Gruplar yükleniyor...
+            {t('Gruplar yükleniyor...')}
           </div>
         ) : error ? (
           <div className="lesson-group-empty">
@@ -1005,7 +1003,7 @@ function LessonGroups({
           </div>
         ) : groups.length === 0 ? (
           <div className="lesson-group-empty">
-            Henüz ders grubu oluşturulmadı.
+            {t('Henüz ders grubu oluşturulmadı.')}
           </div>
         ) : (
           <div className="lesson-group-table-wrap">
@@ -1013,25 +1011,25 @@ function LessonGroups({
               <thead>
                 <tr>
                   <th className="lesson-group-name-column">
-                    Grup Adı
+                    {t('Grup Adı')}
                   </th>
                   <th className="lesson-group-specialty-column">
-                    Branş
+                    {t('Branş')}
                   </th>
                   <th className="lesson-group-teacher-column">
-                    Varsayılan Öğretmen
+                    {t('Varsayılan Öğretmen')}
                   </th>
                   <th className="lesson-group-duration-column">
-                    Süre
+                    {t('Süre')}
                   </th>
                   <th className="lesson-group-capacity-column">
-                    Kontenjan
+                    {t('Kontenjan')}
                   </th>
                   <th className="lesson-group-status-column">
-                    Durum
+                    {t('Durum')}
                   </th>
                   <th className="lesson-group-actions-column">
-                    İşlem
+                    {t('İşlem')}
                   </th>
                 </tr>
               </thead>
@@ -1067,7 +1065,7 @@ function LessonGroups({
                         className="lesson-group-cell-text"
                         title={
                           group.defaultTeacherName ||
-                          'Atanmadı'
+                          t('Atanmadı')
                         }
                       >
                         {group.defaultTeacherName || '—'}
@@ -1076,7 +1074,7 @@ function LessonGroups({
 
                     <td className="lesson-group-duration-column">
                       <span className="lesson-group-duration-pill">
-                        {group.defaultDurationMinutes} dk
+                        {t('{0} dk', group.defaultDurationMinutes)}
                       </span>
                     </td>
 
@@ -1095,8 +1093,8 @@ function LessonGroups({
                         }`}
                       >
                         {group.isActive
-                          ? 'Aktif'
-                          : 'Pasif'}
+                          ? t('Aktif')
+                          : t('Pasif')}
                       </span>
                     </td>
 
@@ -1111,7 +1109,7 @@ function LessonGroups({
                             )
                           }
                         >
-                          Öğrencileri Yönet
+                          {t('Öğrencileri Yönet')}
                         </button>
 
                         <button
@@ -1124,8 +1122,8 @@ function LessonGroups({
                           }
                         >
                           {group.isActive
-                            ? 'Pasif Yap'
-                            : 'Aktif Yap'}
+                            ? t('Pasif Yap')
+                            : t('Aktif Yap')}
                         </button>
 
                         <button
@@ -1135,7 +1133,7 @@ function LessonGroups({
                             startEditGroup(group)
                           }
                         >
-                          Düzenle
+                          {t('Düzenle')}
                         </button>
 
                         <button
@@ -1149,8 +1147,8 @@ function LessonGroups({
                           }
                         >
                           {deletingGroupId === group.id
-                            ? 'Siliniyor...'
-                            : 'Sil'}
+                            ? t('Siliniyor...')
+                            : t('Sil')}
                         </button>
                       </div>
                     </td>
@@ -1181,7 +1179,7 @@ function LessonGroups({
             <div className="lesson-group-detail-head">
               <div>
                 <span className="lesson-group-detail-badge">
-                  Grup Detayı
+                  {t('Grup Detayı')}
                 </span>
 
                 <h2 id="lesson-group-detail-title">
@@ -1191,8 +1189,7 @@ function LessonGroups({
                 <p>
                   {selectedGroup.specialtyName}
                   {' · '}
-                  {groupStudents.length}/
-                  {selectedGroup.capacity} öğrenci
+                  {t('{0}/{1} öğrenci', groupStudents.length, selectedGroup.capacity)}
                 </p>
               </div>
 
@@ -1200,7 +1197,7 @@ function LessonGroups({
                 type="button"
                 className="lesson-group-detail-close"
                 onClick={() => setSelectedGroupId('')}
-                aria-label="Grup detayını kapat"
+                aria-label={t('Grup detayını kapat')}
               >
                 ×
               </button>
@@ -1208,28 +1205,28 @@ function LessonGroups({
 
             <div className="lesson-group-detail-summary">
               <div>
-                <span>Varsayılan öğretmen</span>
+                <span>{t('Varsayılan öğretmen')}</span>
                 <strong>
-                  {selectedGroup.defaultTeacherName || 'Atanmadı'}
+                  {selectedGroup.defaultTeacherName || t('Atanmadı')}
                 </strong>
               </div>
 
               <div>
-                <span>Ders süresi</span>
+                <span>{t('Ders süresi')}</span>
                 <strong>
-                  {selectedGroup.defaultDurationMinutes} dk
+                  {t('{0} dk', selectedGroup.defaultDurationMinutes)}
                 </strong>
               </div>
 
               <div>
-                <span>Kontenjan</span>
+                <span>{t('Kontenjan')}</span>
                 <strong>
                   {groupStudents.length}/{selectedGroup.capacity}
                 </strong>
               </div>
 
               <div>
-                <span>Paket ücretleri toplamı</span>
+                <span>{t('Paket ücretleri toplamı')}</span>
                 <strong>
                   {formatMoney(groupPackageTotal)}
                 </strong>
@@ -1240,18 +1237,18 @@ function LessonGroups({
               <section className="lesson-group-detail-section">
                 <div className="lesson-group-detail-section-head">
                   <div>
-                    <h3>Öğrenciler</h3>
-                    <p>Gruba kayıtlı öğrenciler ve paketleri.</p>
+                    <h3>{t('Öğrenciler')}</h3>
+                    <p>{t('Gruba kayıtlı öğrenciler ve paketleri.')}</p>
                   </div>
 
                   <span className="lesson-group-count-badge">
-                    {groupStudents.length} öğrenci
+                    {t('{0} öğrenci', groupStudents.length)}
                   </span>
                 </div>
 
                 {groupStudentsLoading ? (
                   <div className="lesson-group-empty">
-                    Grup öğrencileri yükleniyor...
+                    {t('Grup öğrencileri yükleniyor...')}
                   </div>
                 ) : groupStudentsError ? (
                   <div className="lesson-group-empty">
@@ -1259,7 +1256,7 @@ function LessonGroups({
                   </div>
                 ) : groupStudents.length === 0 ? (
                   <div className="lesson-group-empty compact">
-                    Bu gruba henüz öğrenci eklenmedi.
+                    {t('Bu gruba henüz öğrenci eklenmedi.')}
                   </div>
                 ) : (
                   <div className="lesson-group-member-list">
@@ -1277,7 +1274,7 @@ function LessonGroups({
                         <div className="lesson-group-member-info">
                           <strong>{membership.studentName}</strong>
                           <span>
-                            {membership.packageName || 'Paket bilgisi yok'}
+                            {membership.packageName || t('Paket bilgisi yok')}
                             {membership.packagePrice > 0 &&
                               ` · ${formatMoney(membership.packagePrice)}${
                                 membership.paymentPeriod
@@ -1287,7 +1284,7 @@ function LessonGroups({
                           </span>
                           <small>
                             {membership.studentTcNo
-                              ? `TC: ${membership.studentTcNo}`
+                              ? t('TC: {0}', membership.studentTcNo)
                               : membership.studentPhone || ''}
                           </small>
                         </div>
@@ -1299,8 +1296,8 @@ function LessonGroups({
                           disabled={removingMembershipId === membership.id}
                         >
                           {removingMembershipId === membership.id
-                            ? 'Çıkarılıyor...'
-                            : 'Gruptan Çıkar'}
+                            ? t('Çıkarılıyor...')
+                            : t('Gruptan Çıkar')}
                         </button>
                       </article>
                     ))}
@@ -1311,14 +1308,14 @@ function LessonGroups({
               <section className="lesson-group-detail-section add-student-section">
                 <div className="lesson-group-detail-section-head">
                   <div>
-                    <h3>Öğrenci Ekle</h3>
-                    <p>Ad veya TC ile öğrenciyi bulun.</p>
+                    <h3>{t('Öğrenci Ekle')}</h3>
+                    <p>{t('Ad veya TC ile öğrenciyi bulun.')}</p>
                   </div>
                 </div>
 
                 <div className="lesson-group-add-student">
                   <div className="lesson-group-search-area">
-                    <label>Öğrenci Ara</label>
+                    <label>{t('Öğrenci Ara')}</label>
 
                     <input
                       value={studentSearch}
@@ -1331,7 +1328,7 @@ function LessonGroups({
                         setStudentPackagesError('')
                         setSelectedStudentPackageId('')
                       }}
-                      placeholder="Ad veya TC ile ara"
+                      placeholder={t('Ad veya TC ile ara')}
                     />
 
                     {normalizedSearch.length >= 2 &&
@@ -1339,7 +1336,7 @@ function LessonGroups({
                       <div className="lesson-group-search-results">
                         {studentSearchLoading ? (
                           <div className="lesson-group-no-result">
-                            Öğrenciler aranıyor...
+                            {t('Öğrenciler aranıyor...')}
                           </div>
                         ) : studentSearchError ? (
                           <div className="lesson-group-no-result">
@@ -1357,14 +1354,14 @@ function LessonGroups({
                               </strong>
                               <span>
                                 {student.tcNo
-                                  ? `TC: ${student.tcNo}`
-                                  : 'TC bilgisi yok'}
+                                  ? t('TC: {0}', student.tcNo)
+                                  : t('TC bilgisi yok')}
                               </span>
                             </button>
                           ))
                         ) : (
                           <div className="lesson-group-no-result">
-                            Eşleşen öğrenci bulunamadı.
+                            {t('Eşleşen öğrenci bulunamadı.')}
                           </div>
                         )}
                       </div>
@@ -1372,7 +1369,7 @@ function LessonGroups({
                   </div>
 
                   <div className="form-group">
-                    <label>Öğrencinin Uygun Paketi</label>
+                    <label>{t('Öğrencinin Uygun Paketi')}</label>
 
                     <select
                       value={selectedStudentPackageId}
@@ -1386,12 +1383,12 @@ function LessonGroups({
                     >
                       <option value="">
                         {!selectedStudentId
-                          ? 'Önce öğrenci seçiniz'
+                          ? t('Önce öğrenci seçiniz')
                           : studentPackagesLoading
-                            ? 'Paketler yükleniyor...'
+                            ? t('Paketler yükleniyor...')
                             : compatiblePackages.length > 0
-                              ? 'Paket seçiniz'
-                              : 'Uygun aktif paket bulunamadı'}
+                              ? t('Paket seçiniz')
+                              : t('Uygun aktif paket bulunamadı')}
                       </option>
 
                       {compatiblePackages.map((item) => (
@@ -1411,7 +1408,7 @@ function LessonGroups({
                     onClick={addStudent}
                     disabled={addingStudent || !selectedStudentPackageId}
                   >
-                    {addingStudent ? 'Ekleniyor...' : 'Gruba Ekle'}
+                    {addingStudent ? t('Ekleniyor...') : t('Gruba Ekle')}
                   </button>
                 </div>
 
@@ -1428,8 +1425,7 @@ function LessonGroups({
                   !studentPackagesError &&
                   compatiblePackages.length === 0 && (
                   <div className="lesson-group-warning">
-                    Seçilen öğrencinin bu grubun branşına uygun aktif
-                    paketi bulunmuyor.
+                    {t('Seçilen öğrencinin bu grubun branşına uygun aktif paketi bulunmuyor.')}
                   </div>
                 )}
               </section>

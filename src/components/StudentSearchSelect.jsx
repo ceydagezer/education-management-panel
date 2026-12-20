@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { normalizeSearchText } from '../utils/textHelpers'
+import { t } from '../i18n'
 
 const getStudentName = (student) =>
   student?.fullName || student?.name || ''
@@ -16,7 +17,7 @@ function StudentSearchSelect({
   students = [],
   value = '',
   onChange,
-  placeholder = 'Ad veya TC yazarak ara',
+  placeholder = t('Ad veya TC yazarak ara'),
   getExtraLabel,
   maxResults = 8
 }) {
@@ -134,7 +135,7 @@ function StudentSearchSelect({
             type="button"
             className="schedule-student-search-clear"
             onClick={() => select('')}
-            aria-label="Seçili öğrenciyi temizle"
+            aria-label={t('Seçili öğrenciyi temizle')}
           >
             ×
           </button>
@@ -177,7 +178,7 @@ function StudentSearchSelect({
             })
           ) : (
             <div className="schedule-student-search-empty">
-              Eşleşen öğrenci bulunamadı.
+              {t('Eşleşen öğrenci bulunamadı.')}
             </div>
           )}
         </div>

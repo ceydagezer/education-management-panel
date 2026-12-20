@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { fetchAllRows } from '../lib/supabasePaging'
+import { t } from '../i18n'
 
 const studentTrackingReportSelect = `
   student_id,
@@ -464,7 +465,7 @@ export async function getStudentTrackingReportPage({
     )
 
     throw new Error(
-      `Öğrenci takip raporu alınamadı: ${error.message}`
+      t('Öğrenci takip raporu alınamadı: {0}', error.message)
     )
   }
 
@@ -518,7 +519,7 @@ export async function getAllStudentTrackingReportRows(
     )
 
     throw new Error(
-      `Öğrenci takip raporu alınamadı: ${error.message}`
+      t('Öğrenci takip raporu alınamadı: {0}', error.message)
     )
   }
 
@@ -817,7 +818,7 @@ export async function getStudentPaymentReportPage({
     )
 
     throw new Error(
-      `Öğrenci ödeme raporu alınamadı: ${error.message}`
+      t('Öğrenci ödeme raporu alınamadı: {0}', error.message)
     )
   }
 
@@ -877,7 +878,7 @@ export async function getAllStudentPaymentReportRows(
     )
 
     throw new Error(
-      `Öğrenci ödeme raporu alınamadı: ${error.message}`
+      t('Öğrenci ödeme raporu alınamadı: {0}', error.message)
     )
   }
 
@@ -1201,7 +1202,7 @@ export async function getTeacherTrackingReportPage({
     )
 
     throw new Error(
-      `Öğretmen takip raporu alınamadı: ${error.message}`
+      t('Öğretmen takip raporu alınamadı: {0}', error.message)
     )
   }
 
@@ -1272,7 +1273,7 @@ export async function getTeacherTrackingDetails(
     )
 
     throw new Error(
-      `Öğretmen detayları alınamadı: ${error.message}`
+      t('Öğretmen detayları alınamadı: {0}', error.message)
     )
   }
 
@@ -1313,7 +1314,7 @@ export async function getAllTeacherTrackingReportRows(
     )
 
     throw new Error(
-      `Öğretmen takip raporu alınamadı: ${teacherError.message}`
+      t('Öğretmen takip raporu alınamadı: {0}', teacherError.message)
     )
   }
 
@@ -1377,7 +1378,7 @@ export async function getAllTeacherTrackingReportRows(
     )
 
     throw new Error(
-      `Öğretmen detayları alınamadı: ${detailError.message}`
+      t('Öğretmen detayları alınamadı: {0}', detailError.message)
     )
   }
 
@@ -1422,34 +1423,34 @@ function getTeacherEarningStatus(
 
   if (safeRemainingPayment < 0) {
     return {
-      label: 'Fazla Ödendi',
+      label: t('Fazla Ödendi'),
       className: 'overpaid'
     }
   }
 
   if (safeTotalEarning <= 0) {
     return {
-      label: 'Hakediş Yok',
+      label: t('Hakediş Yok'),
       className: 'none'
     }
   }
 
   if (safeRemainingPayment <= 0) {
     return {
-      label: 'Ödendi',
+      label: t('Ödendi'),
       className: 'paid'
     }
   }
 
   if (safeTotalPaid > 0) {
     return {
-      label: 'Kısmi Ödendi',
+      label: t('Kısmi Ödendi'),
       className: 'partial'
     }
   }
 
   return {
-    label: 'Bekliyor',
+    label: t('Bekliyor'),
     className: 'waiting'
   }
 }
@@ -1888,7 +1889,7 @@ export async function getTeacherEarningsReportPage({
     )
 
     throw new Error(
-      `Öğretmen hakediş raporu alınamadı: ${error.message}`
+      t('Öğretmen hakediş raporu alınamadı: {0}', error.message)
     )
   }
 
@@ -1958,7 +1959,7 @@ export async function getTeacherEarningReportDetails(
     )
 
     throw new Error(
-      `Öğretmen hakediş detayları alınamadı: ${error.message}`
+      t('Öğretmen hakediş detayları alınamadı: {0}', error.message)
     )
   }
 
@@ -2241,7 +2242,7 @@ export async function getTeacherPaymentsReportPage({
     )
 
     throw new Error(
-      `Öğretmen ödemeleri raporu alınamadı: ${error.message}`
+      t('Öğretmen ödemeleri raporu alınamadı: {0}', error.message)
     )
   }
 
@@ -2535,7 +2536,7 @@ export async function getStaffPaymentsReportPage({
     )
 
     throw new Error(
-      `Personel ödemeleri raporu alınamadı: ${error.message}`
+      t('Personel ödemeleri raporu alınamadı: {0}', error.message)
     )
   }
 
@@ -2600,7 +2601,7 @@ export async function getAllStaffPaymentsReportRows(
     )
 
     throw new Error(
-      `Personel ödemeleri raporu alınamadı: ${error.message}`
+      t('Personel ödemeleri raporu alınamadı: {0}', error.message)
     )
   }
 
@@ -2877,7 +2878,7 @@ export async function getFinanceIncomeExpenseReportPage({
     )
 
     throw new Error(
-      `Gelir-gider raporu alınamadı: ${error.message}`
+      t('Gelir-gider raporu alınamadı: {0}', error.message)
     )
   }
 
@@ -3257,7 +3258,7 @@ export async function getPaymentMovementsReportPage({
     )
 
     throw new Error(
-      `Tahsilat hareketleri raporu alınamadı: ${error.message}`
+      t('Tahsilat hareketleri raporu alınamadı: {0}', error.message)
     )
   }
 
@@ -3631,7 +3632,7 @@ export async function getLessonHistoryReportPage({
     )
 
     throw new Error(
-      `Ders geçmişi raporu alınamadı: ${error.message}`
+      t('Ders geçmişi raporu alınamadı: {0}', error.message)
     )
   }
 
@@ -3733,13 +3734,13 @@ export async function getLessonHistoryReportFilterOptions() {
 
   if (teacherResult.error) {
     throw new Error(
-      `Öğretmen listesi alınamadı: ${teacherResult.error.message}`
+      t('Öğretmen listesi alınamadı: {0}', teacherResult.error.message)
     )
   }
 
   if (studentResult.error) {
     throw new Error(
-      `Öğrenci listesi alınamadı: ${studentResult.error.message}`
+      t('Öğrenci listesi alınamadı: {0}', studentResult.error.message)
     )
   }
 

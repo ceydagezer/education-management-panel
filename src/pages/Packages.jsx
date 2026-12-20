@@ -31,6 +31,7 @@ import {
   confirmDialog,
   notify
 } from '../lib/feedback'
+import { t, tc } from '../i18n'
 const PACKAGE_DRAFT_KEY =
   'arti-akademi-package-draft'
 
@@ -354,7 +355,7 @@ function Packages({
 
     if (!formattedName) {
       setActionError(
-        'Branş adı boş bırakılamaz.'
+        t('Branş adı boş bırakılamaz.')
       )
       return
     }
@@ -386,7 +387,7 @@ function Packages({
           formattedName
         )
 
-      notify.success('Branş eklendi.')
+      notify.success(t('Branş eklendi.'))
 
       setSpecialties((current) => [
         ...current,
@@ -416,7 +417,7 @@ function Packages({
       setActionError(
         error instanceof Error
           ? error.message
-          : 'Branş kaydedilemedi.'
+          : t('Branş kaydedilemedi.')
       )
     } finally {
       setIsSavingSpecialty(false)
@@ -557,7 +558,7 @@ function Packages({
     )
 
     if (!trimmedName) {
-      notify('Paket adı zorunludur.')
+      notify(t('Paket adı zorunludur.'))
       return null
     }
 
@@ -565,7 +566,7 @@ function Packages({
       !packageForm.specialtyId
     ) {
       notify(
-        'Listeden bir branş seçin veya yazdığınız yeni branşı önce kaydedin.'
+        t('Listeden bir branş seçin veya yazdığınız yeni branşı önce kaydedin.')
       )
       return null
     }
@@ -575,7 +576,7 @@ function Packages({
       lessonCount < 1
     ) {
       notify(
-        'Paket içindeki ders sayısı 1 veya daha büyük bir tam sayı olmalıdır.'
+        t('Paket içindeki ders sayısı 1 veya daha büyük bir tam sayı olmalıdır.')
       )
       return null
     }
@@ -585,7 +586,7 @@ function Packages({
       totalPrice <= 0
     ) {
       notify(
-        'Paket ücreti 0’dan büyük olmalıdır.'
+        t('Paket ücreti 0’dan büyük olmalıdır.')
       )
       return null
     }
@@ -616,7 +617,7 @@ function Packages({
 
     if (activeDuplicate) {
       notify(
-        'Bu paket adıyla aktif bir kayıt bulunmaktadır.'
+        t('Bu paket adıyla aktif bir kayıt bulunmaktadır.')
       )
       return null
     }
@@ -662,7 +663,7 @@ function Packages({
     ) {
       const shouldRestore =
         await confirmDialog(
-          `${archivedMatch.name} adlı paket daha önce silinmiş. Yeni bilgilerle geri yüklensin mi?`
+          t('{0} adlı paket daha önce silinmiş. Yeni bilgilerle geri yüklensin mi?', archivedMatch.name)
         )
 
       if (!shouldRestore) {
@@ -700,7 +701,7 @@ function Packages({
           )
       }
 
-      notify.success(editingPackageId ? 'Paket güncellendi.' : 'Paket kaydedildi.')
+      notify.success(editingPackageId ? t('Paket güncellendi.') : t('Paket kaydedildi.'))
 
       setPackages((current) => {
         const targetId =
@@ -735,7 +736,7 @@ function Packages({
       setActionError(
         error instanceof Error
           ? error.message
-          : 'Paket kaydedilemedi.'
+          : t('Paket kaydedilemedi.')
       )
     } finally {
       setIsSaving(false)
@@ -746,7 +747,7 @@ function Packages({
     packageItem
   ) => {
     const isConfirmed = await confirmDialog(
-      `${packageItem.name} paketini silmek istediğinize emin misiniz? Paket geçmiş kayıtlarda kullanılıyorsa veritabanından tamamen kaldırılmayacak, arşivlenecektir.`
+      t('{0} paketini silmek istediğinize emin misiniz? Paket geçmiş kayıtlarda kullanılıyorsa veritabanından tamamen kaldırılmayacak, arşivlenecektir.', packageItem.name)
     )
 
     if (!isConfirmed) {
@@ -764,7 +765,7 @@ function Packages({
         false
       )
 
-      notify.success('Paket durumu güncellendi.')
+      notify.success(t('Paket durumu güncellendi.'))
 
       setPackages((current) =>
         current.map((item) =>
@@ -789,7 +790,7 @@ function Packages({
       setActionError(
         error instanceof Error
           ? error.message
-          : 'Paket silinemedi.'
+          : t('Paket silinemedi.')
       )
     } finally {
       setDeletingPackageId(null)
@@ -815,15 +816,13 @@ function Packages({
       <section className="page-card">
         <div>
           <span className="page-badge">
-            Paket Yönetimi
+            {t('Paket Yönetimi')}
           </span>
 
-          <h1>Ders Paketleri</h1>
+          <h1>{t('Ders Paketleri')}</h1>
 
           <p>
-            Ders paketlerini branş,
-            ders süresi, ders sayısı ve
-            ücret bilgileriyle yönetin.
+            {t('Ders paketlerini branş, ders süresi, ders sayısı ve ücret bilgileriyle yönetin.')}
           </p>
         </div>
 
@@ -833,7 +832,7 @@ function Packages({
           onClick={openAddForm}
           disabled={isSaving}
         >
-          + Paket Ekle
+          {t('+ Paket Ekle')}
         </button>
       </section>
 
@@ -851,8 +850,8 @@ function Packages({
           <div className="section-title-row">
             <h2>
               {editingPackageId
-                ? 'Paket Düzenle'
-                : 'Yeni Paket Ekle'}
+                ? t('Paket Düzenle')
+                : t('Yeni Paket Ekle')}
             </h2>
 
             <button
@@ -864,7 +863,7 @@ function Packages({
                 isSavingSpecialty
               }
             >
-              Kapat
+              {t('Kapat')}
             </button>
           </div>
 
@@ -875,21 +874,21 @@ function Packages({
           >
             <div className="form-grid">
               <div className="form-group">
-                <label>Paket Adı</label>
+                <label>{t('Paket Adı')}</label>
 
                 <input
                   autoComplete="off"
                   name="name"
                   value={packageForm.name}
                   onChange={handlePackageChange}
-                  placeholder="Örn: Aylık Gitar Özel Ders"
+                  placeholder={t('Örn: Aylık Gitar Özel Ders')}
                   disabled={isSaving}
                 />
               </div>
 
               <div className="form-group">
                 <label>
-                  Branş
+                  {t('Branş')}
                 </label>
 
                 <div className="specialty-inline-row">
@@ -903,7 +902,7 @@ function Packages({
                     onBlur={
                       handleSpecialtyBlur
                     }
-                    placeholder="Branş ara veya yaz"
+                    placeholder={t('Branş ara veya yaz')}
                     disabled={
                       isSaving ||
                       isSavingSpecialty
@@ -930,35 +929,29 @@ function Packages({
                       loading={
                         isSavingSpecialty
                       }
-                      loadingText="Ekleniyor..."
+                      loadingText={t('Ekleniyor...')}
                       disabled={isSaving}
                       onClick={
                         saveNewSpecialty
                       }
                     >
-                      + “
-                      {formatSpecialtyName(
+                      {t('+ “{0}” Ekle', formatSpecialtyName(
                         specialtyInput
-                      )}
-                      ” Ekle
+                      ))}
                     </LoadingButton>
                   )}
                 </div>
 
                 {exactSpecialtyMatch && (
                   <small className="field-help-text">
-                    Mevcut branş seçildi:
-                    {' '}
-                    {exactSpecialtyMatch.name}
+                    {t('Mevcut branş seçildi: {0}', exactSpecialtyMatch.name)}
                   </small>
                 )}
 
                 {!exactSpecialtyMatch &&
                   specialtyInput.trim() && (
                     <small className="field-help-text">
-                      Bu branş henüz kayıtlı
-                      değil. Ekle düğmesine
-                      basarak kaydedin.
+                      {t('Bu branş henüz kayıtlı değil. Ekle düğmesine basarak kaydedin.')}
                     </small>
                   )}
 
@@ -966,16 +959,14 @@ function Packages({
                   specialtyOptions.length ===
                     0 && (
                   <small className="field-help-text">
-                    Henüz branş
-                    tanımlanmadı. Branş adını
-                    yazarak ekleyebilirsiniz.
+                    {t('Henüz branş tanımlanmadı. Branş adını yazarak ekleyebilirsiniz.')}
                   </small>
                 )}
               </div>
 
               <div className="form-group">
                 <label>
-                  Bir Dersin Süresi
+                  {t('Bir Dersin Süresi')}
                 </label>
 
                 <select
@@ -989,23 +980,23 @@ function Packages({
                   disabled={isSaving}
                 >
                   <option value="30 dk">
-                    30 dakika
+                    {t('30 dakika')}
                   </option>
                   <option value="45 dk">
-                    45 dakika
+                    {t('45 dakika')}
                   </option>
                   <option value="60 dk">
-                    60 dakika
+                    {t('60 dakika')}
                   </option>
                   <option value="90 dk">
-                    90 dakika
+                    {t('90 dakika')}
                   </option>
                 </select>
               </div>
 
               <div className="form-group">
                 <label>
-                  Paket İçindeki Ders Sayısı
+                  {t('Paket İçindeki Ders Sayısı')}
                 </label>
 
                 <input
@@ -1020,13 +1011,13 @@ function Packages({
                   }
                   min="1"
                   step="1"
-                  placeholder="Örn: 4"
+                  placeholder={t('Örn: 4')}
                   disabled={isSaving}
                 />
               </div>
 
               <div className="form-group">
-                <label>Paket Ücreti</label>
+                <label>{t('Paket Ücreti')}</label>
 
                 <input
                   autoComplete="off"
@@ -1038,7 +1029,7 @@ function Packages({
                   onChange={
                     handlePackageChange
                   }
-                  placeholder="Örn: 4000"
+                  placeholder={t('Örn: 4000')}
                   min="1"
                   step="0.01"
                   disabled={isSaving}
@@ -1046,13 +1037,13 @@ function Packages({
               </div>
 
               <div className="form-group">
-                <label>Durum</label>
+                <label>{t('Durum')}</label>
 
                 <input
                   value={
                     editingPackageId
-                      ? 'Durum listeden değiştirilir'
-                      : 'Yeni paket aktif oluşturulur'
+                      ? t('Durum listeden değiştirilir')
+                      : t('Yeni paket aktif oluşturulur')
                   }
                   readOnly
                 />
@@ -1062,21 +1053,18 @@ function Packages({
                 <div className="package-calculation-box">
                   <div className="package-summary-description">
                     <span>
-                      Paket Özeti
+                      {t('Paket Özeti')}
                     </span>
 
                     <p>
-                      Paket içeriği ve birim
-                      ders ücreti, girilen
-                      bilgilere göre otomatik
-                      hesaplanır.
+                      {t('Paket içeriği ve birim ders ücreti, girilen bilgilere göre otomatik hesaplanır.')}
                     </p>
                   </div>
 
                   <div className="package-calculation-grid package-summary-grid">
                     <div className="package-calculation-item">
                       <small>
-                        Toplam Ders
+                        {t('Toplam Ders')}
                       </small>
 
                       <strong>
@@ -1090,7 +1078,7 @@ function Packages({
 
                     <div className="package-calculation-item">
                       <small>
-                        Bir Dersin Süresi
+                        {t('Bir Dersin Süresi')}
                       </small>
 
                       <strong>
@@ -1101,7 +1089,7 @@ function Packages({
 
                     <div className="package-calculation-item">
                       <small>
-                        Paket Ücreti
+                        {t('Paket Ücreti')}
                       </small>
 
                       <strong>
@@ -1114,7 +1102,7 @@ function Packages({
 
                     <div className="package-calculation-item">
                       <small>
-                        Birim Ders Ücreti
+                        {t('Birim Ders Ücreti')}
                       </small>
 
                       <strong>
@@ -1139,7 +1127,7 @@ function Packages({
                   isSavingSpecialty
                 }
               >
-                İptal
+                {tc('düğme', 'İptal')}
               </button>
 
               <LoadingButton
@@ -1148,16 +1136,16 @@ function Packages({
                 loading={isSaving}
                 loadingText={
                   editingPackageId
-                    ? 'Güncelleniyor...'
-                    : 'Kaydediliyor...'
+                    ? t('Güncelleniyor...')
+                    : t('Kaydediliyor...')
                 }
                 disabled={
                   isSavingSpecialty
                 }
               >
                 {editingPackageId
-                  ? 'Güncelle'
-                  : 'Kaydet'}
+                  ? t('Güncelle')
+                  : t('Kaydet')}
               </LoadingButton>
             </div>
           </form>
@@ -1167,11 +1155,10 @@ function Packages({
       <section className="lesson-table-card">
         <div className="table-head">
           <div>
-            <h2>Paket Listesi</h2>
+            <h2>{t('Paket Listesi')}</h2>
 
             <p>
-              Tanımlı ders paketleri ve
-              paket ücret bilgileri
+              {t('Tanımlı ders paketleri ve paket ücret bilgileri')}
             </p>
           </div>
 
@@ -1180,22 +1167,22 @@ function Packages({
             type="button"
           >
             {packagesLoading
-              ? '— paket'
-              : `${activePackages.length} paket`}
+              ? t('— paket')
+              : t('{0} paket', activePackages.length)}
           </button>
         </div>
 
         <table className="lesson-table package-list-table">
           <thead>
             <tr>
-              <th>Paket Adı</th>
-              <th>Branş</th>
-              <th>Bir Dersin Süresi</th>
-              <th>Ders Sayısı</th>
-              <th>Paket Ücreti</th>
-              <th>Birim Ders Ücreti</th>
-              <th>Durum</th>
-              <th>İşlem</th>
+              <th>{t('Paket Adı')}</th>
+              <th>{t('Branş')}</th>
+              <th>{t('Bir Dersin Süresi')}</th>
+              <th>{t('Ders Sayısı')}</th>
+              <th>{t('Paket Ücreti')}</th>
+              <th>{t('Birim Ders Ücreti')}</th>
+              <th>{t('Durum')}</th>
+              <th>{t('İşlem')}</th>
             </tr>
           </thead>
 
@@ -1206,7 +1193,7 @@ function Packages({
                   colSpan="8"
                   className="empty-table"
                 >
-                  Paketler yükleniyor...
+                  {t('Paketler yükleniyor...')}
                 </td>
               </tr>
             ) : activePackages.length > 0 ? (
@@ -1250,7 +1237,7 @@ function Packages({
                     </td>
                     <td>
                       <span className="status-badge paid">
-                        Aktif
+                        {t('Aktif')}
                       </span>
                     </td>
                     <td>
@@ -1266,20 +1253,20 @@ function Packages({
                             isSaving
                           }
                         >
-                          Düzenle
+                          {t('Düzenle')}
                         </button>
 
                         <LoadingButton
                           className="delete-button"
                           type="button"
                           loading={isDeleting}
-                          loadingText="Siliniyor..."
+                          loadingText={t('Siliniyor...')}
                           disabled={isSaving}
                           onClick={() =>
                             deletePackage(item)
                           }
                         >
-                          Sil
+                          {t('Sil')}
                         </LoadingButton>
                       </div>
                     </td>
@@ -1292,7 +1279,7 @@ function Packages({
                   colSpan="8"
                   className="empty-table"
                 >
-                  Henüz paket tanımlanmadı.
+                  {t('Henüz paket tanımlanmadı.')}
                 </td>
               </tr>
             )}

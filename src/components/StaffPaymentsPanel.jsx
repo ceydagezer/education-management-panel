@@ -27,6 +27,7 @@ import {
   confirmDialog,
   notify
 } from '../lib/feedback'
+import { t, tc } from '../i18n'
 const paymentTypes = [
   'Maaş',
   'Avans',
@@ -139,7 +140,7 @@ function StaffPaymentsPanel({
               setError(
                 loadError instanceof Error
                   ? loadError.message
-                  : 'Personel ödemeleri alınamadı.'
+                  : t('Personel ödemeleri alınamadı.')
               )
             }
           } finally {
@@ -226,21 +227,21 @@ function StaffPaymentsPanel({
 
     if (!form.staffName.trim()) {
       notify(
-        'Personel adı zorunludur.'
+        t('Personel adı zorunludur.')
       )
       return
     }
 
     if (!form.roleTitle.trim()) {
       notify(
-        'Personelin görevi zorunludur.'
+        t('Personelin görevi zorunludur.')
       )
       return
     }
 
     if (!form.paymentType) {
       notify(
-        'Ödeme türü seçiniz.'
+        t('Ödeme türü seçiniz.')
       )
       return
     }
@@ -250,21 +251,21 @@ function StaffPaymentsPanel({
       amount <= 0
     ) {
       notify(
-        'Ödeme tutarı 0’dan büyük olmalıdır.'
+        t('Ödeme tutarı 0’dan büyük olmalıdır.')
       )
       return
     }
 
     if (!form.paymentDate) {
       notify(
-        'Ödeme tarihi seçiniz.'
+        t('Ödeme tarihi seçiniz.')
       )
       return
     }
 
     if (!form.paymentMethod) {
       notify(
-        'Ödeme yöntemi seçiniz.'
+        t('Ödeme yöntemi seçiniz.')
       )
       return
     }
@@ -287,7 +288,7 @@ function StaffPaymentsPanel({
           form.note.trim()
       })
 
-      notify.success('Personel ödemesi kaydedildi.')
+      notify.success(t('Personel ödemesi kaydedildi.'))
 
       setReloadKey(
         (current) =>
@@ -305,7 +306,7 @@ function StaffPaymentsPanel({
       notify(
         saveError instanceof Error
           ? saveError.message
-          : 'Personel ödemesi kaydedilemedi.'
+          : t('Personel ödemesi kaydedilemedi.')
       )
     } finally {
       setIsSaving(false)
@@ -323,7 +324,7 @@ function StaffPaymentsPanel({
 
       const confirmed =
         await confirmDialog(
-          `${payment.staffName} için girilen ${payment.paymentType.toLocaleLowerCase('tr-TR')} ödemesi iptal edilecek. Devam edilsin mi?`
+          t('{0} için girilen {1} ödemesi iptal edilecek. Devam edilsin mi?', payment.staffName, payment.paymentType.toLocaleLowerCase('tr-TR'))
         )
 
       if (!confirmed) {
@@ -339,7 +340,7 @@ function StaffPaymentsPanel({
           payment.id
         )
 
-        notify.success('Personel ödemesi iptal edildi.')
+        notify.success(t('Personel ödemesi iptal edildi.'))
 
         setRows((current) =>
           current.filter(
@@ -364,7 +365,7 @@ function StaffPaymentsPanel({
         notify(
           cancelError instanceof Error
             ? cancelError.message
-            : 'Personel ödemesi iptal edilemedi.'
+            : t('Personel ödemesi iptal edilemedi.')
         )
       } finally {
         setCancellingId(null)
@@ -376,14 +377,13 @@ function StaffPaymentsPanel({
       <div className="finance-section-heading">
         <div>
           <span className="finance-section-kicker">
-            Personel Giderleri
+            {t('Personel Giderleri')}
           </span>
 
-          <h2>Personel Ödemeleri</h2>
+          <h2>{t('Personel Ödemeleri')}</h2>
 
           <p>
-            Maaş, avans, prim, fazla mesai ve diğer personel
-            ödemelerini kaydedin.
+            {t('Maaş, avans, prim, fazla mesai ve diğer personel ödemelerini kaydedin.')}
           </p>
         </div>
 
@@ -392,7 +392,7 @@ function StaffPaymentsPanel({
           className="finance-primary-button"
           onClick={toggleForm}
         >
-          + Personel Ödemesi Ekle
+          {t('+ Personel Ödemesi Ekle')}
         </button>
       </div>
 
@@ -402,16 +402,16 @@ function StaffPaymentsPanel({
           onSubmit={savePayment}
         >
           <div className="finance-entry-form-heading">
-            <h3>Yeni Personel Ödemesi</h3>
+            <h3>{t('Yeni Personel Ödemesi')}</h3>
             <p>
-              Personele yapılan gerçekleşmiş ödemeyi kaydedin.
+              {t('Personele yapılan gerçekleşmiş ödemeyi kaydedin.')}
             </p>
           </div>
 
           <div className="form-grid">
             <div className="form-group">
               <label>
-                Personel Adı <RequiredStar />
+                {t('Personel Adı')}{' '}<RequiredStar />
               </label>
 
               <input
@@ -422,13 +422,13 @@ function StaffPaymentsPanel({
                     event.target.value
                   )
                 }
-                placeholder="Örn: Meltem Yılmaz"
+                placeholder={t('Örn: Meltem Yılmaz')}
               />
             </div>
 
             <div className="form-group">
               <label>
-                Görevi <RequiredStar />
+                {t('Görevi')}{' '}<RequiredStar />
               </label>
 
               <input
@@ -439,13 +439,13 @@ function StaffPaymentsPanel({
                     event.target.value
                   )
                 }
-                placeholder="Örn: Sekreter"
+                placeholder={t('Örn: Sekreter')}
               />
             </div>
 
             <div className="form-group">
               <label>
-                Ödeme Türü <RequiredStar />
+                {t('Ödeme Türü')}{' '}<RequiredStar />
               </label>
 
               <select
@@ -458,7 +458,7 @@ function StaffPaymentsPanel({
                 }
               >
                 <option value="">
-                  Ödeme türü seçiniz
+                  {t('Ödeme türü seçiniz')}
                 </option>
 
                 {paymentTypes.map(
@@ -475,7 +475,7 @@ function StaffPaymentsPanel({
             </div>
 
             <div className="form-group">
-              <label>Dönem</label>
+              <label>{t('Dönem')}</label>
 
               <input
                 value={form.paymentPeriod}
@@ -485,13 +485,13 @@ function StaffPaymentsPanel({
                     event.target.value
                   )
                 }
-                placeholder="Örn: Ağustos 2026"
+                placeholder={t('Örn: Ağustos 2026')}
               />
             </div>
 
             <div className="form-group">
               <label>
-                Tutar <RequiredStar />
+                {t('Tutar')}{' '}<RequiredStar />
               </label>
 
               <input
@@ -505,13 +505,13 @@ function StaffPaymentsPanel({
                 }
                 min="0.01"
                 step="0.01"
-                placeholder="Örn: 25000"
+                placeholder={t('Örn: 25000')}
               />
             </div>
 
             <div className="form-group">
               <label>
-                Ödeme Tarihi <RequiredStar />
+                {t('Ödeme Tarihi')}{' '}<RequiredStar />
               </label>
 
               <input
@@ -528,7 +528,7 @@ function StaffPaymentsPanel({
 
             <div className="form-group">
               <label>
-                Ödeme Yöntemi <RequiredStar />
+                {t('Ödeme Yöntemi')}{' '}<RequiredStar />
               </label>
 
               <select
@@ -541,7 +541,7 @@ function StaffPaymentsPanel({
                 }
               >
                 <option value="">
-                  Seçiniz
+                  {t('Seçiniz')}
                 </option>
 
                 {paymentMethods.map(
@@ -550,7 +550,7 @@ function StaffPaymentsPanel({
                       key={method}
                       value={method}
                     >
-                      {method}
+                      {t(method)}
                     </option>
                   )
                 )}
@@ -559,7 +559,7 @@ function StaffPaymentsPanel({
 
             <div className="form-group">
               <label>
-                Dekont / İşlem Numarası
+                {t('Dekont / İşlem Numarası')}
               </label>
 
               <input
@@ -570,12 +570,12 @@ function StaffPaymentsPanel({
                     event.target.value
                   )
                 }
-                placeholder="İsteğe bağlı"
+                placeholder={t('İsteğe bağlı')}
               />
             </div>
 
             <div className="form-group full-width">
-              <label>Not</label>
+              <label>{t('Not')}</label>
 
               <textarea
                 value={form.note}
@@ -585,7 +585,7 @@ function StaffPaymentsPanel({
                     event.target.value
                   )
                 }
-                placeholder="Ödemeyle ilgili açıklama"
+                placeholder={t('Ödemeyle ilgili açıklama')}
               />
             </div>
           </div>
@@ -596,7 +596,7 @@ function StaffPaymentsPanel({
               className="cancel-button"
               onClick={closeForm}
             >
-              İptal
+              {tc('düğme', 'İptal')}
             </button>
 
             <button
@@ -605,8 +605,8 @@ function StaffPaymentsPanel({
               disabled={isSaving}
             >
               {isSaving
-                ? 'Kaydediliyor...'
-                : 'Ödemeyi Kaydet'}
+                ? t('Kaydediliyor...')
+                : t('Ödemeyi Kaydet')}
             </button>
           </div>
         </form>
@@ -616,8 +616,7 @@ function StaffPaymentsPanel({
         <>
           <div className="finance-list-controls finance-recent-records-row">
             <p className="recent-records-note">
-              Bugün yapılan personel ödemeleri. Diğer tüm kayıtlar için
-              Personel Ödemeleri raporunu kullanın.
+              {t('Bugün yapılan personel ödemeleri. Diğer tüm kayıtlar için Personel Ödemeleri raporunu kullanın.')}
             </p>
 
             <RecentRecordsReportLink
@@ -630,14 +629,14 @@ function StaffPaymentsPanel({
             <table className="lesson-table finance-data-table">
               <thead>
                 <tr>
-                  <th>Personel</th>
-                  <th>Görev</th>
-                  <th>Ödeme Türü</th>
-                  <th>Dönem</th>
-                  <th>Tutar</th>
-                  <th>Ödeme Tarihi</th>
-                  <th>Yöntem</th>
-                  <th>İşlem</th>
+                  <th>{t('Personel')}</th>
+                  <th>{t('Görev')}</th>
+                  <th>{t('Ödeme Türü')}</th>
+                  <th>{t('Dönem')}</th>
+                  <th>{t('Tutar')}</th>
+                  <th>{t('Ödeme Tarihi')}</th>
+                  <th>{t('Yöntem')}</th>
+                  <th>{t('İşlem')}</th>
                 </tr>
               </thead>
 
@@ -648,7 +647,7 @@ function StaffPaymentsPanel({
                       colSpan="8"
                       className="empty-table"
                     >
-                      Personel ödemeleri yükleniyor...
+                      {t('Personel ödemeleri yükleniyor...')}
                     </td>
                   </tr>
                 ) : error ? (
@@ -666,7 +665,7 @@ function StaffPaymentsPanel({
                       colSpan="8"
                       className="empty-table"
                     >
-                      Personel ödeme kaydı bulunmamaktadır.
+                      {t('Personel ödeme kaydı bulunmamaktadır.')}
                     </td>
                   </tr>
                 ) : (
@@ -684,7 +683,7 @@ function StaffPaymentsPanel({
                         </td>
 
                         <td>
-                          {payment.paymentType}
+                          {t(payment.paymentType)}
                         </td>
 
                         <td>
@@ -706,7 +705,7 @@ function StaffPaymentsPanel({
                         </td>
 
                         <td>
-                          {payment.paymentMethod}
+                          {t(payment.paymentMethod)}
                         </td>
 
                         <td>
@@ -725,8 +724,8 @@ function StaffPaymentsPanel({
                           >
                             {String(cancellingId) ===
                             String(payment.id)
-                              ? 'İptal Ediliyor...'
-                              : 'İptal Et'}
+                              ? t('İptal Ediliyor...')
+                              : t('İptal Et')}
                           </button>
                         </td>
                       </tr>

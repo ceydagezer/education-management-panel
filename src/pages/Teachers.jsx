@@ -26,6 +26,7 @@ import {
   notify,
   promptDialog
 } from '../lib/feedback'
+import { t, getLocale, tc } from '../i18n'
 const TEACHER_DRAFT_DISCARD_EVENT ='arti-akademi-discard-drafts'
 
 let teacherFormDraftCache = null
@@ -34,7 +35,7 @@ const MAX_PHOTO_SIZE = 5 * 1024 * 1024
 const MAX_CV_SIZE = 10 * 1024 * 1024
 const ALLOWED_CV_EXTENSIONS = ['pdf']
 
-const formatDateTime = (date = new Date()) =>date.toLocaleString('tr-TR', {day: '2-digit',month: 'long',year: 'numeric',hour: '2-digit',minute: '2-digit'})
+const formatDateTime = (date = new Date()) =>date.toLocaleString(getLocale(), {day: '2-digit',month: 'long',year: 'numeric',hour: '2-digit',minute: '2-digit'})
 
 const sanitizeFileName = (value) =>String(value || 'ogretmen').trim().toLocaleLowerCase('tr-TR').replaceAll('ç', 'c').replaceAll('ğ', 'g').replaceAll('ı', 'i').replaceAll('ö', 'o').replaceAll('ş', 's').replaceAll('ü', 'u').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'ogretmen'
 
@@ -110,7 +111,7 @@ const blobToDataUrl = (blob) =>
     const reader = new FileReader()
 
     reader.onload = () => resolve(String(reader.result || ''))
-    reader.onerror = () => reject(reader.error || new Error('Dosya okunamadı.'))
+    reader.onerror = () => reject(reader.error || new Error(t('Dosya okunamadı.')))
     reader.readAsDataURL(blob)
   })
 
@@ -127,13 +128,13 @@ const getPdfImage = async (value) => {
     const response = await fetch(value)
 
     if (!response.ok) {
-      throw new Error(`Profil fotoğrafı alınamadı (${response.status}).`)
+      throw new Error(t('Profil fotoğrafı alınamadı ({0}).', response.status))
     }
 
     const blob = await response.blob()
 
     if (!blob.type.startsWith('image/')) {
-      throw new Error('Profil fotoğrafı geçerli bir görsel değil.')
+      throw new Error(t('Profil fotoğrafı geçerli bir görsel değil.'))
     }
 
     return await blobToDataUrl(blob)
@@ -176,7 +177,7 @@ const getTeacherCvPdfBytes = async (teacher) => {
   const response = await fetch(cvUrl)
 
   if (!response.ok) {
-    throw new Error(`CV dosyası alınamadı (${response.status}).`)
+    throw new Error(t('CV dosyası alınamadı ({0}).', response.status))
   }
 
   return new Uint8Array(await response.arrayBuffer())
@@ -212,7 +213,7 @@ const createPdfBlob = async (
           finish(
             reject,
             new Error(
-              'PDF oluşturma işlemi zaman aşımına uğradı.'
+              t('PDF oluşturma işlemi zaman aşımına uğradı.')
             )
           )
         }, 30000)
@@ -455,7 +456,7 @@ setNewSpecialty(event.target.value)}
 const handleAddSpecialty = async () => {const value = newSpecialty.trim()
 
 if (!value) {
-  notify('Uzmanlık adı giriniz.')
+  notify(t('Uzmanlık adı giriniz.'))
   return
 }
 
@@ -495,7 +496,7 @@ try {
   const savedSpecialty =
     await createSpecialty(value)
 
-  notify.success('Branş eklendi.')
+  notify.success(t('Branş eklendi.'))
 
   setSpecialties((current) => [
     ...current,
@@ -521,7 +522,7 @@ try {
   setActionError(
     error instanceof Error
       ? error.message
-      : 'Uzmanlık eklenemedi.'
+      : t('Uzmanlık eklenemedi.')
   )
 } finally {
   setIsSavingSpecialty(false)
@@ -536,13 +537,13 @@ if (!file) {
 }
 
 if (!file.type.startsWith('image/')) {
-  notify('Lütfen geçerli bir görsel dosyası seçiniz.')
+  notify(t('Lütfen geçerli bir görsel dosyası seçiniz.'))
   event.target.value = ''
   return
 }
 
 if (file.size > MAX_PHOTO_SIZE) {
-  notify('Profil fotoğrafı en fazla 5 MB olabilir.')
+  notify(t('Profil fotoğrafı en fazla 5 MB olabilir.'))
   event.target.value = ''
   return
 }
@@ -585,12 +586,12 @@ if (
   !extension ||
   !ALLOWED_CV_EXTENSIONS.includes(extension)
 ) {
-  notify('CV dosyası PDF formatında olmalıdır.')
+  notify(t('CV dosyası PDF formatında olmalıdır.'))
   return false
 }
 
 if (file.size > MAX_CV_SIZE) {
-  notify('CV dosyası en fazla 10 MB olabilir.')
+  notify(t('CV dosyası en fazla 10 MB olabilir.'))
   return false
 }
 
@@ -757,37 +758,37 @@ runProtectedAction(performCloseForm)
 const saveTeacher = async (event) => {event.preventDefault()
 
 if (!teacherForm.fullName.trim()) {
-  notify('Ad soyad zorunludur.')
+  notify(t('Ad soyad zorunludur.'))
   return
 }
 
 if (!teacherForm.phone.trim()) {
-  notify('Telefon zorunludur.')
+  notify(t('Telefon zorunludur.'))
   return
 }
 
 if (!isValidMobilePhone(teacherForm.phone)) {
-  notify('Telefon 05xx xxx xx xx biçiminde 11 haneli olmalıdır.')
+  notify(t('Telefon 05xx xxx xx xx biçiminde 11 haneli olmalıdır.'))
   return
 }
 
 if (!teacherForm.email.trim()) {
-  notify('E-posta zorunludur.')
+  notify(t('E-posta zorunludur.'))
   return
 }
 
 if (!teacherForm.birthDate) {
-  notify('Doğum tarihi zorunludur.')
+  notify(t('Doğum tarihi zorunludur.'))
   return
 }
 
 if (!teacherForm.gender) {
-  notify('Cinsiyet zorunludur.')
+  notify(t('Cinsiyet zorunludur.'))
   return
 }
 
 if (teacherForm.specialties.length === 0) {
-  notify('En az bir uzmanlık seçiniz.')
+  notify(t('En az bir uzmanlık seçiniz.'))
   return
 }
 
@@ -801,7 +802,7 @@ if (
   commissionRate > 100
 ) {
   notify(
-    'Hakediş yüzdesi 0 ile 100 arasında olmalıdır.'
+    t('Hakediş yüzdesi 0 ile 100 arasında olmalıdır.')
   )
   return
 }
@@ -815,7 +816,7 @@ if (
   paymentDay < 1 ||
   paymentDay > 31
 ) {
-  notify('Aylık ödeme gününü seçiniz.')
+  notify(t('Aylık ödeme gününü seçiniz.'))
   return
 }
 
@@ -833,7 +834,7 @@ try {
           teacherForm
         )
 
-      notify.success(editingTeacherId ? 'Öğretmen bilgileri güncellendi.' : 'Öğretmen kaydedildi.')
+      notify.success(editingTeacherId ? t('Öğretmen bilgileri güncellendi.') : t('Öğretmen kaydedildi.'))
 
   setTeachers((current) => {
     if (editingTeacherId) {
@@ -864,7 +865,7 @@ try {
   setActionError(
     error instanceof Error
       ? error.message
-      : 'Öğretmen kaydedilemedi.'
+      : t('Öğretmen kaydedilemedi.')
   )
 } finally {
   setIsSavingTeacher(false)
@@ -878,12 +879,12 @@ setActionError('')
 
 if (isCurrentlyActive) {
   const passiveReason = await promptDialog({
-    title: `${teacher.fullName} pasife alınacak`,
-    message: 'Geçmiş ders, paket ve ödeme kayıtları korunacaktır.',
-    label: 'Pasife alma nedeni',
+    title: t('{0} pasife alınacak', teacher.fullName),
+    message: t('Geçmiş ders, paket ve ödeme kayıtları korunacaktır.'),
+    label: t('Pasife alma nedeni'),
     defaultValue: teacher.passiveReason || '',
     required: true,
-    confirmText: 'Pasife Al',
+    confirmText: t('Pasife Al'),
     tone: 'danger'
   })
 
@@ -903,7 +904,7 @@ if (isCurrentlyActive) {
         getTodayKey()
       )
 
-    notify.success('Öğretmen pasife alındı.')
+    notify.success(t('Öğretmen pasife alındı.'))
 
     setTeachers((current) =>
       current.map((item) =>
@@ -924,7 +925,7 @@ if (isCurrentlyActive) {
     setActionError(
       error instanceof Error
         ? error.message
-        : 'Öğretmen pasife alınamadı.'
+        : t('Öğretmen pasife alınamadı.')
     )
   } finally {
     setChangingTeacherStatusId(
@@ -936,7 +937,7 @@ if (isCurrentlyActive) {
 }
 
 const isConfirmed = await confirmDialog(
-  `${teacher.fullName} yeniden aktif öğretmen olarak işaretlensin mi?`
+  t('{0} yeniden aktif öğretmen olarak işaretlensin mi?', teacher.fullName)
 )
 
 if (!isConfirmed) {
@@ -954,7 +955,7 @@ try {
       getTodayKey()
     )
 
-  notify.success('Öğretmen yeniden aktif edildi.')
+  notify.success(t('Öğretmen yeniden aktif edildi.'))
 
   setTeachers((current) =>
     current.map((item) =>
@@ -975,7 +976,7 @@ try {
   setActionError(
     error instanceof Error
       ? error.message
-      : 'Öğretmen aktifleştirilemedi.'
+      : t('Öğretmen aktifleştirilemedi.')
   )
 } finally {
   setChangingTeacherStatusId(
@@ -991,10 +992,8 @@ const removeTeacher = async (teacher) => {
   const isConfirmed = await confirmDialog({
     title: `${teacher.fullName} silinecek`,
     message:
-      'Öğretmen yalnızca hakedişi tamamen ödendiyse silinebilir. ' +
-      'Ders veya ödeme geçmişi varsa kişisel bilgileri (telefon, e-posta, fotoğraf, CV) silinir ve öğretmen listelerden kalkar; ' +
-      'geçmiş ders ve ödeme kayıtları raporlarda adıyla korunur. Bu işlem geri alınamaz.',
-    confirmText: 'Evet, Sil',
+      t('Öğretmen yalnızca hakedişi tamamen ödendiyse silinebilir. Ders veya ödeme geçmişi varsa kişisel bilgileri (telefon, e-posta, fotoğraf, CV) silinir ve öğretmen listelerden kalkar; geçmiş ders ve ödeme kayıtları raporlarda adıyla korunur. Bu işlem geri alınamaz.'),
+    confirmText: t('Evet, Sil'),
     tone: 'danger'
   })
 
@@ -1009,7 +1008,7 @@ const removeTeacher = async (teacher) => {
   try {
     await deleteTeacher(teacher.id)
 
-    notify.success('Öğretmen silindi.')
+    notify.success(t('Öğretmen silindi.'))
 
     setTeachers((current) =>
       current.filter(
@@ -1023,7 +1022,7 @@ const removeTeacher = async (teacher) => {
   } catch (error) {
     if (error?.isBlocked) {
       await alertDialog({
-        title: 'Öğretmen silinemez',
+        title: t('Öğretmen silinemez'),
         message: error.message
       })
       return
@@ -1037,7 +1036,7 @@ const removeTeacher = async (teacher) => {
     setActionError(
       error instanceof Error
         ? error.message
-        : 'Öğretmen silinemedi.'
+        : t('Öğretmen silinemedi.')
     )
   } finally {
     setChangingTeacherStatusId(
@@ -1094,7 +1093,7 @@ const openCvFile = async (teacher) => {
   if (previewWindow) {
     previewWindow.opener = null
     previewWindow.document.title =
-      'CV yükleniyor...'
+      t('CV yükleniyor...')
   }
 
   try {
@@ -1106,7 +1105,7 @@ const openCvFile = async (teacher) => {
 
     if (!cvUrl) {
       throw new Error(
-        'CV dosyasına erişim bağlantısı oluşturulamadı.'
+        t('CV dosyasına erişim bağlantısı oluşturulamadı.')
       )
     }
 
@@ -1153,7 +1152,7 @@ const openCvFile = async (teacher) => {
     setActionError(
       error instanceof Error
         ? error.message
-        : 'CV dosyası görüntülenemedi.'
+        : t('CV dosyası görüntülenemedi.')
     )
   } finally {
     setOpeningTeacherCvId(
@@ -1188,14 +1187,14 @@ setCreatingTeacherPdfId(teacher.id)
 try {
   const paymentDay = getTeacherPaymentDay(teacher)
   const isActive = isTeacherActive(teacher)
-  const statusText = isActive ? 'Aktif' : 'Pasif'
+  const statusText = isActive ? t('Aktif') : t('Pasif')
   const specialtyText =
     getSpecialtyText(teacher)
   const cvText =
     teacher.cvFileName ||
     (teacher.cvFile || teacher.cvUrl || teacher.cvFilePath
-      ? 'CV dosyası mevcut'
-      : 'CV bulunmuyor')
+      ? t('CV dosyası mevcut')
+      : t('CV bulunmuyor'))
   const teacherPhoto = await getPdfImage(
     teacher.photo || teacher.profilePhotoUrl || ''
   )
@@ -1283,7 +1282,7 @@ try {
       margin: [40, 10, 40, 0],
       columns: [
         {
-          text: 'Artı Akademi - Kurum içi öğretmen bilgi formu',
+          text: t('Artı Akademi - Kurum içi öğretmen bilgi formu'),
           color: '#94A3B8',
           fontSize: 7.5
         },
@@ -1301,20 +1300,20 @@ try {
           {
             stack: [
               {
-                text: 'ARTI AKADEMİ - BİLİM SANAT',
+                text: t('ARTI AKADEMİ - BİLİM SANAT'),
                 color: '#0F766E',
                 bold: true,
                 fontSize: 10
               },
               {
-                text: 'ÖĞRETMEN BİLGİ FORMU',
+                text: t('ÖĞRETMEN BİLGİ FORMU'),
                 bold: true,
                 fontSize: 18,
                 color: '#0F172A',
                 margin: [0, 4, 0, 2]
               },
               {
-                text: 'Kurum içi öğretmen kayıt özeti',
+                text: t('Kurum içi öğretmen kayıt özeti'),
                 color: '#64748B',
                 fontSize: 8.5
               }
@@ -1324,7 +1323,7 @@ try {
             width: 150,
             stack: [
               {
-                text: 'Belge Oluşturma Tarihi',
+                text: t('Belge Oluşturma Tarihi'),
                 alignment: 'right',
                 color: '#64748B',
                 fontSize: 8
@@ -1414,7 +1413,7 @@ try {
         margin: [0, 0, 0, 14]
       },
       {
-        text: 'Kişisel ve İletişim Bilgileri',
+        text: t('Kişisel ve İletişim Bilgileri'),
         style: 'sectionTitle'
       },
       {
@@ -1422,15 +1421,15 @@ try {
           widths: [94, '*', 94, '*'],
           body: [
             [
-              labelCell('Telefon'),
+              labelCell(t('Telefon')),
               valueCell(teacher.phone),
-              labelCell('E-posta'),
+              labelCell(t('E-posta')),
               valueCell(teacher.email)
             ],
             [
-              labelCell('Doğum Tarihi'),
+              labelCell(t('Doğum Tarihi')),
               valueCell(formatDate(teacher.birthDate)),
-              labelCell('Cinsiyet'),
+              labelCell(t('Cinsiyet')),
               valueCell(teacher.gender)
             ]
           ]
@@ -1439,7 +1438,7 @@ try {
         margin: [0, 0, 0, 13]
       },
       {
-        text: 'Mesleki ve Finansal Bilgiler',
+        text: t('Mesleki ve Finansal Bilgiler'),
         style: 'sectionTitle'
       },
       {
@@ -1447,7 +1446,7 @@ try {
           widths: [104, '*', 104, '*'],
           body: [
             [
-              labelCell('Uzmanlıklar'),
+              labelCell(t('Uzmanlıklar')),
               {
                 ...valueCell(specialtyText),
                 colSpan: 3
@@ -1456,9 +1455,9 @@ try {
               {}
             ],
             [
-              labelCell('Hakediş Oranı'),
+              labelCell(t('Hakediş Oranı')),
               valueCell(`%${Number(teacher.commissionRate || 0)}`),
-              labelCell('Aylık Ödeme Günü'),
+              labelCell(t('Aylık Ödeme Günü')),
               valueCell(
                 paymentDay
                   ? `Her ayın ${paymentDay}. günü`
@@ -1466,7 +1465,7 @@ try {
               )
             ],
             [
-              labelCell('CV / Belge'),
+              labelCell(t('CV / Belge')),
               {
                 ...valueCell(cvText),
                 colSpan: 3
@@ -1482,7 +1481,7 @@ try {
       ...(!isActive
         ? [
             {
-              text: 'Pasif Kayıt Bilgileri',
+              text: t('Pasif Kayıt Bilgileri'),
               style: 'sectionTitle'
             },
             {
@@ -1490,9 +1489,9 @@ try {
                 widths: [104, '*', 104, '*'],
                 body: [
                   [
-                    labelCell('Pasife Alma Tarihi'),
+                    labelCell(t('Pasife Alma Tarihi')),
                     valueCell(formatDate(teacher.passiveDate)),
-                    labelCell('Pasife Alma Nedeni'),
+                    labelCell(t('Pasife Alma Nedeni')),
                     valueCell(teacher.passiveReason)
                   ]
                 ]
@@ -1503,7 +1502,7 @@ try {
           ]
         : []),
       {
-        text: 'Açıklama / Not',
+        text: t('Açıklama / Not'),
         style: 'sectionTitle'
       },
       {
@@ -1512,7 +1511,7 @@ try {
           body: [
             [
               {
-                text: teacher.notes || 'Not bulunmamaktadır.',
+                text: teacher.notes || t('Not bulunmamaktadır.'),
                 color: teacher.notes ? '#334155' : '#94A3B8',
                 italics: !teacher.notes,
                 margin: [9, 9, 9, 9]
@@ -1524,7 +1523,7 @@ try {
       },
       {
         text:
-          'Bu belge kurum içi kullanım amacıyla oluşturulmuştur. Kişisel verileri yalnızca yetkili kişilerle paylaşınız.',
+          t('Bu belge kurum içi kullanım amacıyla oluşturulmuştur. Kişisel verileri yalnızca yetkili kişilerle paylaşınız.'),
         color: '#94A3B8',
         fontSize: 7.5,
         alignment: 'center',
@@ -1571,22 +1570,22 @@ try {
 
   if (cvCouldNotBeAdded) {
     notify(
-      'Öğretmen bilgi formu indirildi ancak CV PDF dosyası belgeye eklenemedi. CV bağlantısını ve Storage erişimini kontrol ediniz.'
+      t('Öğretmen bilgi formu indirildi ancak CV PDF dosyası belgeye eklenemedi. CV bağlantısını ve Storage erişimini kontrol ediniz.')
     )
   } else if (
     (teacher.cvFile || teacher.cvUrl || teacher.cvFilePath || teacher.cvFileName) &&
     !isTeacherCvPdf(teacher)
   ) {
     notify(
-      'Öğretmen bilgi formu indirildi ancak mevcut CV dosyası PDF formatında olmadığı için belgeye eklenemedi. CV dosyasını PDF olarak yeniden yükleyiniz.'
+      t('Öğretmen bilgi formu indirildi ancak mevcut CV dosyası PDF formatında olmadığı için belgeye eklenemedi. CV dosyasını PDF olarak yeniden yükleyiniz.')
     )
   }
 } catch (error) {
   console.error('Öğretmen PDF oluşturma hatası:', error)
   notify(
     error instanceof Error
-      ? `PDF oluşturulamadı: ${error.message}`
-      : 'PDF oluşturulamadı. Sayfayı yenileyip tekrar deneyiniz.'
+      ? t('PDF oluşturulamadı: {0}', error.message)
+      : t('PDF oluşturulamadı. Sayfayı yenileyip tekrar deneyiniz.')
   )
 } finally {
   setCreatingTeacherPdfId(null)
@@ -1594,14 +1593,12 @@ try {
 
 }
 
-return (<div className="dashboard-shell"><section className="page-card"><div><span className="page-badge">Öğretmen Yönetimi</span>
+return (<div className="dashboard-shell"><section className="page-card"><div><span className="page-badge">{t('Öğretmen Yönetimi')}</span>
 
-      <h1>Öğretmenler</h1>
+      <h1>{t('Öğretmenler')}</h1>
 
       <p>
-        Öğretmen bilgilerini, uzmanlıklarını,
-        hakediş yüzdelerini ve ödeme
-        günlerini yönetin.
+        {t('Öğretmen bilgilerini, uzmanlıklarını, hakediş yüzdelerini ve ödeme günlerini yönetin.')}
       </p>
     </div>
 
@@ -1615,7 +1612,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
           teachersLoading
         }
       >
-        + Öğretmen Ekle
+        {t('+ Öğretmen Ekle')}
       </button>
     </div>
   </section>
@@ -1634,8 +1631,8 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
       <div className="section-title-row">
         <h2>
           {editingTeacherId
-            ? 'Öğretmen Düzenle'
-            : 'Yeni Öğretmen Ekle'}
+            ? t('Öğretmen Düzenle')
+            : t('Yeni Öğretmen Ekle')}
         </h2>
 
         <button
@@ -1647,7 +1644,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
             isSavingSpecialty
           }
         >
-          Kapat
+          {t('Kapat')}
         </button>
       </div>
 
@@ -1655,7 +1652,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
         <div className="teacher-form-top">
           <aside className="teacher-photo-section">
             <span className="teacher-photo-label">
-              Profil Fotoğrafı
+              {t('Profil Fotoğrafı')}
             </span>
 
             <label className="teacher-photo-upload">
@@ -1663,7 +1660,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                 <img
                   className="teacher-photo-large-preview"
                   src={teacherForm.photo}
-                  alt="Öğretmen profil önizlemesi"
+                  alt={t('Öğretmen profil önizlemesi')}
                 />
               ) : (
                 <span className="teacher-default-photo-icon">
@@ -1701,8 +1698,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
             </label>
 
             <p className="teacher-photo-help">
-              Fotoğraf eklemek veya değiştirmek
-              için alana tıklayın.
+              {t('Fotoğraf eklemek veya değiştirmek için alana tıklayın.')}
             </p>
 
             {teacherForm.photo && (
@@ -1711,7 +1707,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                 type="button"
                 onClick={removePhoto}
               >
-                Fotoğrafı Kaldır
+                {t('Fotoğrafı Kaldır')}
               </button>
             )}
 
@@ -1726,12 +1722,11 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
               <div>
                 <strong>
                   {teacherForm.isActive !== false
-                    ? 'Aktif öğretmen'
-                    : 'Pasif öğretmen'}
+                    ? t('Aktif öğretmen')
+                    : t('Pasif öğretmen')}
                 </strong>
                 <small>
-                  Durum değişikliği öğretmen
-                  listesinden yapılır.
+                  {t('Durum değişikliği öğretmen listesinden yapılır.')}
                 </small>
               </div>
             </div>
@@ -1741,7 +1736,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
             <div className="form-grid">
               <div className="form-group">
                 <label>
-                  Ad Soyad
+                  {t('Ad Soyad')}
                   <span className="required-star">
                     *
                   </span>
@@ -1752,13 +1747,13 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                   name="fullName"
                   value={teacherForm.fullName}
                   onChange={handleTeacherChange}
-                  placeholder="Örn: Meral Hoca"
+                  placeholder={t('Örn: Meral Hoca')}
                 />
               </div>
 
               <div className="form-group">
                 <label>
-                  Telefon
+                  {t('Telefon')}
                   <span className="required-star">
                     *
                   </span>
@@ -1772,13 +1767,13 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                   name="phone"
                   value={teacherForm.phone}
                   onChange={handleTeacherChange}
-                  placeholder="05xx xxx xx xx"
+                  placeholder={t('05xx xxx xx xx')}
                 />
               </div>
 
               <div className="form-group">
                 <label>
-                  E-posta
+                  {t('E-posta')}
                   <span className="required-star">
                     *
                   </span>
@@ -1790,13 +1785,13 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                   name="email"
                   value={teacherForm.email}
                   onChange={handleTeacherChange}
-                  placeholder="ornek@mail.com"
+                  placeholder={t('ornek@mail.com')}
                 />
               </div>
 
               <div className="form-group">
                 <label>
-                  Doğum Tarihi
+                  {t('Doğum Tarihi')}
                   <span className="required-star">
                     *
                   </span>
@@ -1813,7 +1808,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
 
               <div className="form-group">
                 <label>
-                  Cinsiyet
+                  {t('Cinsiyet')}
                   <span className="required-star">
                     *
                   </span>
@@ -1825,20 +1820,20 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                   onChange={handleTeacherChange}
                 >
                   <option value="">
-                    Seçiniz
+                    {t('Seçiniz')}
                   </option>
                   <option value="Kadın">
-                    Kadın
+                    {t('Kadın')}
                   </option>
                   <option value="Erkek">
-                    Erkek
+                    {t('Erkek')}
                   </option>
                 </select>
               </div>
 
               <div className="form-group">
                 <label>
-                  Hakediş Yüzdesi (%)
+                  {t('Hakediş Yüzdesi (%)')}
                   <span className="required-star">
                     *
                   </span>
@@ -1860,7 +1855,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
 
               <div className="form-group">
                 <label>
-                  Aylık Ödeme Günü
+                  {t('Aylık Ödeme Günü')}
                   <span className="required-star">
                     *
                   </span>
@@ -1872,7 +1867,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                   onChange={handleTeacherChange}
                 >
                   <option value="">
-                    Ödeme günü seçiniz
+                    {t('Ödeme günü seçiniz')}
                   </option>
 
                   {paymentDayOptions.map((day) => (
@@ -1880,20 +1875,19 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                       key={day}
                       value={day}
                     >
-                      Her ayın {day}. günü
+                      {t('Her ayın {0}. günü', day)}
                     </option>
                   ))}
                 </select>
 
                 <small className="field-help-text">
-                  29, 30 veya 31 seçilirse kısa
-                  aylarda ayın son günü kullanılır.
+                  {t('29, 30 veya 31 seçilirse kısa aylarda ayın son günü kullanılır.')}
                 </small>
               </div>
 
               <div className="form-group full-width">
                 <label>
-                  Uzmanlıklar
+                  {t('Uzmanlıklar')}
                   <span className="required-star">
                     *
                   </span>
@@ -1945,30 +1939,30 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                     onChange={
                       handleNewSpecialtyChange
                     }
-                    placeholder="Yeni uzmanlık ekle, örn: Solfej"
+                    placeholder={t('Yeni uzmanlık ekle, örn: Solfej')}
                   />
 
                   <LoadingButton
                     type="button"
                     loading={isSavingSpecialty}
-                    loadingText="Ekleniyor..."
+                    loadingText={t('Ekleniyor...')}
                     disabled={isSavingTeacher}
                     onClick={handleAddSpecialty}
                   >
-                    + Ekle
+                    {t('+ Ekle')}
                   </LoadingButton>
                 </div>
               </div>
 
               <div className="form-group full-width">
-                <label>Açıklama / Not</label>
+                <label>{t('Açıklama / Not')}</label>
 
                 <textarea
                   autoComplete="off"
                   name="notes"
                   value={teacherForm.notes}
                   onChange={handleTeacherChange}
-                  placeholder="Öğretmenin deneyimleri, çalışma düzeni veya diğer notlar"
+                  placeholder={t('Öğretmenin deneyimleri, çalışma düzeni veya diğer notlar')}
                 />
               </div>
             </div>
@@ -1978,26 +1972,24 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
         <div className="teacher-commission-box package-calculation-box">
           <div>
             <span>
-              Hakediş ve Ödeme Bilgisi
+              {t('Hakediş ve Ödeme Bilgisi')}
             </span>
 
             <p>
-              Hakediş, öğretmene bağlı öğrenci
-              paketlerinin toplam ücreti üzerinden
-              belirlenen yüzdeye göre hesaplanır.
+              {t('Hakediş, öğretmene bağlı öğrenci paketlerinin toplam ücreti üzerinden belirlenen yüzdeye göre hesaplanır.')}
             </p>
           </div>
 
           <div className="package-calculation-grid teacher-payment-summary-grid">
             <div className="package-calculation-item">
-              <small>Öğretmen Payı</small>
+              <small>{t('Öğretmen Payı')}</small>
               <strong>
                 %{teacherForm.commissionRate || 0}
               </strong>
             </div>
 
             <div className="package-calculation-item">
-              <small>Kuruma Kalan</small>
+              <small>{t('Kuruma Kalan')}</small>
               <strong>
                 %
                 {100 -
@@ -2009,18 +2001,18 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
             </div>
 
             <div className="package-calculation-item">
-              <small>Ödeme Günü</small>
+              <small>{t('Ödeme Günü')}</small>
               <strong>
                 {teacherForm.paymentDay
-                  ? `Ayın ${teacherForm.paymentDay}. günü`
-                  : 'Seçilmedi'}
+                  ? t('Ayın {0}. günü', teacherForm.paymentDay)
+                  : t('Seçilmedi')}
               </strong>
             </div>
           </div>
         </div>
 
         <div className="teacher-cv-section">
-          <label>CV / Belge</label>
+          <label>{t('CV / Belge')}</label>
 
           <label
             className={`teacher-cv-dropzone ${
@@ -2043,8 +2035,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                     {teacherForm.cvFileName}
                   </strong>
                   <span>
-                    Dosya seçildi. Değiştirmek
-                    için alana tekrar tıklayın.
+                    {t('Dosya seçildi. Değiştirmek için alana tekrar tıklayın.')}
                   </span>
                 </div>
 
@@ -2053,7 +2044,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                   type="button"
                   onClick={removeCvFile}
                 >
-                  Kaldır
+                  {t('Kaldır')}
                 </button>
               </div>
             ) : (
@@ -2071,13 +2062,13 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
 
                 <div>
                   <strong>
-                    CV dosyasını buraya sürükleyin
+                    {t('CV dosyasını buraya sürükleyin')}
                   </strong>
                   <p>
-                    veya dosya seçmek için tıklayın
+                    {t('veya dosya seçmek için tıklayın')}
                   </p>
                   <small>
-                    PDF · En fazla 10 MB
+                    {t('PDF · En fazla 10 MB')}
                   </small>
                 </div>
               </div>
@@ -2104,7 +2095,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
               isSavingSpecialty
             }
           >
-            İptal
+            {tc('düğme', 'İptal')}
           </button>
 
           <LoadingButton
@@ -2113,14 +2104,14 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
             loading={isSavingTeacher}
             loadingText={
               editingTeacherId
-                ? 'Güncelleniyor...'
-                : 'Kaydediliyor...'
+                ? t('Güncelleniyor...')
+                : t('Kaydediliyor...')
             }
             disabled={isSavingSpecialty}
           >
             {editingTeacherId
-              ? 'Güncelle'
-              : 'Kaydet'}
+              ? t('Güncelle')
+              : t('Kaydet')}
           </LoadingButton>
         </div>
       </form>
@@ -2130,11 +2121,10 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
   <section className="lesson-table-card">
     <div className="table-head">
       <div>
-        <h2>Öğretmen Listesi</h2>
+        <h2>{t('Öğretmen Listesi')}</h2>
 
         <p>
-          Kayıtlı öğretmenler, uzmanlıklar,
-          hakediş oranları ve ödeme günleri
+          {t('Kayıtlı öğretmenler, uzmanlıklar, hakediş oranları ve ödeme günleri')}
         </p>
       </div>
 
@@ -2143,8 +2133,8 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
         type="button"
       >
         {teachersLoading
-          ? '— öğretmen'
-          : `${filteredTeachers.length} öğretmen`}
+          ? t('— öğretmen')
+          : t('{0} öğretmen', filteredTeachers.length)}
       </button>
     </div>
 
@@ -2160,7 +2150,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
           setTeacherStatusFilter('active')
         }
       >
-        Aktif (
+        {t('Aktif (')}
         {teachersLoading
           ? '—'
           : activeTeacherCount}
@@ -2178,7 +2168,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
           setTeacherStatusFilter('passive')
         }
       >
-        Pasif (
+        {t('Pasif (')}
         {teachersLoading
           ? '—'
           : passiveTeacherCount}
@@ -2196,7 +2186,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
           setTeacherStatusFilter('all')
         }
       >
-        Tümü (
+        {t('Tümü (')}
         {teachersLoading
           ? '—'
           : teachers.length}
@@ -2208,15 +2198,15 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
       <table className="lesson-table teacher-list-table">
         <thead>
           <tr>
-            <th>Öğretmen</th>
-            <th>Telefon</th>
-            <th>E-posta</th>
-            <th>Uzmanlıklar</th>
-            <th>CV / Belge</th>
-            <th>Hakediş</th>
-            <th>Ödeme Günü</th>
-            <th>Durum</th>
-            <th>İşlem</th>
+            <th>{t('Öğretmen')}</th>
+            <th>{t('Telefon')}</th>
+            <th>{t('E-posta')}</th>
+            <th>{t('Uzmanlıklar')}</th>
+            <th>{t('CV / Belge')}</th>
+            <th>{t('Hakediş')}</th>
+            <th>{t('Ödeme Günü')}</th>
+            <th>{t('Durum')}</th>
+            <th>{t('İşlem')}</th>
           </tr>
         </thead>
 
@@ -2227,7 +2217,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                 className="empty-table"
                 colSpan="9"
               >
-                Öğretmenler yükleniyor...
+                {t('Öğretmenler yükleniyor...')}
               </td>
             </tr>
           ) : filteredTeachers.length > 0 ? (
@@ -2296,8 +2286,8 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                           openingTeacherCvId,
                           teacher.id
                         )
-                          ? 'Açılıyor...'
-                          : 'CV Görüntüle'}
+                          ? t('Açılıyor...')
+                          : t('CV Görüntüle')}
                       </button>
                     ) : (
                       teacher.cvFileName || '-'
@@ -2310,8 +2300,8 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
 
                   <td>
                     {paymentDay
-                      ? `Her ayın ${paymentDay}. günü`
-                      : 'Tanımlı değil'}
+                      ? t('Her ayın {0}. günü', paymentDay)
+                      : t('Tanımlı değil')}
                   </td>
 
                   <td>
@@ -2324,13 +2314,13 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                         }`}
                       >
                         {isTeacherActive(teacher)
-                          ? 'Aktif'
-                          : 'Pasif'}
+                          ? t('Aktif')
+                          : t('Pasif')}
                       </span>
 
                       {!isTeacherActive(teacher) && (
                         <small>
-                          {teacher.passiveDate || 'Tarih yok'}
+                          {teacher.passiveDate || t('Tarih yok')}
                           {teacher.passiveReason
                             ? ` · ${teacher.passiveReason}`
                             : ''}
@@ -2358,7 +2348,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                           creatingTeacherPdfId,
                           teacher.id
                         )
-                          ? 'Hazırlanıyor...'
+                          ? t('Hazırlanıyor...')
                           : 'PDF'}
                       </button>
 
@@ -2373,7 +2363,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                           openEditForm(teacher)
                         }
                       >
-                        Düzenle
+                        {t('Düzenle')}
                       </button>
 
                       <LoadingButton
@@ -2387,7 +2377,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                           changingTeacherStatusId,
                           teacher.id
                         )}
-                        loadingText="İşleniyor..."
+                        loadingText={t('İşleniyor...')}
                         disabled={isSavingTeacher}
                         onClick={() =>
                           changeTeacherStatus(
@@ -2396,8 +2386,8 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                         }
                       >
                         {isTeacherActive(teacher)
-                          ? 'Pasife Al'
-                          : 'Aktifleştir'}
+                          ? t('Pasife Al')
+                          : t('Aktifleştir')}
                       </LoadingButton>
 
                       {!isTeacherActive(teacher) && (
@@ -2415,7 +2405,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                             removeTeacher(teacher)
                           }
                         >
-                          Sil
+                          {t('Sil')}
                         </button>
                       )}
                     </div>
@@ -2429,8 +2419,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                 className="empty-table"
                 colSpan="9"
               >
-                Seçili duruma uygun öğretmen
-                kaydı bulunmamaktadır.
+                {t('Seçili duruma uygun öğretmen kaydı bulunmamaktadır.')}
               </td>
             </tr>
           )}

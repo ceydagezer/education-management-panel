@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { t } from '../i18n'
 
 function mapDashboardSummary(row) {
   return {
@@ -133,7 +134,7 @@ export async function getDashboardSummary({
 
   if (error) {
     throw new Error(
-      `Dashboard özeti alınamadı: ${error.message}`
+      t('Dashboard özeti alınamadı: {0}', error.message)
     )
   }
 
@@ -169,7 +170,7 @@ export async function getDashboardReceivables({
 
   if (error) {
     throw new Error(
-      `Dashboard alacak kayıtları alınamadı: ${error.message}`
+      t('Dashboard alacak kayıtları alınamadı: {0}', error.message)
     )
   }
 
@@ -188,7 +189,7 @@ export async function getDashboardLessonHealth() {
 
   if (error) {
     throw new Error(
-      `Dashboard ders uyarıları alınamadı: ${error.message}`
+      t('Dashboard ders uyarıları alınamadı: {0}', error.message)
     )
   }
 

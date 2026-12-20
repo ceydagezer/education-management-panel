@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { fetchAllRows } from '../lib/supabasePaging'
+import { t } from '../i18n'
 
 const paymentSelect = `
   id,
@@ -323,7 +324,7 @@ function normalizeDateKey(
   if (!dateKey) {
     if (required) {
       throw new Error(
-        `${label} bulunamadı.`
+        t('{0} bulunamadı.', label)
       )
     }
 
@@ -336,7 +337,7 @@ function normalizeDateKey(
     )
   ) {
     throw new Error(
-      `${label} geçerli değildir.`
+      t('{0} geçerli değildir.', label)
     )
   }
 
@@ -363,7 +364,7 @@ function validatePaymentInput(form) {
   const paymentDate =
     normalizeDateKey(
       form.paymentDate,
-      'Tahsilat tarihi',
+      t('Tahsilat tarihi'),
       {
         required: true
       }
@@ -375,13 +376,13 @@ function validatePaymentInput(form) {
 
   if (!studentId) {
     throw new Error(
-      'Öğrenci bilgisi bulunamadı.'
+      t('Öğrenci bilgisi bulunamadı.')
     )
   }
 
   if (!studentPackageId) {
     throw new Error(
-      'Öğrenci paketi bulunamadı.'
+      t('Öğrenci paketi bulunamadı.')
     )
   }
 
@@ -390,25 +391,25 @@ function validatePaymentInput(form) {
     amount <= 0
   ) {
     throw new Error(
-      'Tahsilat tutarı 0’dan büyük olmalıdır.'
+      t('Tahsilat tutarı 0’dan büyük olmalıdır.')
     )
   }
 
   if (!paymentPeriod) {
     throw new Error(
-      'Ödeme dönemi bulunamadı.'
+      t('Ödeme dönemi bulunamadı.')
     )
   }
 
   if (!paymentDate) {
     throw new Error(
-      'Tahsilat tarihi bulunamadı.'
+      t('Tahsilat tarihi bulunamadı.')
     )
   }
 
   if (!paymentMethod) {
     throw new Error(
-      'Ödeme yöntemi bulunamadı.'
+      t('Ödeme yöntemi bulunamadı.')
     )
   }
 
@@ -433,7 +434,7 @@ function validatePaymentInput(form) {
     due_date:
       normalizeDateKey(
         form.dueDate,
-        'Vade tarihi'
+        t('Vade tarihi')
       ) || null,
 
     payment_date:
@@ -715,7 +716,7 @@ export async function getPaymentStudents() {
     throw new Error(
       getPaymentErrorMessage(
         error,
-        'Tahsilat için öğrenci ve paket bilgileri şu anda alınamadı.'
+        t('Tahsilat için öğrenci ve paket bilgileri şu anda alınamadı.')
       )
     )
   }
@@ -778,7 +779,7 @@ export async function getDashboardPayments({
     throw new Error(
       getPaymentErrorMessage(
         error,
-        'Dashboard tahsilatları şu anda alınamadı.'
+        t('Dashboard tahsilatları şu anda alınamadı.')
       )
     )
   }
@@ -811,7 +812,7 @@ export async function getStudentPaymentCount(
     throw new Error(
       getPaymentErrorMessage(
         error,
-        'Öğrenci tahsilat bağlantıları şu anda kontrol edilemedi.'
+        t('Öğrenci tahsilat bağlantıları şu anda kontrol edilemedi.')
       )
     )
   }
@@ -842,7 +843,7 @@ export async function getTeacherPaymentReferenceCount(
     throw new Error(
       getPaymentErrorMessage(
         error,
-        'Öğretmen tahsilat bağlantıları şu anda kontrol edilemedi.'
+        t('Öğretmen tahsilat bağlantıları şu anda kontrol edilemedi.')
       )
     )
   }
@@ -869,7 +870,7 @@ export async function getPayments() {
     throw new Error(
       getPaymentErrorMessage(
         error,
-        'Tahsilatlar şu anda alınamadı.'
+        t('Tahsilatlar şu anda alınamadı.')
       )
     )
   }
@@ -913,7 +914,7 @@ export async function getPaymentsByStudentPackage(
     throw new Error(
       getPaymentErrorMessage(
         error,
-        'Seçilen paketin tahsilat geçmişi şu anda alınamadı.'
+        t('Seçilen paketin tahsilat geçmişi şu anda alınamadı.')
       )
     )
   }
@@ -942,13 +943,13 @@ export async function getPaymentMovementsPage({
   const cleanStartDate =
     normalizeDateKey(
       filters.startDate,
-      'Başlangıç tarihi'
+      t('Başlangıç tarihi')
     )
 
   const cleanEndDate =
     normalizeDateKey(
       filters.endDate,
-      'Bitiş tarihi'
+      t('Bitiş tarihi')
     )
 
   if (
@@ -958,7 +959,7 @@ export async function getPaymentMovementsPage({
       cleanEndDate
   ) {
     throw new Error(
-      'Başlangıç tarihi bitiş tarihinden sonra olamaz.'
+      t('Başlangıç tarihi bitiş tarihinden sonra olamaz.')
     )
   }
 
@@ -1076,7 +1077,7 @@ export async function getPaymentMovementsPage({
     throw new Error(
       getPaymentErrorMessage(
         error,
-        'Tahsilat hareketleri şu anda alınamadı.'
+        t('Tahsilat hareketleri şu anda alınamadı.')
       )
     )
   }
@@ -1110,7 +1111,7 @@ export async function createPayment(
     throw new Error(
       getPaymentErrorMessage(
         error,
-        'Tahsilat kaydedilemedi.'
+        t('Tahsilat kaydedilemedi.')
       )
     )
   }
@@ -1128,7 +1129,7 @@ export async function updatePayment(
 
   if (!cleanPaymentId) {
     throw new Error(
-      'Tahsilat kimliği bulunamadı.'
+      t('Tahsilat kimliği bulunamadı.')
     )
   }
 
@@ -1141,14 +1142,14 @@ export async function updatePayment(
     amount <= 0
   ) {
     throw new Error(
-      'Tahsilat tutarı 0’dan büyük olmalıdır.'
+      t('Tahsilat tutarı 0’dan büyük olmalıdır.')
     )
   }
 
   const paymentDate =
     normalizeDateKey(
       changes.paymentDate,
-      'Tahsilat tarihi',
+      t('Tahsilat tarihi'),
       {
         required: true
       }
@@ -1160,13 +1161,13 @@ export async function updatePayment(
 
   if (!paymentDate) {
     throw new Error(
-      'Tahsilat tarihi bulunamadı.'
+      t('Tahsilat tarihi bulunamadı.')
     )
   }
 
   if (!paymentMethod) {
     throw new Error(
-      'Ödeme yöntemi bulunamadı.'
+      t('Ödeme yöntemi bulunamadı.')
     )
   }
 
@@ -1202,7 +1203,7 @@ export async function updatePayment(
     throw new Error(
       getPaymentErrorMessage(
         error,
-        'Tahsilat güncellenemedi.'
+        t('Tahsilat güncellenemedi.')
       )
     )
   }
@@ -1224,7 +1225,7 @@ export async function deletePayment(
 
   if (!cleanPaymentId) {
     throw new Error(
-      'Tahsilat kimliği bulunamadı.'
+      t('Tahsilat kimliği bulunamadı.')
     )
   }
 
@@ -1240,7 +1241,7 @@ export async function deletePayment(
     throw new Error(
       getPaymentErrorMessage(
         error,
-        'Tahsilat iptal edilemedi.'
+        t('Tahsilat iptal edilemedi.')
       )
     )
   }
@@ -1256,14 +1257,14 @@ export async function updateStudentPackageNextPaymentDate(
 
   if (!cleanStudentPackageId) {
     throw new Error(
-      'Öğrenci paketi kimliği bulunamadı.'
+      t('Öğrenci paketi kimliği bulunamadı.')
     )
   }
 
   const cleanNextPaymentDate =
     normalizeDateKey(
       nextPaymentDate,
-      'Sonraki ödeme tarihi'
+      t('Sonraki ödeme tarihi')
     )
 
   const { error } = await supabase
@@ -1278,7 +1279,7 @@ export async function updateStudentPackageNextPaymentDate(
     throw new Error(
       getPaymentErrorMessage(
         error,
-        'Sonraki ödeme tarihi güncellenemedi.'
+        t('Sonraki ödeme tarihi güncellenemedi.')
       )
     )
   }
@@ -1289,7 +1290,7 @@ function getSettlementErrorMessage(
   fallbackMessage
 ) {
   if (error?.code === 'PGRST202') {
-    return 'Hesap kapatma özelliği veritabanında henüz kurulu değil. 20261003_student_package_settlement.sql dosyası Supabase SQL Editor üzerinden çalıştırılmalıdır.'
+    return t('Hesap kapatma özelliği veritabanında henüz kurulu değil. 20261003_student_package_settlement.sql dosyası Supabase SQL Editor üzerinden çalıştırılmalıdır.')
   }
 
   if (
@@ -1311,7 +1312,7 @@ export async function getOpenStudentSettlements() {
     throw new Error(
       getSettlementErrorMessage(
         error,
-        'Ayrılan öğrenci hesapları alınamadı.'
+        t('Ayrılan öğrenci hesapları alınamadı.')
       )
     )
   }
@@ -1349,7 +1350,7 @@ export async function resolveStudentSettlement(
     throw new Error(
       getSettlementErrorMessage(
         error,
-        'Hesap kaydı kapatılamadı.'
+        t('Hesap kaydı kapatılamadı.')
       )
     )
   }

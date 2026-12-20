@@ -35,6 +35,7 @@ import {
 import {
   normalizeStatusText as normalizeText
 } from '../utils/textHelpers'
+import { t, getLocale } from '../i18n'
 
 const UPCOMING_DAYS = 7
 const GRACE_DAYS = 3
@@ -63,7 +64,7 @@ let dashboardViewCache = null
 function getCurrentDashboardCacheKey() {
   const now = new Date()
   const dayName = now.toLocaleDateString(
-    'tr-TR',
+    getLocale(),
     { weekday: 'long' }
   )
 
@@ -152,7 +153,7 @@ function Dashboard({
   const todayKey = getTodayKey()
 
   const currentDayName =
-    now.toLocaleDateString('tr-TR', {
+    now.toLocaleDateString(getLocale(), {
       weekday: 'long'
     })
 
@@ -175,7 +176,7 @@ function Dashboard({
     unmarkedLessonsQuery.data?.length || 0
 
   const formattedToday =
-    now.toLocaleDateString('tr-TR', {
+    now.toLocaleDateString(getLocale(), {
       day: '2-digit',
       month: 'long',
       year: 'numeric'
@@ -287,8 +288,8 @@ function Dashboard({
 
             setDashboardError(
               isOffline
-                ? 'İnternet bağlantısı bulunamadı. Dashboard verileri yüklenemedi.'
-                : 'Dashboard verileri şu anda yüklenemedi.'
+                ? t('İnternet bağlantısı bulunamadı. Dashboard verileri yüklenemedi.')
+                : t('Dashboard verileri şu anda yüklenemedi.')
             )
           }
         } finally {
@@ -504,9 +505,9 @@ function Dashboard({
           `package-finished-${item.studentPackageId}`,
         type: 'danger',
         title:
-          `${item.studentName} · Ders hakkı bitti`,
+          t('{0} · Ders hakkı bitti', item.studentName),
         description:
-          `${item.packageName} paketinde ${item.usedLessonCount}/${item.totalLessonCount} ders tamamlandı. Paketi uzatın, güncelleyin veya sonlandırın.`,
+          t('{0} paketinde {1}/{2} ders tamamlandı. Paketi uzatın, güncelleyin veya sonlandırın.', item.packageName, item.usedLessonCount, item.totalLessonCount),
         page: 'students',
         studentId:
           item.studentId,
@@ -523,9 +524,9 @@ function Dashboard({
           `package-nearly-finished-${item.studentPackageId}`,
         type: 'warning',
         title:
-          `${item.studentName} · 1 ders kaldı`,
+          t('{0} · 1 ders kaldı', item.studentName),
         description:
-          `${item.packageName} paketinde ${item.usedLessonCount}/${item.totalLessonCount} ders tamamlandı.`,
+          t('{0} paketinde {1}/{2} ders tamamlandı.', item.packageName, item.usedLessonCount, item.totalLessonCount),
         page: 'students',
         studentId:
           item.studentId,
@@ -556,10 +557,10 @@ function Dashboard({
     alerts.push({
       id: 'overdue-payments',
       type: 'danger',
-      title: `${criticalOverdueRecords.length} kritik gecikmiş tahsilat`,
-      description: `3 günlük toleransı geçen toplam ₺${formatPrice(
+      title: t('{0} kritik gecikmiş tahsilat', criticalOverdueRecords.length),
+      description: t('3 günlük toleransı geçen toplam ₺{0} tutarında alacak bulunuyor.', formatPrice(
         overdueTotal
-      )} tutarında alacak bulunuyor.`,
+      )),
       page: 'payments'
     })
   }
@@ -571,9 +572,9 @@ function Dashboard({
     alerts.push({
       id: 'missing-payment-date',
       type: 'warning',
-      title: `${missingPaymentDates.length} pakette ödeme tarihi eksik`,
+      title: t('{0} pakette ödeme tarihi eksik', missingPaymentDates.length),
       description:
-        'Yaklaşan ve geciken tahsilatların hesaplanabilmesi için tarih eklenmeli.',
+        t('Yaklaşan ve geciken tahsilatların hesaplanabilmesi için tarih eklenmeli.'),
       page: 'students'
     })
   }
@@ -582,9 +583,9 @@ function Dashboard({
     alerts.push({
       id: 'unmarked-lessons',
       type: 'warning',
-      title: `${unmarkedLessonCount} geçmiş ders işaretlenmemiş`,
+      title: t('{0} geçmiş ders işaretlenmemiş', unmarkedLessonCount),
       description:
-        `1 Eylül'den bu yana "Yapıldı" veya "İptal edildi" olarak işaretlenmemiş dersler var. İşaretlenmeyen dersler öğretmen hakedişine girmez. Ders Durum Takibi > Aylık Kontrol bölümünden işaretleyin.`,
+        t('1 Eylül\'den bu yana "Yapıldı" veya "İptal edildi" olarak işaretlenmemiş dersler var. İşaretlenmeyen dersler öğretmen hakedişine girmez. Ders Durum Takibi > Aylık Kontrol bölümünden işaretleyin.'),
       page: 'lesson-status'
     })
   }
@@ -596,9 +597,9 @@ function Dashboard({
     alerts.push({
       id: 'makeup-lessons',
       type: 'warning',
-      title: `${waitingMakeupLessonCount} bekleyen telafi dersi`,
+      title: t('{0} bekleyen telafi dersi', waitingMakeupLessonCount),
       description:
-        'Planlanmış ancak henüz tamamlanmamış telafi dersleri var.',
+        t('Planlanmış ancak henüz tamamlanmamış telafi dersleri var.'),
       page: 'lesson-status'
     })
   }
@@ -607,9 +608,9 @@ function Dashboard({
     alerts.push({
       id: 'lesson-conflicts',
       type: 'danger',
-      title: `${lessonConflictCount} ders çakışması`,
+      title: t('{0} ders çakışması', lessonConflictCount),
       description:
-        'Aynı öğrenci veya öğretmen aynı gün ve saate atanmış.',
+        t('Aynı öğrenci veya öğretmen aynı gün ve saate atanmış.'),
       page: 'schedule'
     })
   }
@@ -621,9 +622,9 @@ function Dashboard({
     alerts.push({
       id: 'missing-teacher',
       type: 'warning',
-      title: `${missingTeacherAssignments.length} pakette öğretmen eksik`,
+      title: t('{0} pakette öğretmen eksik', missingTeacherAssignments.length),
       description:
-        'Öğrenci paketlerine öğretmen ataması yapılması gerekiyor.',
+        t('Öğrenci paketlerine öğretmen ataması yapılması gerekiyor.'),
       page: 'students'
     })
   }
@@ -635,9 +636,9 @@ function Dashboard({
     alerts.push({
       id: 'invalid-price',
       type: 'warning',
-      title: `${invalidPriceAssignments.length} pakette ücret eksik`,
+      title: t('{0} pakette ücret eksik', invalidPriceAssignments.length),
       description:
-        'Ücreti sıfır veya boş olan öğrenci paketleri bulunuyor.',
+        t('Ücreti sıfır veya boş olan öğrenci paketleri bulunuyor.'),
       page: 'students'
     })
   }
@@ -650,10 +651,10 @@ function Dashboard({
       id: 'teacher-payment',
       type: 'info',
       title:
-        'Bekleyen öğretmen hakedişi',
-      description: `${totalCompletedEarningLessonCount} tamamlanan dersten oluşan, ödenmesi beklenen toplam tutar ₺${formatPrice(
+        t('Bekleyen öğretmen hakedişi'),
+      description: t('{0} tamamlanan dersten oluşan, ödenmesi beklenen toplam tutar ₺{1}.', totalCompletedEarningLessonCount, formatPrice(
         totalTeacherRemaining
-      )}.`,
+      )),
       page: 'finance'
     })
   }
@@ -665,9 +666,9 @@ function Dashboard({
     alerts.push({
       id: 'missing-contact',
       type: 'info',
-      title: `${missingContactStudents.length} öğrencide iletişim bilgisi eksik`,
+      title: t('{0} öğrencide iletişim bilgisi eksik', missingContactStudents.length),
       description:
-        'Öğrencinin telefon bilgisi tamamlanmalı.',
+        t('Öğrencinin telefon bilgisi tamamlanmalı.'),
       page: 'students'
     })
   }
@@ -732,28 +733,28 @@ function Dashboard({
         record.daysUntilDue ===
         null
       ) {
-        return 'Tarih tanımlı değil'
+        return t('Tarih tanımlı değil')
       }
 
       if (
         record.daysUntilDue >
         0
       ) {
-        return `${record.daysUntilDue} gün kaldı · ${formatDate(
+        return t('{0} gün kaldı · {1}', record.daysUntilDue, formatDate(
           record.dueDate
-        )}`
+        ))
       }
 
       if (
         record.daysUntilDue ===
         0
       ) {
-        return `Bugün ödenecek · ${formatDate(
+        return t('Bugün ödenecek · {0}', formatDate(
           record.dueDate
-        )}`
+        ))
       }
 
-      return `Tolerans süresinde · ${record.daysLate} gün gecikti`
+      return t('Tolerans süresinde · {0} gün gecikti', record.daysLate)
     }
 
   const getReceivableStatusClass =
@@ -817,14 +818,13 @@ function Dashboard({
       <section className="dashboard-home-header">
         <div>
           <span className="dashboard-home-badge">
-            Kontrol Paneli
+            {t('Kontrol Paneli')}
           </span>
 
-          <h1>Yönetici Paneli</h1>
+          <h1>{t('Yönetici Paneli')}</h1>
 
           <p>
-            Öğrenci, öğretmen, ders programı ve
-            finans süreçlerinin güncel özeti.
+            {t('Öğrenci, öğretmen, ders programı ve finans süreçlerinin güncel özeti.')}
           </p>
         </div>
 
@@ -860,7 +860,7 @@ function Dashboard({
         >
           <div>
             <span>
-              Aktif Öğrenci
+              {t('Aktif Öğrenci')}
             </span>
 
             <strong>
@@ -870,7 +870,7 @@ function Dashboard({
             </strong>
 
             <small>
-              Öğrenciler sayfasından
+              {t('Öğrenciler sayfasından')}
             </small>
           </div>
 
@@ -890,7 +890,7 @@ function Dashboard({
         >
           <div>
             <span>
-              Aktif Öğretmen
+              {t('Aktif Öğretmen')}
             </span>
 
             <strong>
@@ -900,7 +900,7 @@ function Dashboard({
             </strong>
 
             <small>
-              Öğretmenler sayfasından
+              {t('Öğretmenler sayfasından')}
             </small>
           </div>
 
@@ -920,7 +920,7 @@ function Dashboard({
         >
           <div>
             <span>
-              Bu Ay Gelir
+              {t('Bu Ay Gelir')}
             </span>
 
             <strong>
@@ -933,7 +933,7 @@ function Dashboard({
             </strong>
 
             <small>
-              Tahsilatlar ve ek gelirler
+              {t('Tahsilatlar ve ek gelirler')}
             </small>
           </div>
 
@@ -953,7 +953,7 @@ function Dashboard({
         >
           <div>
             <span>
-              Bekleyen Tahsilat
+              {t('Bekleyen Tahsilat')}
             </span>
 
             <strong>
@@ -966,7 +966,7 @@ function Dashboard({
             </strong>
 
             <small>
-              Açık aylık ödeme dönemleri
+              {t('Açık aylık ödeme dönemleri')}
             </small>
           </div>
 
@@ -980,11 +980,11 @@ function Dashboard({
         <div className="dashboard-home-section-heading">
           <div>
             <h2>
-              Bugünkü Ders Programı
+              {t('Bugünkü Ders Programı')}
             </h2>
 
             <p>
-              Gün içinde planlanan derslerin kısa özeti
+              {t('Gün içinde planlanan derslerin kısa özeti')}
             </p>
           </div>
 
@@ -999,7 +999,7 @@ function Dashboard({
           >
             {dashboardLoading
               ? renderValueSkeleton('4.5rem')
-              : `${todayLessons.length} ders`}
+              : t('{0} ders', todayLessons.length)}
           </button>
         </div>
 
@@ -1007,15 +1007,15 @@ function Dashboard({
           <table className="dashboard-home-table">
             <thead>
               <tr>
-                <th>Saat</th>
-                <th>Ders</th>
-                <th>Öğretmen</th>
-                <th>Öğrenci</th>
+                <th>{t('Saat')}</th>
+                <th>{t('Ders')}</th>
+                <th>{t('Öğretmen')}</th>
+                <th>{t('Öğrenci')}</th>
                 <th>
-                  Sınıf / Lokasyon
+                  {t('Sınıf / Lokasyon')}
                 </th>
-                <th>Süre</th>
-                <th>Durum</th>
+                <th>{t('Süre')}</th>
+                <th>{t('Durum')}</th>
               </tr>
             </thead>
 
@@ -1026,7 +1026,7 @@ function Dashboard({
                     colSpan="7"
                     className="dashboard-home-empty-table"
                   >
-                    Dashboard verileri yükleniyor...
+                    {t('Dashboard verileri yükleniyor...')}
                   </td>
                 </tr>
               ) : todayLessons.length >
@@ -1048,7 +1048,7 @@ function Dashboard({
                           {lesson.packageName ||
                             lesson.instrument ||
                             lesson.lessonName ||
-                            'Ders'}
+                            t('Ders')}
                         </strong>
                       </td>
 
@@ -1096,7 +1096,7 @@ function Dashboard({
                     colSpan="7"
                     className="dashboard-home-empty-table"
                   >
-                    Bugün için kayıtlı ders bulunmamaktadır.
+                    {t('Bugün için kayıtlı ders bulunmamaktadır.')}
                   </td>
                 </tr>
               )}
@@ -1110,11 +1110,11 @@ function Dashboard({
           <div className="dashboard-home-section-heading compact">
             <div>
               <h2>
-                Yaklaşan Tahsilatlar
+                {t('Yaklaşan Tahsilatlar')}
               </h2>
 
               <p>
-                7 gün içindeki ve tolerans süresindeki ödemeler
+                {t('7 gün içindeki ve tolerans süresindeki ödemeler')}
               </p>
             </div>
 
@@ -1136,7 +1136,7 @@ function Dashboard({
           <div className="dashboard-home-panel-content">
             {dashboardLoading ? (
               <div className="dashboard-home-empty-panel">
-                Tahsilat verileri yükleniyor...
+                {t('Tahsilat verileri yükleniyor...')}
               </div>
             ) : upcomingReceivables.length >
               0 ? (
@@ -1185,7 +1185,7 @@ function Dashboard({
               )
             ) : (
               <div className="dashboard-home-empty-panel">
-                Önümüzdeki 7 gün içinde yaklaşan tahsilat bulunmamaktadır.
+                {t('Önümüzdeki 7 gün içinde yaklaşan tahsilat bulunmamaktadır.')}
               </div>
             )}
           </div>
@@ -1195,11 +1195,11 @@ function Dashboard({
           <div className="dashboard-home-section-heading compact">
             <div>
               <h2>
-                Önemli Uyarılar
+                {t('Önemli Uyarılar')}
               </h2>
 
               <p>
-                Takip edilmesi gereken kritik kayıtlar
+                {t('Takip edilmesi gereken kritik kayıtlar')}
               </p>
             </div>
 
@@ -1213,7 +1213,7 @@ function Dashboard({
           <div className="dashboard-home-panel-content">
             {dashboardLoading ? (
               <div className="dashboard-home-empty-panel">
-                Uyarılar kontrol ediliyor...
+                {t('Uyarılar kontrol ediliyor...')}
               </div>
             ) : visibleAlerts.length >
               0 ? (
@@ -1255,11 +1255,11 @@ function Dashboard({
 
                 <div>
                   <strong>
-                    Kritik uyarı bulunmuyor
+                    {t('Kritik uyarı bulunmuyor')}
                   </strong>
 
                   <p>
-                    Tüm temel kayıtlar şu anda düzenli görünüyor.
+                    {t('Tüm temel kayıtlar şu anda düzenli görünüyor.')}
                   </p>
                 </div>
               </div>

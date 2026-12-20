@@ -1,4 +1,5 @@
 import PreferenceControls from './PreferenceControls'
+import { t } from '../i18n'
 
 function Login({
   email,
@@ -17,11 +18,11 @@ function Login({
         <div className="login-brand">
           <div className="login-brand-text">
             <h1>
-              Eğitim Yönetim Paneli
+              {t('Eğitim Yönetim Paneli')}
             </h1>
 
             <p>
-              Yönetim paneline giriş yapınız.
+              {t('Yönetim paneline giriş yapınız.')}
             </p>
           </div>
         </div>
@@ -31,13 +32,13 @@ function Login({
           className="login-form"
         >
           <label htmlFor="login-email">
-            E-posta
+            {t('E-posta')}
           </label>
 
           <input
             id="login-email"
             type="email"
-            placeholder="ornek@kurum.com"
+            placeholder={t('ornek@kurum.com')}
             value={email}
             onChange={(event) =>
               setEmail(event.target.value)
@@ -48,13 +49,13 @@ function Login({
           />
 
           <label htmlFor="login-password">
-            Şifre
+            {t('Şifre')}
           </label>
 
           <input
             id="login-password"
             type="password"
-            placeholder="Şifrenizi giriniz"
+            placeholder={t('Şifrenizi giriniz')}
             value={password}
             onChange={(event) =>
               setPassword(event.target.value)
@@ -79,14 +80,13 @@ function Login({
             disabled={loginLoading}
           >
             {loginLoading
-              ? 'Giriş yapılıyor...'
-              : 'Giriş Yap'}
+              ? t('Giriş yapılıyor...')
+              : t('Giriş Yap')}
           </button>
         </form>
 
         <span className="login-authorized-note">
-          Bu panel yalnızca yetkili kullanıcılar
-          içindir.
+          {t('Bu panel yalnızca yetkili kullanıcılar içindir.')}
         </span>
       </div>
     </div>

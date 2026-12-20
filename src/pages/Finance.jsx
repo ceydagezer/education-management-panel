@@ -38,6 +38,7 @@ import {
   confirmDialog,
   notify
 } from '../lib/feedback'
+import { t, tc } from '../i18n'
 const incomeCategories = [
   'Kayıt Ücreti',
   'Materyal / Enstrüman Satışı',
@@ -417,7 +418,7 @@ function Finance({
             setIncomeError(
               error instanceof Error
                 ? error.message
-                : 'Gelir listesi alınamadı.'
+                : t('Gelir listesi alınamadı.')
             )
           }
         } finally {
@@ -550,7 +551,7 @@ function Finance({
               setExpenseError(
                 error instanceof Error
                   ? error.message
-                  : 'Gider listesi alınamadı.'
+                  : t('Gider listesi alınamadı.')
               )
             }
           } finally {
@@ -627,7 +628,7 @@ function Finance({
             setTeacherEarningsError(
               error instanceof Error
                 ? error.message
-                : 'Öğretmen hakedişleri alınamadı.'
+                : t('Öğretmen hakedişleri alınamadı.')
             )
           }
         } finally {
@@ -697,7 +698,7 @@ useEffect(() => {
               setTeacherHistoryError(
                 error instanceof Error
                   ? error.message
-                  : 'Öğretmen ödeme geçmişi alınamadı.'
+                  : t('Öğretmen ödeme geçmişi alınamadı.')
               )
             }
           } finally {
@@ -918,21 +919,21 @@ useEffect(() => {
     const remaining = Number(summary?.remainingPayment || 0)
 
     if (remaining < 0) {
-      return { label: 'Fazla Ödendi', className: 'overpaid' }
+      return { label: t('Fazla Ödendi'), className: 'overpaid' }
     }
 
     if (
       Number(summary?.totalEarning || 0) > 0 &&
       remaining <= 0
     ) {
-      return { label: 'Ödendi', className: 'paid' }
+      return { label: t('Ödendi'), className: 'paid' }
     }
 
     if (Number(summary?.totalPaid || 0) > 0) {
-      return { label: 'Kısmi Ödendi', className: 'partial' }
+      return { label: t('Kısmi Ödendi'), className: 'partial' }
     }
 
-    return { label: 'Bekliyor', className: 'pending' }
+    return { label: t('Bekliyor'), className: 'pending' }
   }
 
   const totalCompletedLessonCount =
@@ -1119,7 +1120,7 @@ useEffect(() => {
         notify(
           error instanceof Error
             ? error.message
-            : 'Öğretmen hakediş dersleri alınamadı.'
+            : t('Öğretmen hakediş dersleri alınamadı.')
         )
       } finally {
         setTeacherLessonLoading(false)
@@ -1271,24 +1272,24 @@ useEffect(() => {
     }
 
     if (!incomeForm.title.trim()) {
-      notify('Gelir başlığı zorunludur.')
+      notify(t('Gelir başlığı zorunludur.'))
       return
     }
 
     if (!incomeForm.category) {
-      notify('Gelir kategorisi seçiniz.')
+      notify(t('Gelir kategorisi seçiniz.'))
       return
     }
 
     const incomeAmount = Number(incomeForm.amount)
 
     if (!Number.isFinite(incomeAmount) || incomeAmount <= 0) {
-      notify('Gelir tutarı 0’dan büyük olmalıdır.')
+      notify(t('Gelir tutarı 0’dan büyük olmalıdır.'))
       return
     }
 
     if (!incomeForm.date) {
-      notify('Gelir tarihi seçiniz.')
+      notify(t('Gelir tarihi seçiniz.'))
       return
     }
 
@@ -1304,7 +1305,7 @@ useEffect(() => {
         note: incomeForm.note.trim()
       })
 
-      notify.success('Ek gelir kaydedildi.')
+      notify.success(t('Ek gelir kaydedildi.'))
 
       setOtherIncomes((current) => [
         ...current,
@@ -1325,7 +1326,7 @@ useEffect(() => {
       notify(
         error instanceof Error
           ? error.message
-          : 'Ek gelir kaydedilemedi.'
+          : t('Ek gelir kaydedilemedi.')
       )
     } finally {
       setIsSavingIncome(false)
@@ -1340,12 +1341,12 @@ useEffect(() => {
     }
 
     if (!expenseForm.title.trim()) {
-      notify('Gider başlığı zorunludur.')
+      notify(t('Gider başlığı zorunludur.'))
       return
     }
 
     if (!expenseForm.category) {
-      notify('Gider kategorisi seçiniz.')
+      notify(t('Gider kategorisi seçiniz.'))
       return
     }
 
@@ -1355,12 +1356,12 @@ useEffect(() => {
       : NaN
 
     if (!Number.isFinite(expenseAmount) || expenseAmount <= 0) {
-      notify('Gider tutarı 0’dan büyük olmalıdır.')
+      notify(t('Gider tutarı 0’dan büyük olmalıdır.'))
       return
     }
 
     if (!expenseForm.date) {
-      notify('Gider tarihi seçiniz.')
+      notify(t('Gider tarihi seçiniz.'))
       return
     }
 
@@ -1376,7 +1377,7 @@ useEffect(() => {
         note: expenseForm.note.trim()
       })
 
-      notify.success('Gider kaydedildi.')
+      notify.success(t('Gider kaydedildi.'))
 
       setExpenses((current) => [
         ...current,
@@ -1431,7 +1432,7 @@ useEffect(() => {
       notify(
         error instanceof Error
           ? error.message
-          : 'Gider kaydedilemedi.'
+          : t('Gider kaydedilemedi.')
       )
     } finally {
       setIsSavingExpense(false)
@@ -1446,47 +1447,47 @@ useEffect(() => {
     }
 
     if (!teacherPaymentForm.teacherId) {
-      notify('Öğretmen seçiniz.')
+      notify(t('Öğretmen seçiniz.'))
       return
     }
 
     const amount = Number(teacherPaymentForm.amount)
 
     if (!Number.isFinite(amount) || amount <= 0) {
-      notify('Ödeme tutarı 0’dan büyük olmalıdır.')
+      notify(t('Ödeme tutarı 0’dan büyük olmalıdır.'))
       return
     }
 
     if (selectedTeacherRemaining < 0) {
       notify(
-        `Bu öğretmene hakedişinden ₺${formatPrice(
+        t('Bu öğretmene hakedişinden ₺{0} fazla ödenmiş. Yeni ödeme yapılamaz; fazla tutar sonraki derslerin hakedişinden düşülecektir.', formatPrice(
           Math.abs(selectedTeacherRemaining)
-        )} fazla ödenmiş. Yeni ödeme yapılamaz; fazla tutar sonraki derslerin hakedişinden düşülecektir.`
+        ))
       )
       return
     }
 
     if (selectedTeacherRemaining === 0) {
-      notify('Seçilen öğretmenin bekleyen hakedişi bulunmamaktadır.')
+      notify(t('Seçilen öğretmenin bekleyen hakedişi bulunmamaktadır.'))
       return
     }
 
     if (amount > selectedTeacherRemaining) {
       notify(
-        `Ödeme tutarı bekleyen hakediş olan ₺${formatPrice(
+        t('Ödeme tutarı bekleyen hakediş olan ₺{0} tutarını aşamaz.', formatPrice(
           selectedTeacherRemaining
-        )} tutarını aşamaz.`
+        ))
       )
       return
     }
 
     if (!teacherPaymentForm.paymentDate) {
-      notify('Ödeme tarihi seçiniz.')
+      notify(t('Ödeme tarihi seçiniz.'))
       return
     }
 
     if (!teacherPaymentForm.paymentMethod) {
-      notify('Ödeme yöntemi seçiniz.')
+      notify(t('Ödeme yöntemi seçiniz.'))
       return
     }
 
@@ -1496,7 +1497,7 @@ useEffect(() => {
     )
 
     if (!teacher) {
-      notify('Seçilen öğretmen bulunamadı.')
+      notify(t('Seçilen öğretmen bulunamadı.'))
       return
     }
 
@@ -1513,7 +1514,7 @@ useEffect(() => {
         note: teacherPaymentForm.note.trim()
       })
 
-      notify.success('Öğretmen ödemesi kaydedildi.')
+      notify.success(t('Öğretmen ödemesi kaydedildi.'))
       setTeacherHistoryReloadKey(
         (current) => current + 1
       )
@@ -1532,7 +1533,7 @@ useEffect(() => {
       notify(
         error instanceof Error
           ? error.message
-          : 'Öğretmen ödemesi kaydedilemedi.'
+          : t('Öğretmen ödemesi kaydedilemedi.')
       )
     } finally {
       setIsSavingTeacherPayment(false)
@@ -1547,7 +1548,7 @@ useEffect(() => {
       return
     }
 
-    if (!await confirmDialog('Bu ek gelir kaydını iptal etmek istediğinize emin misiniz?')) {
+    if (!await confirmDialog(t('Bu ek gelir kaydını iptal etmek istediğinize emin misiniz?'))) {
       return
     }
 
@@ -1557,7 +1558,7 @@ useEffect(() => {
       const cancelledIncome =
         await cancelOtherIncome(incomeId)
 
-      notify.success('Ek gelir kaydı iptal edildi.')
+      notify.success(t('Ek gelir kaydı iptal edildi.'))
 
       setOtherIncomes((current) =>
         current.map((income) =>
@@ -1579,7 +1580,7 @@ useEffect(() => {
       notify(
         error instanceof Error
           ? error.message
-          : 'Ek gelir iptal edilemedi.'
+          : t('Ek gelir iptal edilemedi.')
       )
     } finally {
       setCancellingIncomeId(null)
@@ -1594,7 +1595,7 @@ useEffect(() => {
       return
     }
 
-    if (!await confirmDialog('Bu gider kaydını iptal etmek istediğinize emin misiniz?')) {
+    if (!await confirmDialog(t('Bu gider kaydını iptal etmek istediğinize emin misiniz?'))) {
       return
     }
 
@@ -1604,7 +1605,7 @@ useEffect(() => {
       const cancelledExpense =
         await cancelExpenseFromDb(expenseId)
 
-      notify.success('Gider kaydı iptal edildi.')
+      notify.success(t('Gider kaydı iptal edildi.'))
 
       setExpenses((current) =>
         current.map((expense) =>
@@ -1626,7 +1627,7 @@ useEffect(() => {
       notify(
         error instanceof Error
           ? error.message
-          : 'Gider iptal edilemedi.'
+          : t('Gider iptal edilemedi.')
       )
     } finally {
       setCancellingExpenseId(null)
@@ -1675,31 +1676,31 @@ useEffect(() => {
   const renderTopMetrics = () => (
     <section className="finance-metric-grid">
       <div className="finance-metric-card income">
-        <span>Toplam Gelir</span>
+        <span>{t('Toplam Gelir')}</span>
         <strong>{renderCurrencyValue(totalIncome)}</strong>
         <small>
-          Öğrenci tahsilatları otomatik, diğer gelirler manuel olarak eklenir.
+          {t('Öğrenci tahsilatları otomatik, diğer gelirler manuel olarak eklenir.')}
         </small>
       </div>
 
       <div className="finance-metric-card expense">
-        <span>Toplam Gider</span>
+        <span>{t('Toplam Gider')}</span>
         <strong>{renderCurrencyValue(totalExpense)}</strong>
-        <small>Kurum giderleri, öğretmen ve personel ödemeleri.</small>
+        <small>{t('Kurum giderleri, öğretmen ve personel ödemeleri.')}</small>
       </div>
 
       <div className="finance-metric-card net">
-        <span>Net Nakit</span>
+        <span>{t('Net Nakit')}</span>
         <strong>{renderCurrencyValue(netCash)}</strong>
-        <small>Toplam gelir − gerçekleşen giderler</small>
+        <small>{t('Toplam gelir − gerçekleşen giderler')}</small>
       </div>
 
       <div className="finance-metric-card teacher">
-        <span>Bekleyen Öğretmen Hakedişi</span>
+        <span>{t('Bekleyen Öğretmen Hakedişi')}</span>
         <strong>
           {renderCurrencyValue(totalTeacherRemaining)}
         </strong>
-        <small>Hak edilmiş ancak henüz ödenmemiş tutar.</small>
+        <small>{t('Hak edilmiş ancak henüz ödenmemiş tutar.')}</small>
       </div>
     </section>
   )
@@ -1709,13 +1710,13 @@ useEffect(() => {
       <section className="finance-overview-card">
         <div className="finance-section-heading">
           <div>
-            <h2>Gelir Özeti</h2>
-            <p>Kuruma giren tutarların kaynak dağılımı</p>
+            <h2>{t('Gelir Özeti')}</h2>
+            <p>{t('Kuruma giren tutarların kaynak dağılımı')}</p>
           </div>
         </div>
 
         <div className="finance-summary-row">
-          <span>Öğrenci Tahsilatları</span>
+          <span>{t('Öğrenci Tahsilatları')}</span>
           <strong>
             {renderCurrencyValue(
               totalStudentIncome,
@@ -1725,7 +1726,7 @@ useEffect(() => {
         </div>
 
         <div className="finance-summary-row">
-          <span>Diğer Gelirler</span>
+          <span>{t('Diğer Gelirler')}</span>
           <strong>
             {renderCurrencyValue(
               totalOtherIncome,
@@ -1735,7 +1736,7 @@ useEffect(() => {
         </div>
 
         <div className="finance-summary-row total">
-          <span>Toplam Gelir</span>
+          <span>{t('Toplam Gelir')}</span>
           <strong>{renderCurrencyValue(totalIncome)}</strong>
         </div>
       </section>
@@ -1743,13 +1744,13 @@ useEffect(() => {
       <section className="finance-overview-card">
         <div className="finance-section-heading">
           <div>
-            <h2>Gider Özeti</h2>
-            <p>Gerçekleşen kurum ve öğretmen ödemeleri</p>
+            <h2>{t('Gider Özeti')}</h2>
+            <p>{t('Gerçekleşen kurum ve öğretmen ödemeleri')}</p>
           </div>
         </div>
 
         <div className="finance-summary-row">
-          <span>Kurum Giderleri</span>
+          <span>{t('Kurum Giderleri')}</span>
           <strong>
             {renderCurrencyValue(
               totalInstitutionExpenses,
@@ -1759,7 +1760,7 @@ useEffect(() => {
         </div>
 
         <div className="finance-summary-row">
-          <span>Öğretmenlere Ödenen</span>
+          <span>{t('Öğretmenlere Ödenen')}</span>
           <strong>
             {renderCurrencyValue(
               totalTeacherPaid,
@@ -1769,7 +1770,7 @@ useEffect(() => {
         </div>
 
         <div className="finance-summary-row">
-          <span>Personele Ödenen</span>
+          <span>{t('Personele Ödenen')}</span>
           <strong>
             {renderCurrencyValue(
               totalStaffPaid,
@@ -1779,7 +1780,7 @@ useEffect(() => {
         </div>
 
         <div className="finance-summary-row total">
-          <span>Toplam Gider</span>
+          <span>{t('Toplam Gider')}</span>
           <strong>{renderCurrencyValue(totalExpense)}</strong>
         </div>
       </section>
@@ -1787,16 +1788,16 @@ useEffect(() => {
       <section className="finance-overview-card finance-overview-wide">
         <div className="finance-section-heading">
           <div>
-            <h2>Öğretmen Hakediş Durumu</h2>
+            <h2>{t('Öğretmen Hakediş Durumu')}</h2>
             <p>
-              Yalnızca yapılan ve tamamlanan telafi dersleri, paket ders bedeli ve öğretmen yüzdesine göre hesaplanır.
+              {t('Yalnızca yapılan ve tamamlanan telafi dersleri, paket ders bedeli ve öğretmen yüzdesine göre hesaplanır.')}
             </p>
           </div>
         </div>
 
         <div className="finance-teacher-summary-grid">
           <div className="finance-teacher-summary-item">
-            <span>Tahakkuk Eden Hakediş</span>
+            <span>{t('Tahakkuk Eden Hakediş')}</span>
             <strong>
               {renderCurrencyValue(
                 totalTeacherEarning,
@@ -1806,7 +1807,7 @@ useEffect(() => {
           </div>
 
           <div className="finance-teacher-summary-item paid">
-            <span>Ödenen Hakediş</span>
+            <span>{t('Ödenen Hakediş')}</span>
             <strong>
             {renderCurrencyValue(
               totalTeacherPaid,
@@ -1816,14 +1817,14 @@ useEffect(() => {
           </div>
 
           <div className="finance-teacher-summary-item pending">
-            <span>Bekleyen Hakediş</span>
+            <span>{t('Bekleyen Hakediş')}</span>
             <strong>
           {renderCurrencyValue(totalTeacherRemaining)}
         </strong>
           </div>
 
           <div className="finance-teacher-summary-item lessons">
-            <span>Hakedişe Esas Yapılan Ders</span>
+            <span>{t('Hakedişe Esas Yapılan Ders')}</span>
             <strong>
               {renderCountValue(
                 totalCompletedLessonCount,
@@ -1840,9 +1841,9 @@ useEffect(() => {
     <section className="finance-table-card">
       <div className="finance-section-heading">
         <div>
-          <h2>Gelirler</h2>
+          <h2>{t('Gelirler')}</h2>
           <p>
-            Öğrenci tahsilatları otomatik olarak, diğer gelirler manuel olarak listelenir.
+            {t('Öğrenci tahsilatları otomatik olarak, diğer gelirler manuel olarak listelenir.')}
           </p>
         </div>
 
@@ -1851,21 +1852,21 @@ useEffect(() => {
           className="finance-primary-button"
           onClick={toggleIncomeForm}
         >
-          + Ek Gelir Ekle
+          {t('+ Ek Gelir Ekle')}
         </button>
       </div>
 
       {showIncomeForm && (
         <form className="finance-entry-form" onSubmit={saveIncome}>
           <div className="finance-entry-form-heading">
-            <h3>Yeni Ek Gelir</h3>
-            <p>Öğrenci tahsilatı dışındaki gelirleri kaydedin.</p>
+            <h3>{t('Yeni Ek Gelir')}</h3>
+            <p>{t('Öğrenci tahsilatı dışındaki gelirleri kaydedin.')}</p>
           </div>
 
           <div className="form-grid">
             <div className="form-group">
               <label>
-                Gelir Başlığı <RequiredStar />
+                {t('Gelir Başlığı')}{' '}<RequiredStar />
               </label>
               <input
                 name="title"
@@ -1876,13 +1877,13 @@ useEffect(() => {
                     event.target.value
                   )
                 }
-                placeholder="Örn: Yaz atölyesi geliri"
+                placeholder={t('Örn: Yaz atölyesi geliri')}
               />
             </div>
 
             <div className="form-group">
               <label>
-                Kategori <RequiredStar />
+                {t('Kategori')}{' '}<RequiredStar />
               </label>
               <select
                 value={incomeForm.category}
@@ -1893,10 +1894,10 @@ useEffect(() => {
                   )
                 }
               >
-                <option value="">Kategori seçiniz</option>
+                <option value="">{t('Kategori seçiniz')}</option>
                 {incomeCategories.map((category) => (
                   <option key={category} value={category}>
-                    {category}
+                    {t(category)}
                   </option>
                 ))}
               </select>
@@ -1904,7 +1905,7 @@ useEffect(() => {
 
             <div className="form-group">
               <label>
-                Tutar <RequiredStar />
+                {t('Tutar')}{' '}<RequiredStar />
               </label>
               <input
                 type="number"
@@ -1917,13 +1918,13 @@ useEffect(() => {
                 }
                 min="0.01"
                 step="0.01"
-                placeholder="Örn: 5000"
+                placeholder={t('Örn: 5000')}
               />
             </div>
 
             <div className="form-group">
               <label>
-                Tarih <RequiredStar />
+                {t('Tarih')}{' '}<RequiredStar />
               </label>
               <input
                 type="date"
@@ -1938,7 +1939,7 @@ useEffect(() => {
             </div>
 
             <div className="form-group">
-              <label>Ödeme Yöntemi</label>
+              <label>{t('Ödeme Yöntemi')}</label>
               <select
                 value={incomeForm.paymentMethod}
                 onChange={(event) =>
@@ -1948,17 +1949,17 @@ useEffect(() => {
                   )
                 }
               >
-                <option value="">Seçiniz</option>
+                <option value="">{t('Seçiniz')}</option>
                 {paymentMethods.map((method) => (
                   <option key={method} value={method}>
-                    {method}
+                    {t(method)}
                   </option>
                 ))}
               </select>
             </div>
 
             <div className="form-group">
-              <label>İlgili Kişi / Kurum</label>
+              <label>{t('İlgili Kişi / Kurum')}</label>
               <input
                 value={incomeForm.relatedParty}
                 onChange={(event) =>
@@ -1967,12 +1968,12 @@ useEffect(() => {
                     event.target.value
                   )
                 }
-                placeholder="İsteğe bağlı"
+                placeholder={t('İsteğe bağlı')}
               />
             </div>
 
             <div className="form-group">
-              <label>Dekont / Belge Numarası</label>
+              <label>{t('Dekont / Belge Numarası')}</label>
               <input
                 value={incomeForm.documentNumber}
                 onChange={(event) =>
@@ -1981,12 +1982,12 @@ useEffect(() => {
                     event.target.value
                   )
                 }
-                placeholder="İsteğe bağlı"
+                placeholder={t('İsteğe bağlı')}
               />
             </div>
 
             <div className="form-group full-width">
-              <label>Not</label>
+              <label>{t('Not')}</label>
               <textarea
                 value={incomeForm.note}
                 onChange={(event) =>
@@ -1995,7 +1996,7 @@ useEffect(() => {
                     event.target.value
                   )
                 }
-                placeholder="Gelirle ilgili açıklama"
+                placeholder={t('Gelirle ilgili açıklama')}
               />
             </div>
           </div>
@@ -2006,7 +2007,7 @@ useEffect(() => {
               className="cancel-button"
               onClick={closeIncomeForm}
             >
-              İptal
+              {tc('düğme', 'İptal')}
             </button>
             <button
               type="submit"
@@ -2014,8 +2015,8 @@ useEffect(() => {
               disabled={isSavingIncome}
             >
               {isSavingIncome
-                ? 'Kaydediliyor...'
-                : 'Geliri Kaydet'}
+                ? t('Kaydediliyor...')
+                : t('Geliri Kaydet')}
             </button>
           </div>
         </form>
@@ -2025,8 +2026,7 @@ useEffect(() => {
   <>
           <div className="finance-list-controls finance-recent-records-row">
             <p className="recent-records-note">
-              Bugün kaydedilen gelirler. Diğer tüm kayıtlar için
-              Gelir-Gider raporunu kullanın.
+              {t('Bugün kaydedilen gelirler. Diğer tüm kayıtlar için Gelir-Gider raporunu kullanın.')}
             </p>
 
             <RecentRecordsReportLink
@@ -2039,21 +2039,21 @@ useEffect(() => {
             <table className="lesson-table finance-table finance-income-table">
               <thead>
                 <tr>
-                  <th>Tarih</th>
-                  <th>Gelir Başlığı</th>
-                  <th>Kategori</th>
-                  <th>Kaynak</th>
-                  <th>İlgili Kişi / Kurum</th>
-                  <th>Ödeme Yöntemi</th>
-                  <th>Tutar</th>
-                  <th>İşlem</th>
+                  <th>{t('Tarih')}</th>
+                  <th>{t('Gelir Başlığı')}</th>
+                  <th>{t('Kategori')}</th>
+                  <th>{t('Kaynak')}</th>
+                  <th>{t('İlgili Kişi / Kurum')}</th>
+                  <th>{t('Ödeme Yöntemi')}</th>
+                  <th>{t('Tutar')}</th>
+                  <th>{t('İşlem')}</th>
                 </tr>
               </thead>
               <tbody>
                 {incomeLoading ? (
                   <tr>
                     <td colSpan="8" className="empty-table">
-                      Gelir kayıtları yükleniyor...
+                      {t('Gelir kayıtları yükleniyor...')}
                     </td>
                   </tr>
                 ) : incomeError ? (
@@ -2065,7 +2065,7 @@ useEffect(() => {
                 ) : incomeRows.length === 0 ? (
                   <tr>
                     <td colSpan="8" className="empty-table">
-                      Gelir kaydı bulunmamaktadır.
+                      {t('Gelir kaydı bulunmamaktadır.')}
                     </td>
                   </tr>
                 ) : (
@@ -2073,7 +2073,7 @@ useEffect(() => {
                     <tr key={income.id}>
                       <td>{formatDate(income.date)}</td>
                       <td>{income.title}</td>
-                      <td>{income.category}</td>
+                      <td>{t(income.category)}</td>
                       <td>
                         <span
                           className={
@@ -2083,17 +2083,17 @@ useEffect(() => {
                               : 'finance-source-badge manual'
                           }
                         >
-                          {income.sourceLabel}
+                          {t(income.sourceLabel)}
                         </span>
                       </td>
                       <td>{income.relatedParty || '-'}</td>
-                      <td>{income.paymentMethod || '-'}</td>
+                      <td>{t(income.paymentMethod) || '-'}</td>
                       <td>₺{formatPrice(income.amount)}</td>
                       <td>
                         {income.sourceType ===
                         'student-payment' ? (
                           <span className="finance-readonly-label">
-                            Tahsilatlardan gelir
+                            {t('Tahsilatlardan gelir')}
                           </span>
                         ) : (
                           <button
@@ -2109,8 +2109,8 @@ useEffect(() => {
                           >
                             {String(cancellingIncomeId) ===
                             String(income.sourceId)
-                              ? 'İptal Ediliyor...'
-                              : 'İptal Et'}
+                              ? t('İptal Ediliyor...')
+                              : t('İptal Et')}
                           </button>
                         )}
                       </td>
@@ -2130,8 +2130,8 @@ useEffect(() => {
     <section className="finance-table-card">
       <div className="finance-section-heading">
         <div>
-          <h2>Giderler</h2>
-          <p>Kuruma ait harcamaları kategori bazlı kaydedin ve takip edin.</p>
+          <h2>{t('Giderler')}</h2>
+          <p>{t('Kuruma ait harcamaları kategori bazlı kaydedin ve takip edin.')}</p>
         </div>
 
         <button
@@ -2139,21 +2139,21 @@ useEffect(() => {
           className="finance-primary-button"
           onClick={toggleExpenseForm}
         >
-          + Gider Ekle
+          {t('+ Gider Ekle')}
         </button>
       </div>
 
       {showExpenseForm && (
         <form className="finance-entry-form" onSubmit={saveExpense}>
           <div className="finance-entry-form-heading">
-            <h3>Yeni Gider</h3>
-            <p>Kuruma ait gerçekleşen bir harcamayı kaydedin.</p>
+            <h3>{t('Yeni Gider')}</h3>
+            <p>{t('Kuruma ait gerçekleşen bir harcamayı kaydedin.')}</p>
           </div>
 
           <div className="form-grid">
             <div className="form-group">
               <label>
-                Gider Başlığı <RequiredStar />
+                {t('Gider Başlığı')}{' '}<RequiredStar />
               </label>
               <input
                 value={expenseForm.title}
@@ -2163,13 +2163,13 @@ useEffect(() => {
                     event.target.value
                   )
                 }
-                placeholder="Örn: Temmuz elektrik faturası"
+                placeholder={t('Örn: Temmuz elektrik faturası')}
               />
             </div>
 
             <div className="form-group">
               <label>
-                Kategori <RequiredStar />
+                {t('Kategori')}{' '}<RequiredStar />
               </label>
               <select
                 value={expenseForm.category}
@@ -2180,10 +2180,10 @@ useEffect(() => {
                   )
                 }
               >
-                <option value="">Kategori seçiniz</option>
+                <option value="">{t('Kategori seçiniz')}</option>
                 {expenseCategories.map((category) => (
                   <option key={category} value={category}>
-                    {category}
+                    {t(category)}
                   </option>
                 ))}
               </select>
@@ -2191,7 +2191,7 @@ useEffect(() => {
 
             <div className="form-group">
               <label>
-                Tutar <RequiredStar />
+                {t('Tutar')}{' '}<RequiredStar />
               </label>
               <input
                 type="number"
@@ -2204,13 +2204,13 @@ useEffect(() => {
                 }
                 min="0.01"
                 step="0.01"
-                placeholder="Örn: 1500"
+                placeholder={t('Örn: 1500')}
               />
             </div>
 
             <div className="form-group">
               <label>
-                Tarih <RequiredStar />
+                {t('Tarih')}{' '}<RequiredStar />
               </label>
               <input
                 type="date"
@@ -2225,7 +2225,7 @@ useEffect(() => {
             </div>
 
             <div className="form-group">
-              <label>Ödeme Yöntemi</label>
+              <label>{t('Ödeme Yöntemi')}</label>
               <select
                 value={expenseForm.paymentMethod}
                 onChange={(event) =>
@@ -2235,17 +2235,17 @@ useEffect(() => {
                   )
                 }
               >
-                <option value="">Seçiniz</option>
+                <option value="">{t('Seçiniz')}</option>
                 {paymentMethods.map((method) => (
                   <option key={method} value={method}>
-                    {method}
+                    {t(method)}
                   </option>
                 ))}
               </select>
             </div>
 
             <div className="form-group">
-              <label>Ödenen Kişi / Firma</label>
+              <label>{t('Ödenen Kişi / Firma')}</label>
               <input
                 value={expenseForm.payee}
                 onChange={(event) =>
@@ -2254,12 +2254,12 @@ useEffect(() => {
                     event.target.value
                   )
                 }
-                placeholder="Örn: Elektrik firması"
+                placeholder={t('Örn: Elektrik firması')}
               />
             </div>
 
             <div className="form-group">
-              <label>Fatura / Belge Numarası</label>
+              <label>{t('Fatura / Belge Numarası')}</label>
               <input
                 value={expenseForm.documentNumber}
                 onChange={(event) =>
@@ -2268,12 +2268,12 @@ useEffect(() => {
                     event.target.value
                   )
                 }
-                placeholder="İsteğe bağlı"
+                placeholder={t('İsteğe bağlı')}
               />
             </div>
 
             <div className="form-group full-width">
-              <label>Not</label>
+              <label>{t('Not')}</label>
               <textarea
                 value={expenseForm.note}
                 onChange={(event) =>
@@ -2282,7 +2282,7 @@ useEffect(() => {
                     event.target.value
                   )
                 }
-                placeholder="Giderle ilgili açıklama"
+                placeholder={t('Giderle ilgili açıklama')}
               />
             </div>
           </div>
@@ -2293,7 +2293,7 @@ useEffect(() => {
               className="cancel-button"
               onClick={closeExpenseForm}
             >
-              İptal
+              {tc('düğme', 'İptal')}
             </button>
             <button
               type="submit"
@@ -2301,8 +2301,8 @@ useEffect(() => {
               disabled={isSavingExpense}
             >
               {isSavingExpense
-                ? 'Kaydediliyor...'
-                : 'Gideri Kaydet'}
+                ? t('Kaydediliyor...')
+                : t('Gideri Kaydet')}
             </button>
           </div>
         </form>
@@ -2312,8 +2312,7 @@ useEffect(() => {
   <>
           <div className="finance-list-controls finance-recent-records-row">
             <p className="recent-records-note">
-              Bugün kaydedilen giderler. Diğer tüm kayıtlar için
-              Gelir-Gider raporunu kullanın.
+              {t('Bugün kaydedilen giderler. Diğer tüm kayıtlar için Gelir-Gider raporunu kullanın.')}
             </p>
 
             <RecentRecordsReportLink
@@ -2326,14 +2325,14 @@ useEffect(() => {
             <table className="lesson-table finance-table finance-expense-table">
               <thead>
                 <tr>
-                  <th>Tarih</th>
-                  <th>Gider Başlığı</th>
-                  <th>Kategori</th>
-                  <th>Ödenen Kişi / Firma</th>
-                  <th>Ödeme Yöntemi</th>
-                  <th>Belge No</th>
-                  <th>Tutar</th>
-                  <th>İşlem</th>
+                  <th>{t('Tarih')}</th>
+                  <th>{t('Gider Başlığı')}</th>
+                  <th>{t('Kategori')}</th>
+                  <th>{t('Ödenen Kişi / Firma')}</th>
+                  <th>{t('Ödeme Yöntemi')}</th>
+                  <th>{t('Belge No')}</th>
+                  <th>{t('Tutar')}</th>
+                  <th>{t('İşlem')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2343,7 +2342,7 @@ useEffect(() => {
                       colSpan="8"
                       className="empty-table"
                     >
-                      Gider kayıtları yükleniyor...
+                      {t('Gider kayıtları yükleniyor...')}
                     </td>
                   </tr>
                 ) : expenseError ? (
@@ -2361,7 +2360,7 @@ useEffect(() => {
                       colSpan="8"
                       className="empty-table"
                     >
-                      Gider kaydı bulunmamaktadır.
+                      {t('Gider kaydı bulunmamaktadır.')}
                     </td>
                   </tr>
                 ) : (
@@ -2377,13 +2376,13 @@ useEffect(() => {
                           {expense.title}
                         </td>
                         <td>
-                          {expense.category}
+                          {t(expense.category)}
                         </td>
                         <td>
                           {expense.payee || '-'}
                         </td>
                         <td>
-                          {expense.paymentMethod ||
+                          {t(expense.paymentMethod) ||
                             '-'}
                         </td>
                         <td>
@@ -2416,8 +2415,8 @@ useEffect(() => {
                               cancellingExpenseId
                             ) ===
                             String(expense.id)
-                              ? 'İptal Ediliyor...'
-                              : 'İptal Et'}
+                              ? t('İptal Ediliyor...')
+                              : t('İptal Et')}
                           </button>
                         </td>
                       </tr>
@@ -2437,7 +2436,7 @@ useEffect(() => {
     <>
       <section className="finance-teacher-metric-grid">
         <div className="finance-teacher-metric-card">
-          <span>Tahakkuk Eden Hakediş</span>
+          <span>{t('Tahakkuk Eden Hakediş')}</span>
           <strong>
               {renderCurrencyValue(
                 totalTeacherEarning,
@@ -2447,7 +2446,7 @@ useEffect(() => {
         </div>
 
         <div className="finance-teacher-metric-card paid">
-          <span>Ödenen Tutar</span>
+          <span>{t('Ödenen Tutar')}</span>
           <strong>
             {renderCurrencyValue(
               totalTeacherPaid,
@@ -2457,14 +2456,14 @@ useEffect(() => {
         </div>
 
         <div className="finance-teacher-metric-card pending">
-          <span>Bekleyen Hakediş</span>
+          <span>{t('Bekleyen Hakediş')}</span>
           <strong>
           {renderCurrencyValue(totalTeacherRemaining)}
         </strong>
         </div>
 
         <div className="finance-teacher-metric-card lessons">
-          <span>Hakedişe Esas Yapılan Ders</span>
+          <span>{t('Hakedişe Esas Yapılan Ders')}</span>
           <strong>
               {renderCountValue(
                 totalCompletedLessonCount,
@@ -2478,11 +2477,11 @@ useEffect(() => {
         <div className="finance-section-heading">
           <div>
             <span className="finance-section-kicker">
-              Güncel Durum
+              {t('Güncel Durum')}
             </span>
-            <h2>Öğretmen Hakediş Durumu</h2>
+            <h2>{t('Öğretmen Hakediş Durumu')}</h2>
             <p>
-              Yapılan derslere göre oluşan toplam hakedişleri, ödenen ve bekleyen tutarları görüntüleyin.
+              {t('Yapılan derslere göre oluşan toplam hakedişleri, ödenen ve bekleyen tutarları görüntüleyin.')}
             </p>
           </div>
 
@@ -2491,23 +2490,23 @@ useEffect(() => {
             className="finance-primary-button"
             onClick={toggleTeacherPaymentForm}
           >
-            + Öğretmen Ödemesi Yap
+            {t('+ Öğretmen Ödemesi Yap')}
           </button>
         </div>
 
         {showTeacherPaymentForm && (
           <form className="finance-entry-form" onSubmit={saveTeacherPayment}>
             <div className="finance-entry-form-heading">
-              <h3>Yeni Öğretmen Ödemesi</h3>
+              <h3>{t('Yeni Öğretmen Ödemesi')}</h3>
               <p>
-                Öğretmeni seçin; hakediş bilgileri sistem tarafından otomatik gösterilir.
+                {t('Öğretmeni seçin; hakediş bilgileri sistem tarafından otomatik gösterilir.')}
               </p>
             </div>
 
             <div className="form-grid">
               <div className="form-group full-width">
                 <label>
-                  Öğretmen <RequiredStar />
+                  {t('Öğretmen')}{' '}<RequiredStar />
                 </label>
                 <select
                   value={teacherPaymentForm.teacherId}
@@ -2517,7 +2516,7 @@ useEffect(() => {
                     )
                   }
                 >
-                  <option value="">Öğretmen seçiniz</option>
+                  <option value="">{t('Öğretmen seçiniz')}</option>
                   {teachers.map((teacher) => {
                     const summary = teacherSummaries.find(
                       (item) =>
@@ -2531,12 +2530,12 @@ useEffect(() => {
                           ? ` - ${getTeacherBranch(teacher)}`
                           : ''}
                         {Number(summary?.remainingPayment || 0) < 0
-                          ? ` — Fazla ödeme ₺${formatPrice(
+                          ? t(' — Fazla ödeme ₺{0}', formatPrice(
                               Math.abs(summary.remainingPayment)
-                            )}`
-                          : ` — Bekleyen ₺${formatPrice(
+                            ))
+                          : t(' — Bekleyen ₺{0}', formatPrice(
                               summary?.remainingPayment || 0
-                            )}`}
+                            ))}
                       </option>
                     )
                   })}
@@ -2546,8 +2545,7 @@ useEffect(() => {
 
             {teachers.length === 0 && (
               <div className="finance-empty-warning">
-                Öğretmen listesi boş. App.jsx içinde Finance bileşenine
-                <strong> teachers={'{teachers}'}</strong> gönderildiğinden emin olun.
+                {t('Öğretmen listesi boş. App.jsx içinde Finance bileşenine {0} gönderildiğinden emin olun.', 'teachers={teachers}')}
               </div>
             )}
 
@@ -2555,12 +2553,12 @@ useEffect(() => {
               <div className="teacher-payment-summary">
                 <div className="teacher-payment-summary-head">
                   <div>
-                    <span>Hakediş Özeti</span>
+                    <span>{t('Hakediş Özeti')}</span>
                     <h4>{getTeacherName(selectedTeacherSummary.teacher)}</h4>
                     <p>
                       {getTeacherBranch(selectedTeacherSummary.teacher)}
                       {' · %'}
-                      {selectedTeacherSummary.commissionRate} hakediş
+                      {t('{0} hakediş', selectedTeacherSummary.commissionRate)}
                     </p>
                   </div>
 
@@ -2577,14 +2575,14 @@ useEffect(() => {
 
                 <div className="teacher-payment-summary-grid compact">
                   <div className="teacher-payment-summary-item">
-                    <small>Toplam Hakediş</small>
+                    <small>{t('Toplam Hakediş')}</small>
                     <strong>
                       ₺{formatPrice(selectedTeacherSummary.totalEarning)}
                     </strong>
                   </div>
 
                   <div className="teacher-payment-summary-item paid">
-                    <small>Daha Önce Ödenen</small>
+                    <small>{t('Daha Önce Ödenen')}</small>
                     <strong>
                       ₺{formatPrice(selectedTeacherSummary.totalPaid)}
                     </strong>
@@ -2592,7 +2590,7 @@ useEffect(() => {
 
                   {selectedTeacherSummary.remainingPayment < 0 ? (
                     <div className="teacher-payment-summary-item overpaid">
-                      <small>Fazla Ödeme</small>
+                      <small>{t('Fazla Ödeme')}</small>
                       <strong>
                         -₺{formatPrice(
                           Math.abs(selectedTeacherSummary.remainingPayment)
@@ -2601,7 +2599,7 @@ useEffect(() => {
                     </div>
                   ) : (
                     <div className="teacher-payment-summary-item pending">
-                      <small>Kalan Hakediş</small>
+                      <small>{t('Kalan Hakediş')}</small>
                       <strong>
                         ₺{formatPrice(selectedTeacherSummary.remainingPayment)}
                       </strong>
@@ -2611,8 +2609,7 @@ useEffect(() => {
 
                 <div className="teacher-payment-summary-footer">
                   <span>
-                    {selectedTeacherSummary.completedLessonCount}
-                    {' '}hakedişe esas yapılan ders
+                    {t('{0} hakedişe esas yapılan ders', selectedTeacherSummary.completedLessonCount)}
                   </span>
 
                   {selectedTeacherSummary.completedLessons.length > 0 && (
@@ -2627,8 +2624,8 @@ useEffect(() => {
                             }
                     >
                       {showTeacherLessonDetails
-                        ? 'Ders Detaylarını Gizle'
-                        : 'Ders Detaylarını Görüntüle'}
+                        ? t('Ders Detaylarını Gizle')
+                        : t('Ders Detaylarını Görüntüle')}
                     </button>
                   )}
                 </div>
@@ -2669,16 +2666,14 @@ useEffect(() => {
 
                               <div className="teacher-package-amounts">
                                 <span>
-                                  Ders bedeli: ₺
-                                  {formatPrice(
+                                  {t('Ders bedeli: ₺{0}', formatPrice(
                                     lessonRecord.unitPrice
-                                  )}
+                                  ))}
                                 </span>
                                 <span>
-                                  Öğretmen hakedişi: ₺
-                                  {formatPrice(
+                                  {t('Öğretmen hakedişi: ₺{0}', formatPrice(
                                     lessonRecord.teacherEarning
-                                  )}
+                                  ))}
                                 </span>
                               </div>
                             </div>
@@ -2690,9 +2685,7 @@ useEffect(() => {
 
                 {selectedTeacherSummary.completedLessons.length === 0 && (
                   <div className="finance-empty-warning compact">
-                    Bu öğretmenin henüz "Yapıldı" veya
-                    "Telafi yapıldı" durumunda bir dersi
-                    bulunmamaktadır.
+                    {t('Bu öğretmenin henüz "Yapıldı" veya "Telafi yapıldı" durumunda bir dersi bulunmamaktadır.')}
                   </div>
                 )}
               </div>
@@ -2701,7 +2694,7 @@ useEffect(() => {
             <div className="form-grid teacher-payment-entry-grid">
               <div className="form-group finance-payment-amount-group">
                 <label>
-                  Ödenen Tutar <RequiredStar />
+                  {t('Ödenen Tutar')}{' '}<RequiredStar />
                 </label>
 
                 <input
@@ -2716,7 +2709,7 @@ useEffect(() => {
                   min="0.01"
                   max={selectedTeacherRemaining || undefined}
                   step="0.01"
-                  placeholder="Örn: 2500"
+                  placeholder={t('Örn: 2500')}
                   disabled={!selectedTeacherSummary}
                 />
 
@@ -2724,12 +2717,12 @@ useEffect(() => {
                   <div className="finance-payment-quick-row">
                     <small className="finance-payment-remaining-note">
                       {teacherPaymentAmount > 0
-                        ? `Bu ödeme sonrasında kalan hakediş: ₺${formatPrice(
+                        ? t('Bu ödeme sonrasında kalan hakediş: ₺{0}', formatPrice(
                             remainingAfterTeacherPayment
-                          )}`
-                        : `Kaydedilebilecek en yüksek tutar: ₺${formatPrice(
+                          ))
+                        : t('Kaydedilebilecek en yüksek tutar: ₺{0}', formatPrice(
                             selectedTeacherRemaining
-                          )}`}
+                          ))}
                     </small>
 
                     {selectedTeacherRemaining > 0 && (
@@ -2740,7 +2733,7 @@ useEffect(() => {
                           applyRemainingTeacherPayment
                         }
                       >
-                        Kalan Tutarı Uygula
+                        {t('Kalan Tutarı Uygula')}
                       </button>
                     )}
                   </div>
@@ -2749,7 +2742,7 @@ useEffect(() => {
 
               <div className="form-group">
                 <label>
-                  Ödeme Tarihi <RequiredStar />
+                  {t('Ödeme Tarihi')}{' '}<RequiredStar />
                 </label>
                 <input
                   type="date"
@@ -2765,7 +2758,7 @@ useEffect(() => {
 
               <div className="form-group">
                 <label>
-                  Ödeme Yöntemi <RequiredStar />
+                  {t('Ödeme Yöntemi')}{' '}<RequiredStar />
                 </label>
                 <select
                   value={teacherPaymentForm.paymentMethod}
@@ -2776,19 +2769,19 @@ useEffect(() => {
                     )
                   }
                 >
-                  <option value="">Seçiniz</option>
+                  <option value="">{t('Seçiniz')}</option>
                   {paymentMethods
                     .filter((method) => method !== 'Kredi Kartı')
                     .map((method) => (
                       <option key={method} value={method}>
-                        {method}
+                        {t(method)}
                       </option>
                     ))}
                 </select>
               </div>
 
               <div className="form-group">
-                <label>İşlem / Dekont Numarası</label>
+                <label>{t('İşlem / Dekont Numarası')}</label>
                 <input
                   value={teacherPaymentForm.referenceNumber}
                   onChange={(event) =>
@@ -2797,12 +2790,12 @@ useEffect(() => {
                       event.target.value
                     )
                   }
-                  placeholder="İsteğe bağlı"
+                  placeholder={t('İsteğe bağlı')}
                 />
               </div>
 
               <div className="form-group full-width">
-                <label>Not</label>
+                <label>{t('Not')}</label>
                 <textarea
                   value={teacherPaymentForm.note}
                   onChange={(event) =>
@@ -2811,7 +2804,7 @@ useEffect(() => {
                       event.target.value
                     )
                   }
-                  placeholder="Öğretmen ödemesiyle ilgili açıklama"
+                  placeholder={t('Öğretmen ödemesiyle ilgili açıklama')}
                 />
               </div>
             </div>
@@ -2822,7 +2815,7 @@ useEffect(() => {
                 className="cancel-button"
                 onClick={closeTeacherPaymentForm}
               >
-                İptal
+                {tc('düğme', 'İptal')}
               </button>
               <button
                 type="submit"
@@ -2834,8 +2827,8 @@ useEffect(() => {
                 }
               >
                 {isSavingTeacherPayment
-                  ? 'Kaydediliyor...'
-                  : 'Ödemeyi Kaydet'}
+                  ? t('Kaydediliyor...')
+                  : t('Ödemeyi Kaydet')}
               </button>
             </div>
           </form>
@@ -2843,24 +2836,24 @@ useEffect(() => {
 
         <div className="finance-subsection-heading">
           <div>
-            <h3>Güncel Hakediş Özeti</h3>
+            <h3>{t('Güncel Hakediş Özeti')}</h3>
             <p>
-              Her öğretmenin mevcut hakediş ve ödeme durumunu toplu olarak inceleyin.
+              {t('Her öğretmenin mevcut hakediş ve ödeme durumunu toplu olarak inceleyin.')}
             </p>
           </div>
         </div>
 
         <div className="finance-list-controls">
           <div className="finance-search-box">
-            <label>Öğretmen Ara</label>
+            <label>{t('Öğretmen Ara')}</label>
             <input
               value={teacherSearch}
               onChange={(event) => setTeacherSearch(event.target.value)}
-              placeholder="Öğretmen adı veya branş ara"
+              placeholder={t('Öğretmen adı veya branş ara')}
             />
           </div>
           <span className="finance-record-count">
-            {filteredTeacherSummaries.length} öğretmen
+            {t('{0} öğretmen', filteredTeacherSummaries.length)}
           </span>
         </div>
 
@@ -2868,22 +2861,22 @@ useEffect(() => {
           <table className="lesson-table finance-table finance-teacher-earnings-table">
             <thead>
               <tr>
-                <th>Öğretmen</th>
-                <th>Branş</th>
-                <th>Hakediş Oranı</th>
-                <th>Yapılan Ders</th>
-                <th>Ders Tutarı</th>
-                <th>Toplam Hakediş</th>
-                <th>Ödenen</th>
-                <th>Bekleyen</th>
-                <th>Durum</th>
+                <th>{t('Öğretmen')}</th>
+                <th>{t('Branş')}</th>
+                <th>{t('Hakediş Oranı')}</th>
+                <th>{t('Yapılan Ders')}</th>
+                <th>{t('Ders Tutarı')}</th>
+                <th>{t('Toplam Hakediş')}</th>
+                <th>{t('Ödenen')}</th>
+                <th>{t('Bekleyen')}</th>
+                <th>{t('Durum')}</th>
               </tr>
             </thead>
             <tbody>
               {filteredTeacherSummaries.length === 0 ? (
                 <tr>
                   <td colSpan="9" className="empty-table">
-                    Öğretmen hakediş kaydı bulunmamaktadır.
+                    {t('Öğretmen hakediş kaydı bulunmamaktadır.')}
                   </td>
                 </tr>
               ) : (
@@ -2917,7 +2910,7 @@ useEffect(() => {
                       </td>
                       <td>
                         <span className={`finance-status ${statusClass}`}>
-                          {status}
+                          {t(status)}
                         </span>
                       </td>
                     </tr>
@@ -2936,12 +2929,11 @@ useEffect(() => {
               <div className="finance-section-heading finance-history-heading">
                 <div>
                   <span className="finance-section-kicker">
-                    İşlem Geçmişi
+                    {t('İşlem Geçmişi')}
                   </span>
-                  <h2>Bugünkü Öğretmen Ödemeleri</h2>
+                  <h2>{t('Bugünkü Öğretmen Ödemeleri')}</h2>
                   <p>
-                    Bugün yapılan öğretmen ödemeleri. Diğer tüm kayıtlar için
-                    Öğretmen Ödemeleri raporunu kullanın.
+                    {t('Bugün yapılan öğretmen ödemeleri. Diğer tüm kayıtlar için Öğretmen Ödemeleri raporunu kullanın.')}
                   </p>
                 </div>
 
@@ -2955,11 +2947,11 @@ useEffect(() => {
                 <table className="lesson-table finance-table finance-teacher-history-table">
                   <thead>
                     <tr>
-                      <th>Tarih</th>
-                      <th>Öğretmen</th>
-                      <th>Ödeme Yöntemi</th>
-                      <th>Dekont No</th>
-                      <th>Tutar</th>
+                      <th>{t('Tarih')}</th>
+                      <th>{t('Öğretmen')}</th>
+                      <th>{t('Ödeme Yöntemi')}</th>
+                      <th>{t('Dekont No')}</th>
+                      <th>{t('Tutar')}</th>
                     </tr>
                   </thead>
 
@@ -2970,7 +2962,7 @@ useEffect(() => {
                           colSpan="5"
                           className="empty-table"
                         >
-                          Öğretmen ödeme geçmişi yükleniyor...
+                          {t('Öğretmen ödeme geçmişi yükleniyor...')}
                         </td>
                       </tr>
                     ) : teacherHistoryError ? (
@@ -2989,7 +2981,7 @@ useEffect(() => {
                           colSpan="5"
                           className="empty-table"
                         >
-                          Öğretmen ödeme kaydı bulunmamaktadır.
+                          {t('Öğretmen ödeme kaydı bulunmamaktadır.')}
                         </td>
                       </tr>
                     ) : (
@@ -3005,7 +2997,7 @@ useEffect(() => {
                               {payment.teacherName}
                             </td>
                             <td>
-                              {payment.paymentMethod ||
+                              {t(payment.paymentMethod) ||
                                 '-'}
                             </td>
                             <td>
@@ -3036,10 +3028,10 @@ useEffect(() => {
     <div className="dashboard-shell">
       <section className="page-card finance-page-header">
         <div>
-          <span className="page-badge">Finans Yönetimi</span>
-          <h1>Finans</h1>
+          <span className="page-badge">{t('Finans Yönetimi')}</span>
+          <h1>{t('Finans')}</h1>
           <p>
-            Öğrenci tahsilatlarını, ek gelirleri, kurum giderlerini, öğretmen ve personel ödemelerini tek alandan takip edin.
+            {t('Öğrenci tahsilatlarını, ek gelirleri, kurum giderlerini, öğretmen ve personel ödemelerini tek alandan takip edin.')}
           </p>
         </div>
       </section>
@@ -3054,7 +3046,7 @@ useEffect(() => {
             changeFinanceTab('overview')
           }
         >
-          Genel Bakış
+          {t('Genel Bakış')}
         </button>
         <button
           type="button"
@@ -3063,7 +3055,7 @@ useEffect(() => {
             changeFinanceTab('incomes')
           }
         >
-          Gelirler
+          {t('Gelirler')}
         </button>
         <button
           type="button"
@@ -3072,7 +3064,7 @@ useEffect(() => {
             changeFinanceTab('expenses')
           }
         >
-          Giderler
+          {t('Giderler')}
         </button>
         <button
           type="button"
@@ -3081,7 +3073,7 @@ useEffect(() => {
             changeFinanceTab('teacher-payments')
           }
         >
-          Öğretmen Ödemeleri
+          {t('Öğretmen Ödemeleri')}
         </button>
 
         <button
@@ -3091,7 +3083,7 @@ useEffect(() => {
             changeFinanceTab('staff-payments')
           }
         >
-          Personel Ödemeleri
+          {t('Personel Ödemeleri')}
         </button>
       </nav>
 

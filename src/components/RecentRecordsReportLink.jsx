@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 /*
  * Modül sayfalarındaki listeler yalnız son kayıtları gösterir.
  * Tüm geçmiş, filtreler ve tarih aralığı Raporlar sayfasındadır;
@@ -21,7 +23,7 @@ function RecentRecordsReportLink({
         )
       }
     >
-      Tümünü Raporlarda Gör →
+      {t('Tümünü Raporlarda Gör →')}
     </button>
   )
 }

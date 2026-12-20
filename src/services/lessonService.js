@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase'
 import { queryClient } from '../lib/queryClient'
 import { fetchAllRows } from '../lib/supabasePaging'
 import { invalidateTeacherEarningsCache } from './financeService'
+import { t } from '../i18n'
 
 const LESSON_OCCURRENCES_STALE_EVENT =
   'arti-akademi-lesson-occurrences-stale'
@@ -297,31 +298,31 @@ function validateLessonInput(form) {
 
   if (!studentId) {
     throw new Error(
-      'Öğrenci seçilmelidir.'
+      t('Öğrenci seçilmelidir.')
     )
   }
 
   if (!packageId) {
     throw new Error(
-      'Paket seçilmelidir.'
+      t('Paket seçilmelidir.')
     )
   }
 
   if (!teacherId) {
     throw new Error(
-      'Öğretmen seçilmelidir.'
+      t('Öğretmen seçilmelidir.')
     )
   }
 
   if (!day) {
     throw new Error(
-      'Ders günü seçilmelidir.'
+      t('Ders günü seçilmelidir.')
     )
   }
 
   if (!time) {
     throw new Error(
-      'Ders saati seçilmelidir.'
+      t('Ders saati seçilmelidir.')
     )
   }
 
@@ -359,7 +360,7 @@ export async function getLessonPlans() {
 
   if (error) {
     throw new Error(
-      `Ders programı alınamadı: ${error.message}`
+      t('Ders programı alınamadı: {0}', error.message)
     )
   }
 
@@ -400,7 +401,7 @@ export async function getDashboardLessonPlanSnapshot({
 
   if (error) {
     throw new Error(
-      `Bugünkü ders programı alınamadı: ${error.message}`
+      t('Bugünkü ders programı alınamadı: {0}', error.message)
     )
   }
 
@@ -432,7 +433,7 @@ export async function getLessonPlanStudents() {
 
   if (error) {
     throw new Error(
-      `Ders öğrencileri alınamadı: ${error.message}`
+      t('Ders öğrencileri alınamadı: {0}', error.message)
     )
   }
 
@@ -539,13 +540,13 @@ export async function getLessonOccurrences() {
 
   if (weekResult.error) {
     throw new Error(
-      `Bu haftanın ders durumları alınamadı: ${weekResult.error.message}`
+      t('Bu haftanın ders durumları alınamadı: {0}', weekResult.error.message)
     )
   }
 
   if (legacyMakeupResult.error) {
     throw new Error(
-      `Eski telafi kayıtları alınamadı: ${legacyMakeupResult.error.message}`
+      t('Eski telafi kayıtları alınamadı: {0}', legacyMakeupResult.error.message)
     )
   }
 
@@ -708,7 +709,7 @@ export async function getLessonHistoryPage({
 
   if (error) {
     throw new Error(
-      `Ders geçmişi alınamadı: ${error.message}`
+      t('Ders geçmişi alınamadı: {0}', error.message)
     )
   }
 
@@ -748,12 +749,12 @@ export async function createLessonPlan(
         .includes('duplicate')
     ) {
       throw new Error(
-        'Seçilen gün ve saatte öğrenci veya öğretmen için başka bir aktif ders bulunmaktadır.'
+        t('Seçilen gün ve saatte öğrenci veya öğretmen için başka bir aktif ders bulunmaktadır.')
       )
     }
 
     throw new Error(
-      `Ders planı kaydedilemedi: ${error.message}`
+      t('Ders planı kaydedilemedi: {0}', error.message)
     )
   }
 
@@ -854,31 +855,31 @@ export async function createGroupLessonPlan(
 
   if (!groupName) {
     throw new Error(
-      'Grup adı girilmelidir.'
+      t('Grup adı girilmelidir.')
     )
   }
 
   if (!teacherId) {
     throw new Error(
-      'Öğretmen seçilmelidir.'
+      t('Öğretmen seçilmelidir.')
     )
   }
 
   if (!day) {
     throw new Error(
-      'Ders günü seçilmelidir.'
+      t('Ders günü seçilmelidir.')
     )
   }
 
   if (!time) {
     throw new Error(
-      'Ders saati seçilmelidir.'
+      t('Ders saati seçilmelidir.')
     )
   }
 
   if (participants.length === 0) {
     throw new Error(
-      'Grup dersine en az bir öğrenci eklenmelidir.'
+      t('Grup dersine en az bir öğrenci eklenmelidir.')
     )
   }
 
@@ -887,7 +888,7 @@ export async function createGroupLessonPlan(
     participants.length
   ) {
     throw new Error(
-      'Kontenjan, seçilen öğrenci sayısından az olamaz.'
+      t('Kontenjan, seçilen öğrenci sayısından az olamaz.')
     )
   }
 
@@ -994,12 +995,12 @@ export async function createGroupLessonPlan(
         .includes('duplicate')
     ) {
       throw new Error(
-        'Seçilen gün ve saatte öğretmen veya öğrencilerden biri için başka bir aktif ders bulunmaktadır.'
+        t('Seçilen gün ve saatte öğretmen veya öğrencilerden biri için başka bir aktif ders bulunmaktadır.')
       )
     }
 
     throw new Error(
-      `Grup dersi kaydedilemedi: ${lessonPlanError.message}`
+      t('Grup dersi kaydedilemedi: {0}', lessonPlanError.message)
     )
   }
 
@@ -1051,7 +1052,7 @@ export async function createGroupLessonPlan(
       )
 
     throw new Error(
-      `Grup öğrencileri kaydedilemedi: ${participantsError.message}`
+      t('Grup öğrencileri kaydedilemedi: {0}', participantsError.message)
     )
   }
 
@@ -1201,12 +1202,12 @@ export async function createLessonOccurrence(
     // lesson_occurrences_plan_date_key: aynı plana aynı gün ikinci kayıt
     if (error.code === '23505') {
       throw new Error(
-        'Bu ders için seçilen tarihte zaten bir kayıt var. Takvimde o güne tıklayarak mevcut dersi işaretleyiniz.'
+        t('Bu ders için seçilen tarihte zaten bir kayıt var. Takvimde o güne tıklayarak mevcut dersi işaretleyiniz.')
       )
     }
 
     throw new Error(
-      `Ders durum kaydı oluşturulamadı: ${error.message}`
+      t('Ders durum kaydı oluşturulamadı: {0}', error.message)
     )
   }
 
@@ -1224,7 +1225,7 @@ export async function deleteLessonPlan(
 
   if (!cleanLessonId) {
     throw new Error(
-      'Ders planı kimliği bulunamadı.'
+      t('Ders planı kimliği bulunamadı.')
     )
   }
 
@@ -1241,7 +1242,7 @@ export async function deleteLessonPlan(
 
   if (error) {
     throw new Error(
-      `Ders planı silinemedi: ${error.message}`
+      t('Ders planı silinemedi: {0}', error.message)
     )
   }
 
@@ -1257,7 +1258,7 @@ export async function deleteLessonOccurrence(
 ) {
   if (!occurrenceId) {
     throw new Error(
-      'Ders durum kaydı kimliği bulunamadı.'
+      t('Ders durum kaydı kimliği bulunamadı.')
     )
   }
 
@@ -1268,7 +1269,7 @@ export async function deleteLessonOccurrence(
 
   if (error) {
     throw new Error(
-      `Ders durum kaydı silinemedi: ${error.message}`
+      t('Ders durum kaydı silinemedi: {0}', error.message)
     )
   }
 
@@ -1281,7 +1282,7 @@ export async function updateLessonOccurrenceStatus(
 ) {
   if (!occurrenceId) {
     throw new Error(
-      'Ders durum kaydı kimliği bulunamadı.'
+      t('Ders durum kaydı kimliği bulunamadı.')
     )
   }
 
@@ -1291,7 +1292,7 @@ export async function updateLessonOccurrenceStatus(
 
   if (!cleanStatus) {
     throw new Error(
-      'Ders durumu bulunamadı.'
+      t('Ders durumu bulunamadı.')
     )
   }
 
@@ -1309,7 +1310,7 @@ export async function updateLessonOccurrenceStatus(
 
   if (error) {
     throw new Error(
-      `Ders durumu güncellenemedi: ${error.message}`
+      t('Ders durumu güncellenemedi: {0}', error.message)
     )
   }
 
@@ -1382,7 +1383,7 @@ export async function getUnmarkedLessons({
 
   if (occurrenceResult.error) {
     throw new Error(
-      `Ders kayıtları alınamadı: ${occurrenceResult.error.message}`
+      t('Ders kayıtları alınamadı: {0}', occurrenceResult.error.message)
     )
   }
 
@@ -1523,7 +1524,7 @@ export async function getLessonCalendar({
 
   if (occurrenceResult.error) {
     throw new Error(
-      `Ders kayıtları alınamadı: ${occurrenceResult.error.message}`
+      t('Ders kayıtları alınamadı: {0}', occurrenceResult.error.message)
     )
   }
 

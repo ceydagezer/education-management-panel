@@ -55,6 +55,7 @@ import {
   notify,
   promptDialog
 } from '../lib/feedback'
+import { t, getLocale, tc } from '../i18n'
 const createStudentPackageId = () => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID()
@@ -568,10 +569,10 @@ function Students({
       )
 
     return isOffline
-      ? 'İnternet bağlantısı bulunamadı. Öğrenci listesi yüklenemedi.'
+      ? t('İnternet bağlantısı bulunamadı. Öğrenci listesi yüklenemedi.')
       : isNetworkError
-        ? 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyiniz.'
-        : 'Öğrenci listesi şu anda yüklenemedi.'
+        ? t('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyiniz.')
+        : t('Öğrenci listesi şu anda yüklenemedi.')
   })()
 
   /*
@@ -1173,12 +1174,12 @@ function Students({
 
   const validatePackageDraft = (draft) => {
     if (!draft.packageId) {
-      notify('Paket seçiniz.')
+      notify(t('Paket seçiniz.'))
       return false
     }
 
     if (!draft.teacherId) {
-      notify('Bu paket için varsayılan öğretmen seçiniz.')
+      notify(t('Bu paket için varsayılan öğretmen seçiniz.'))
       return false
     }
 
@@ -1191,17 +1192,17 @@ function Students({
       !Number.isFinite(agreedPrice) ||
       agreedPrice <= 0
     ) {
-      notify('Geçerli bir paket ücreti giriniz.')
+      notify(t('Geçerli bir paket ücreti giriniz.'))
       return false
     }
 
     if (!draft.firstPaymentDate) {
-      notify('İlk ödeme tarihini seçiniz.')
+      notify(t('İlk ödeme tarihini seçiniz.'))
       return false
     }
 
     if (!draft.nextPaymentDate) {
-      notify('Sonraki ödeme tarihini seçiniz.')
+      notify(t('Sonraki ödeme tarihini seçiniz.'))
       return false
     }
 
@@ -1223,7 +1224,7 @@ function Students({
     const selectedTeacher = getTeacherById(draft.teacherId)
 
     if (!selectedPackage || !selectedTeacher) {
-      notify('Paket veya öğretmen kaydı bulunamadı.')
+      notify(t('Paket veya öğretmen kaydı bulunamadı.'))
       return
     }
 
@@ -1245,7 +1246,7 @@ function Students({
 
     if (duplicateActivePackage) {
       notify(
-        'Bu paket öğrenciye aktif olarak zaten tanımlanmış. Mevcut satırı düzenleyebilir veya sonlandırdıktan sonra yeni kayıt oluşturabilirsiniz.'
+        t('Bu paket öğrenciye aktif olarak zaten tanımlanmış. Mevcut satırı düzenleyebilir veya sonlandırdıktan sonra yeni kayıt oluşturabilirsiniz.')
       )
       return
     }
@@ -1413,7 +1414,7 @@ function Students({
     studentPackageId
   ) => {
     const isConfirmed = await confirmDialog(
-      'Bu paket henüz öğrenci kaydı oluşturulmadan kaldırılacak. Devam etmek istiyor musunuz?'
+      t('Bu paket henüz öğrenci kaydı oluşturulmadan kaldırılacak. Devam etmek istiyor musunuz?')
     )
 
     if (!isConfirmed) return
@@ -1456,7 +1457,7 @@ function Students({
 
       if (!isPackageActive(packageItem)) {
         notify(
-          'Sonlandırılmış paket uzatılamaz.'
+          t('Sonlandırılmış paket uzatılamaz.')
         )
         return
       }
@@ -1476,14 +1477,14 @@ function Students({
 
       const inputValue =
         await promptDialog({
-          title: `${packageItem.packageName} paketine ders ekle`,
-          message: `Mevcut toplam ders hakkı: ${currentTotal}`,
-          label: 'Eklenecek ders sayısı',
+          title: t('{0} paketine ders ekle', packageItem.packageName),
+          message: t('Mevcut toplam ders hakkı: {0}', currentTotal),
+          label: t('Eklenecek ders sayısı'),
           inputType: 'number',
           min: 1,
           defaultValue: String(defaultExtension),
-          hint: `Önerilen: ${defaultExtension} ders (paketteki ders sayısı)`,
-          confirmText: 'Dersleri Ekle',
+          hint: t('Önerilen: {0} ders (paketteki ders sayısı)', defaultExtension),
+          confirmText: t('Dersleri Ekle'),
           validate: (value) =>
             Number.isInteger(Number(value)) && Number(value) > 0
               ? ''
@@ -1504,7 +1505,7 @@ function Students({
         lessonCountToAdd <= 0
       ) {
         notify(
-          'Eklenecek ders sayısı pozitif bir tam sayı olmalıdır.'
+          t('Eklenecek ders sayısı pozitif bir tam sayı olmalıdır.')
         )
         return
       }
@@ -1552,7 +1553,7 @@ function Students({
         notify(
           error instanceof Error
             ? error.message
-            : 'Paket uzatılamadı.'
+            : t('Paket uzatılamadı.')
         )
       } finally {
         setExtendingPackageId('')
@@ -1575,11 +1576,11 @@ function Students({
 
     if (isPackageActive(selectedPackage)) {
       const reason = await promptDialog({
-        title: `${selectedPackage.packageName} sonlandırılacak`,
-        message: 'Paket geçmiş kayıtlarda korunur; yeni ders ve tahsilat girilemez.',
-        label: 'Sonlandırma nedeni',
+        title: t('{0} sonlandırılacak', selectedPackage.packageName),
+        message: t('Paket geçmiş kayıtlarda korunur; yeni ders ve tahsilat girilemez.'),
+        label: t('Sonlandırma nedeni'),
         defaultValue: 'Paket tamamlandı',
-        confirmText: 'Paketi Sonlandır',
+        confirmText: t('Paketi Sonlandır'),
         tone: 'danger'
       })
 
@@ -1632,13 +1633,13 @@ function Students({
 
     if (duplicateActivePackage) {
       notify(
-        'Aynı paket için başka bir aktif kayıt bulunduğundan bu kayıt yeniden aktifleştirilemez.'
+        t('Aynı paket için başka bir aktif kayıt bulunduğundan bu kayıt yeniden aktifleştirilemez.')
       )
       return
     }
 
     const confirmActivation = await confirmDialog(
-      `${selectedPackage.packageName} paketini yeniden aktifleştirmek istiyor musunuz?`
+      t('{0} paketini yeniden aktifleştirmek istiyor musunuz?', selectedPackage.packageName)
     )
 
     if (!confirmActivation) return
@@ -1671,32 +1672,32 @@ function Students({
       enrolledPackages.filter(isPackageActive)
 
     if (!String(data.tcNo || '').trim()) {
-      notify('TC Kimlik No zorunludur.')
+      notify(t('TC Kimlik No zorunludur.'))
       return false
     }
 
     if (!/^[0-9]{11}$/.test(String(data.tcNo).trim())) {
-      notify('TC Kimlik No 11 haneli olmalıdır.')
+      notify(t('TC Kimlik No 11 haneli olmalıdır.'))
       return false
     }
 
     if (!String(data.fullName || '').trim()) {
-      notify('Ad soyad zorunludur.')
+      notify(t('Ad soyad zorunludur.'))
       return false
     }
 
     if (!String(data.registerDate || '').trim()) {
-      notify('Kayıt tarihi zorunludur.')
+      notify(t('Kayıt tarihi zorunludur.'))
       return false
     }
 
     if (!String(data.phone || '').trim()) {
-      notify('Cep telefonu zorunludur.')
+      notify(t('Cep telefonu zorunludur.'))
       return false
     }
 
     if (!isValidMobilePhone(data.phone)) {
-      notify('Cep telefonu 05xx xxx xx xx biçiminde 11 haneli olmalıdır.')
+      notify(t('Cep telefonu 05xx xxx xx xx biçiminde 11 haneli olmalıdır.'))
       return false
     }
 
@@ -1707,12 +1708,12 @@ function Students({
           !isCompletePhoneNumber(data[field])
       )
     ) {
-      notify('Veli telefonu 0 ile başlayan 11 haneli olmalıdır.')
+      notify(t('Veli telefonu 0 ile başlayan 11 haneli olmalıdır.'))
       return false
     }
 
     if (!enrolledPackages.length) {
-      notify('En az bir paket eklemelisiniz.')
+      notify(t('En az bir paket eklemelisiniz.'))
       return false
     }
 
@@ -1720,7 +1721,7 @@ function Students({
       isStudentActive(data) &&
       !activePackages.length
     ) {
-      notify('Aktif öğrencinin en az bir aktif paketi bulunmalıdır.')
+      notify(t('Aktif öğrencinin en az bir aktif paketi bulunmalıdır.'))
       return false
     }
 
@@ -1731,7 +1732,7 @@ function Students({
           !String(item.teacherName || item.teacher || '').trim()
       )
     ) {
-      notify('Her paket için öğretmen seçilmelidir.')
+      notify(t('Her paket için öğretmen seçilmelidir.'))
       return false
     }
 
@@ -1739,7 +1740,7 @@ function Students({
       requirePaymentDates &&
       activePackages.some((item) => !item.nextPaymentDate)
     ) {
-      notify('Her paket için ödeme tarihi seçilmelidir.')
+      notify(t('Her paket için ödeme tarihi seçilmelidir.'))
       return false
     }
 
@@ -1763,7 +1764,7 @@ function Students({
       const savedStudent =
         await createStudent(studentForm)
 
-      notify.success('Öğrenci kaydedildi.')
+      notify.success(t('Öğrenci kaydedildi.'))
 
       setStudents((current) => [
         savedStudent,
@@ -1791,7 +1792,7 @@ function Students({
       notify(
         error instanceof Error
           ? error.message
-          : 'Öğrenci kaydedilemedi.'
+          : t('Öğrenci kaydedilemedi.')
       )
     } finally {
       setIsSavingStudent(false)
@@ -1843,7 +1844,7 @@ function Students({
           notify(
             error instanceof Error
               ? error.message
-              : 'Öğrenci detayı alınamadı.'
+              : t('Öğrenci detayı alınamadı.')
           )
         }
       }
@@ -1925,7 +1926,7 @@ function Students({
           editForm
         )
 
-      notify.success('Öğrenci bilgileri güncellendi.')
+      notify.success(t('Öğrenci bilgileri güncellendi.'))
 
       setStudents((current) =>
         current.map((student) =>
@@ -1961,7 +1962,7 @@ function Students({
       notify(
         error instanceof Error
           ? error.message
-          : 'Öğrenci güncellenemedi.'
+          : t('Öğrenci güncellenemedi.')
       )
     } finally {
       setIsSavingEdit(false)
@@ -2135,7 +2136,7 @@ function Students({
       settlementModal.reason.trim()
 
     if (isPassiveMode && !cleanReason) {
-      notify('Pasife alma nedenini yazınız.')
+      notify(t('Pasife alma nedenini yazınız.'))
       return
     }
 
@@ -2149,7 +2150,7 @@ function Students({
 
     if (invalidRow) {
       notify(
-        `${invalidRow.packageName} için alınması gereken toplam tutarı giriniz.`
+        t('{0} için alınması gereken toplam tutarı giriniz.', invalidRow.packageName)
       )
       return
     }
@@ -2173,7 +2174,7 @@ function Students({
             settlementModal.rows
           )
 
-      notify.success(isPassiveMode ? 'Öğrenci pasife alındı.' : 'Hesap kapatma kaydedildi.')
+      notify.success(isPassiveMode ? t('Öğrenci pasife alındı.') : t('Hesap kapatma kaydedildi.'))
 
       saveStudentLifecycleUpdate(
         updatedStudent
@@ -2230,7 +2231,7 @@ function Students({
       notify(
         error instanceof Error
           ? error.message
-          : 'İşlem tamamlanamadı.'
+          : t('İşlem tamamlanamadı.')
       )
     } finally {
       setChangingStudentStatus(false)
@@ -2248,7 +2249,7 @@ function Students({
     }
 
     const confirmActivation = await confirmDialog(
-      `${selectedStudent.fullName} adlı öğrenciyi yeniden aktifleştirmek istediğinize emin misiniz?`
+      t('{0} adlı öğrenciyi yeniden aktifleştirmek istediğinize emin misiniz?', selectedStudent.fullName)
     )
 
     if (!confirmActivation) {
@@ -2264,7 +2265,7 @@ function Students({
           getTodayKey()
         )
 
-      notify.success('Öğrenci yeniden aktif edildi.')
+      notify.success(t('Öğrenci yeniden aktif edildi.'))
 
       saveStudentLifecycleUpdate(
         updatedStudent
@@ -2278,7 +2279,7 @@ function Students({
       notify(
         error instanceof Error
           ? error.message
-          : 'Öğrenci aktifleştirilemedi.'
+          : t('Öğrenci aktifleştirilemedi.')
       )
     } finally {
       setChangingStudentStatus(false)
@@ -2295,7 +2296,7 @@ function Students({
 
     if (!isStudentPassive(selectedStudent)) {
       notify(
-        'Yalnızca pasif öğrenciler silinebilir. Önce öğrenciyi pasife alınız.'
+        t('Yalnızca pasif öğrenciler silinebilir. Önce öğrenciyi pasife alınız.')
       )
       return
     }
@@ -2307,11 +2308,10 @@ function Students({
     const typedName = await promptDialog({
       title: `${studentName} silinecek`,
       message:
-        'Kişisel bilgiler (TC, telefon, adres, veli bilgileri) kalıcı olarak silinir ve öğrenci hiçbir listede görünmez. ' +
-        'Geçmiş tahsilat ve dersler raporlar bozulmasın diye "Silinmiş Öğrenci" adıyla korunur.\n\nBu işlem geri alınamaz.',
-      label: 'Onaylamak için öğrencinin adını yazın',
+        t('Kişisel bilgiler (TC, telefon, adres, veli bilgileri) kalıcı olarak silinir ve öğrenci hiçbir listede görünmez. Geçmiş tahsilat ve dersler raporlar bozulmasın diye "Silinmiş Öğrenci" adıyla korunur.\n\nBu işlem geri alınamaz.'),
+      label: t('Onaylamak için öğrencinin adını yazın'),
       placeholder: studentName,
-      confirmText: 'Öğrenciyi Sil',
+      confirmText: t('Öğrenciyi Sil'),
       tone: 'danger',
       validate: (value) =>
         normalizeStatusText(value) === normalizeStatusText(studentName)
@@ -2328,7 +2328,7 @@ function Students({
       normalizeStatusText(studentName)
     ) {
       notify(
-        'Yazılan ad öğrencinin adıyla eşleşmiyor. Silme işlemi yapılmadı.'
+        t('Yazılan ad öğrencinin adıyla eşleşmiyor. Silme işlemi yapılmadı.')
       )
       return
     }
@@ -2380,13 +2380,13 @@ function Students({
 
       notify.success(
         result === 'anonymized'
-          ? `${studentName} silindi. Geçmiş tahsilat ve ders kayıtları raporlarda "Silinmiş Öğrenci" olarak korunuyor.`
-          : `${studentName} tüm kayıtlarıyla birlikte silindi.`
+          ? t('{0} silindi. Geçmiş tahsilat ve ders kayıtları raporlarda "Silinmiş Öğrenci" olarak korunuyor.', studentName)
+          : t('{0} tüm kayıtlarıyla birlikte silindi.', studentName)
       )
     } catch (error) {
       if (error?.isBlocked) {
         await alertDialog({
-          title: 'Öğrenci silinemez',
+          title: t('Öğrenci silinemez'),
           message: error.message
         })
         return
@@ -2400,7 +2400,7 @@ function Students({
       notify(
         error instanceof Error
           ? error.message
-          : 'Öğrenci silinemedi.'
+          : t('Öğrenci silinemedi.')
       )
     } finally {
       setChangingStudentStatus(false)
@@ -2430,7 +2430,7 @@ function Students({
       activeStudentsForExcel.length === 0
     ) {
       notify(
-        'Excel’e aktarılacak aktif öğrenci bulunmamaktadır.'
+        t('Excel’e aktarılacak aktif öğrenci bulunmamaktadır.')
       )
       return
     }
@@ -2452,20 +2452,20 @@ function Students({
         new ExcelJS.Workbook()
 
       workbook.creator =
-        'Artı Akademi - Bilim Sanat'
+        t('Artı Akademi - Bilim Sanat')
 
       workbook.company =
-        'Artı Akademi - Bilim Sanat'
+        t('Artı Akademi - Bilim Sanat')
 
       workbook.subject =
-        'Aktif Öğrenci Listesi'
+        t('Aktif Öğrenci Listesi')
 
       workbook.created =
         new Date()
 
       const worksheet =
         workbook.addWorksheet(
-          'Aktif Öğrenci Listesi',
+          t('Aktif Öğrenci Listesi'),
           {
             properties: {
               defaultRowHeight: 22
@@ -2509,7 +2509,7 @@ function Students({
         worksheet.getCell('A1')
 
       titleCell.value =
-        'ARTI AKADEMİ - AKTİF ÖĞRENCİ LİSTESİ'
+        t('ARTI AKADEMİ - AKTİF ÖĞRENCİ LİSTESİ')
 
       titleCell.font = {
         name: 'Calibri',
@@ -2533,11 +2533,9 @@ function Students({
         worksheet.getCell('A2')
 
       infoCell.value =
-        `Oluşturulma tarihi: ${new Date().toLocaleDateString(
-          'tr-TR'
-        )}  •  Aktif öğrenci: ${
-          activeStudentsForExcel.length
-        }`
+        t('Oluşturulma tarihi: {0}  •  Aktif öğrenci: {1}', new Date().toLocaleDateString(
+          getLocale()
+        ), activeStudentsForExcel.length)
 
       infoCell.font = {
         name: 'Calibri',
@@ -2684,20 +2682,20 @@ function Students({
       )
 
       notify(
-        'Excel dosyası oluşturulamadı. ExcelJS paketinin kurulu olduğundan emin olun.'
+        t('Excel dosyası oluşturulamadı. ExcelJS paketinin kurulu olduğundan emin olun.')
       )
     }
   }
 
   const handleCreateStudentPdf = async () => {
     if (!selectedStudent) {
-      notify('PDF oluşturulacak öğrenci bulunamadı.')
+      notify(t('PDF oluşturulacak öğrenci bulunamadı.'))
       return
     }
 
     if (editingSection) {
       notify(
-        'PDF oluşturmadan önce açık olan düzenlemeyi kaydedin veya iptal edin.'
+        t('PDF oluşturmadan önce açık olan düzenlemeyi kaydedin veya iptal edin.')
       )
       return
     }
@@ -2834,7 +2832,7 @@ function Students({
         0
       )
 
-      const generatedAt = new Date().toLocaleString('tr-TR', {
+      const generatedAt = new Date().toLocaleString(getLocale(), {
         dateStyle: 'long',
         timeStyle: 'short'
       })
@@ -2849,7 +2847,7 @@ function Students({
       const fieldCell = (label, value, options = {}) => ({
         stack: [
           {
-            text: String(label || '').toLocaleUpperCase('tr-TR'),
+            text: String(label || '').toLocaleUpperCase(getLocale()),
             style: 'fieldLabel'
           },
           {
@@ -2999,10 +2997,10 @@ function Students({
               text: [
                 safeText(packageItem.instrument),
                 packageItem.lessonCount
-                  ? ` · ${packageItem.lessonCount} ders`
+                  ? t(' · {0} ders', packageItem.lessonCount)
                   : '',
                 packageItem.lessonDuration
-                  ? ` · ${packageItem.lessonDuration} dk`
+                  ? t(' · {0} dk', packageItem.lessonDuration)
                   : ''
               ],
               style: 'tableSecondaryText',
@@ -3032,8 +3030,8 @@ function Students({
         }),
         tableBodyCell(
           isPackageActive(packageItem)
-            ? 'Aktif'
-            : 'Sonlandırıldı',
+            ? t('Aktif')
+            : t('Sonlandırıldı'),
           {
             alignment: 'center',
             bold: true,
@@ -3068,7 +3066,7 @@ function Students({
               year,
               month - 1,
               1
-            ).toLocaleDateString('tr-TR', {
+            ).toLocaleDateString(getLocale(), {
               month: 'long',
               year: 'numeric'
             })
@@ -3122,13 +3120,13 @@ function Students({
                   width: '*',
                   stack: [
                     {
-                      text: 'ARTI AKADEMİ',
+                      text: t('ARTI AKADEMİ'),
                       color: '#0F766E',
                       bold: true,
                       fontSize: 12
                     },
                     {
-                      text: 'BİLİM SANAT ÖĞRENCİ YÖNETİM SİSTEMİ',
+                      text: t('BİLİM SANAT ÖĞRENCİ YÖNETİM SİSTEMİ'),
                       color: '#64748B',
                       fontSize: 7,
                       characterSpacing: 0.4,
@@ -3141,15 +3139,15 @@ function Students({
                   alignment: 'right',
                   stack: [
                     {
-                      text: 'ÖĞRENCİ BİLGİ FORMU',
+                      text: t('ÖĞRENCİ BİLGİ FORMU'),
                       color: '#334155',
                       bold: true,
                       fontSize: 8.5
                     },
                     {
-                      text: `Belge no: OG-${safeText(
+                      text: t('Belge no: OG-{0} · Sayfa {1}', safeText(
                         selectedStudent.id
-                      )} · Sayfa ${currentPage}`,
+                      ), currentPage),
                       color: '#94A3B8',
                       fontSize: 7,
                       margin: [0, 2, 0, 0]
@@ -3178,7 +3176,7 @@ function Students({
           margin: [36, 0, 36, 15],
           columns: [
             {
-              text: 'Kurum içi kullanım içindir. Bu belge kişisel veri içerebilir.',
+              text: t('Kurum içi kullanım içindir. Bu belge kişisel veri içerebilir.'),
               color: '#94A3B8',
               fontSize: 7
             },
@@ -3208,9 +3206,9 @@ function Students({
                         style: 'studentName'
                       },
                       {
-                        text: `Kayıt tarihi: ${formatDate(
+                        text: t('Kayıt tarihi: {0} · Belge oluşturma: {1}', formatDate(
                           selectedStudent.registerDate
-                        )} · Belge oluşturma: ${generatedAt}`,
+                        ), generatedAt),
                         style: 'studentMeta',
                         margin: [0, 4, 0, 0]
                       }
@@ -3221,12 +3219,12 @@ function Students({
                   {
                     stack: [
                       {
-                        text: 'KAYIT DURUMU',
+                        text: t('KAYIT DURUMU'),
                         style: 'statusLabel',
                         alignment: 'center'
                       },
                       {
-                        text: statusLabel,
+                        text: t(statusLabel),
                         style: statusIsActive
                           ? 'statusValueActive'
                           : 'statusValuePassive',
@@ -3246,32 +3244,32 @@ function Students({
           },
 
           compactSection(
-            'Öğrenci Bilgileri',
+            t('Öğrenci Bilgileri'),
             informationGrid([
               [
-                fieldCell('TC Kimlik No', selectedStudent.tcNo),
-                fieldCell('Ad Soyad', selectedStudent.fullName)
+                fieldCell(t('TC Kimlik No'), selectedStudent.tcNo),
+                fieldCell(t('Ad Soyad'), selectedStudent.fullName)
               ],
               [
-                fieldCell('Cinsiyet', selectedStudent.gender),
+                fieldCell(t('Cinsiyet'), selectedStudent.gender),
                 fieldCell(
-                  'Doğum Tarihi',
+                  t('Doğum Tarihi'),
                   formatDate(selectedStudent.birthDate)
                 )
               ],
               [
                 fieldCell(
-                  'Kayıt Tarihi',
+                  t('Kayıt Tarihi'),
                   formatDate(selectedStudent.registerDate)
                 ),
-                fieldCell('Cep Telefonu', selectedStudent.phone)
+                fieldCell(t('Cep Telefonu'), selectedStudent.phone)
               ],
               [
-                fieldCell('E-posta', selectedStudent.email),
-                fieldCell('Durum', statusLabel)
+                fieldCell(t('E-posta'), selectedStudent.email),
+                fieldCell(t('Durum'), statusLabel)
               ],
               [
-                fieldCell('Adres', selectedStudent.address, {
+                fieldCell(t('Adres'), selectedStudent.address, {
                   colSpan: 2,
                   fillColor: '#FFFFFF'
                 }),
@@ -3281,45 +3279,45 @@ function Students({
           ),
 
           compactSection(
-            'Veli Bilgileri',
+            t('Veli Bilgileri'),
             informationGrid([
               [
                 fieldCell(
-                  '1. Veli',
+                  t('1. Veli'),
                   selectedStudent.guardian1Name
                 ),
                 fieldCell(
-                  'Yakınlık',
+                  t('Yakınlık'),
                   selectedStudent.guardian1Relationship
                 )
               ],
               [
                 fieldCell(
-                  'Telefon',
+                  t('Telefon'),
                   selectedStudent.guardian1Phone
                 ),
                 fieldCell(
-                  'E-posta',
+                  t('E-posta'),
                   selectedStudent.guardian1Email
                 )
               ],
               [
                 fieldCell(
-                  '2. Veli',
+                  t('2. Veli'),
                   selectedStudent.guardian2Name
                 ),
                 fieldCell(
-                  'Yakınlık',
+                  t('Yakınlık'),
                   selectedStudent.guardian2Relationship
                 )
               ],
               [
                 fieldCell(
-                  'Telefon',
+                  t('Telefon'),
                   selectedStudent.guardian2Phone
                 ),
                 fieldCell(
-                  'E-posta',
+                  t('E-posta'),
                   selectedStudent.guardian2Email
                 )
               ]
@@ -3327,25 +3325,25 @@ function Students({
           ),
 
           compactSection(
-            'Paket ve Ödeme Özeti',
+            t('Paket ve Ödeme Özeti'),
             {
               table: {
                 widths: ['*', '*', '*'],
                 body: [
                   [
                     metricCell(
-                      'Aktif Paket',
+                      t('Aktif Paket'),
                       String(activePackageCount)
                     ),
                     metricCell(
-                      'Aylık Toplam Ücret',
+                      t('Aylık Toplam Ücret'),
                       `₺${formatPrice(
                         getTotalFee(selectedStudent)
                       )}`,
                       true
                     ),
                     metricCell(
-                      'Toplam Tahsilat',
+                      t('Toplam Tahsilat'),
                       `₺${formatPrice(totalCollected)}`
                     )
                   ]
@@ -3366,7 +3364,7 @@ function Students({
 
           packageRows.length
             ? titledTable({
-                title: 'Paket Ayrıntıları',
+                title: t('Paket Ayrıntıları'),
                 headers: [
                   'Paket / Ders',
                   'Öğretmen',
@@ -3379,9 +3377,9 @@ function Students({
                 rows: packageRows
               })
             : compactSection(
-                'Paket Ayrıntıları',
+                t('Paket Ayrıntıları'),
                 {
-                  text: 'Bu öğrenci için paket kaydı bulunmamaktadır.',
+                  text: t('Bu öğrenci için paket kaydı bulunmamaktadır.'),
                   style: 'emptyText'
                 }
               ),
@@ -3390,7 +3388,7 @@ function Students({
             paymentRows.length
               ? [
                   titledTable({
-                    title: 'Tahsilat Geçmişi',
+                    title: t('Tahsilat Geçmişi'),
                     headers: [
                       'Tarih',
                       'Paket',
@@ -3408,7 +3406,7 @@ function Students({
 
           lessonRows.length
             ? titledTable({
-                title: 'Ders Planları',
+                title: t('Ders Planları'),
                 headers: [
                   'Gün',
                   'Saat',
@@ -3420,15 +3418,15 @@ function Students({
                 rows: lessonRows
               })
             : compactSection(
-                'Ders Planları',
+                t('Ders Planları'),
                 {
-                  text: 'Bu öğrenci için ders planı bulunmamaktadır.',
+                  text: t('Bu öğrenci için ders planı bulunmamaktadır.'),
                   style: 'emptyText'
                 }
               ),
 
           compactSection(
-            'Notlar',
+            t('Notlar'),
             {
               table: {
                 widths: ['*'],
@@ -3576,7 +3574,7 @@ function Students({
     } catch (error) {
       console.error('Öğrenci PDF oluşturma hatası:', error)
       notify(
-        'PDF oluşturulamadı. Proje klasöründe "npm install pdfmake" komutunu çalıştırdığınızdan emin olun.'
+        t('PDF oluşturulamadı. Proje klasöründe "npm install pdfmake" komutunu çalıştırdığınızdan emin olun.')
       )
     } finally {
       setIsCreatingPdf(false)
@@ -3599,17 +3597,17 @@ function Students({
             onClick={cancelEdit}
             disabled={isSavingEdit}
           >
-            İptal
+            {tc('düğme', 'İptal')}
           </button>
 
           <LoadingButton
             className="save-button"
             type="button"
             loading={isSavingEdit}
-            loadingText="Kaydediliyor..."
+            loadingText={t('Kaydediliyor...')}
             onClick={saveEdit}
           >
-            Kaydet
+            {t('Kaydet')}
           </LoadingButton>
         </div>
       )
@@ -3621,7 +3619,7 @@ function Students({
         type="button"
         onClick={() => startEditSection(sectionName)}
       >
-        ✏️ Düzenle
+        {t('✏️ Düzenle')}
       </button>
     )
   }
@@ -3648,7 +3646,7 @@ function Students({
             disabled
           >
             {getTeacherName(selectedTeacher)}
-            {' (Pasif öğretmen)'}
+            {t(' (Pasif öğretmen)')}
           </option>
         )}
 
@@ -3689,7 +3687,7 @@ function Students({
             disabled
           >
             {selectedPackage.name}
-            {' (Pasif paket)'}
+            {t(' (Pasif paket)')}
           </option>
         )}
 
@@ -3713,17 +3711,17 @@ function Students({
       <div className="package-editor-header">
         <div>
           <span className="package-editor-eyebrow">
-            {isEditing ? 'Paket Düzenleme' : 'Yeni Paket'}
+            {isEditing ? t('Paket Düzenleme') : t('Yeni Paket')}
           </span>
           <h3>
             {isEditing
-              ? 'Mevcut Paketi Düzenle'
-              : 'Yeni Paket Ekle'}
+              ? t('Mevcut Paketi Düzenle')
+              : t('Yeni Paket Ekle')}
           </h3>
           <p>
             {isEditing
-              ? 'Seçilen paketin öğretmen, ücret ve ödeme tarihi bilgilerini güncelleyin.'
-              : 'Öğrenciye tanımlanacak yeni paket ve ödeme bilgilerini girin.'}
+              ? t('Seçilen paketin öğretmen, ücret ve ödeme tarihi bilgilerini güncelleyin.')
+              : t('Öğrenciye tanımlanacak yeni paket ve ödeme bilgilerini girin.')}
           </p>
         </div>
 
@@ -3731,7 +3729,7 @@ function Students({
           type="button"
           className="package-editor-close-button"
           onClick={cancelHandler}
-          aria-label="Paket formunu kapat"
+          aria-label={t('Paket formunu kapat')}
         >
           ×
         </button>
@@ -3740,7 +3738,7 @@ function Students({
       <div className="form-grid package-editor-grid">
         <div className="form-group">
           <label>
-            Paket Seçimi <RequiredStar />
+            {t('Paket Seçimi')}{' '}<RequiredStar />
           </label>
           <select
             value={draft.packageId}
@@ -3752,14 +3750,14 @@ function Students({
               )
             }
           >
-            <option value="">Paket seçiniz</option>
+            <option value="">{t('Paket seçiniz')}</option>
             {renderPackageOptions(draft.packageId)}
           </select>
         </div>
 
         <div className="form-group">
           <label>
-            Varsayılan Paket Öğretmeni <RequiredStar />
+            {t('Varsayılan Paket Öğretmeni')}{' '}<RequiredStar />
           </label>
           <select
             value={draft.teacherId}
@@ -3771,14 +3769,14 @@ function Students({
               )
             }
           >
-            <option value="">Öğretmen seçiniz</option>
+            <option value="">{t('Öğretmen seçiniz')}</option>
             {renderTeacherOptions(draft.teacherId)}
           </select>
         </div>
 
         <div className="form-group">
           <label>
-            Anlaşılan Paket Ücreti <RequiredStar />
+            {t('Anlaşılan Paket Ücreti')}{' '}<RequiredStar />
           </label>
           <input
             type="number"
@@ -3792,14 +3790,14 @@ function Students({
                 event.target.value
               )
             }
-            placeholder="Paket seçilince otomatik gelir"
+            placeholder={t('Paket seçilince otomatik gelir')}
           autoComplete="off"
           />
         </div>
 
         <div className="form-group">
           <label>
-            İlk Ödeme Tarihi <RequiredStar />
+            {t('İlk Ödeme Tarihi')}{' '}<RequiredStar />
           </label>
           <input
             type="date"
@@ -3817,7 +3815,7 @@ function Students({
 
         <div className="form-group">
           <label>
-            Sonraki Ödeme Tarihi <RequiredStar />
+            {t('Sonraki Ödeme Tarihi')}{' '}<RequiredStar />
           </label>
           <input
             type="date"
@@ -3834,9 +3832,7 @@ function Students({
         </div>
 
         <div className="package-teacher-info full-width">
-          Buradaki öğretmen paketin varsayılan öğretmenidir.
-          Yalnızca belirli bir ders için yapılacak geçici öğretmen
-          değişikliği Ders Programı ekranından gerçekleştirilir.
+          {t('Buradaki öğretmen paketin varsayılan öğretmenidir. Yalnızca belirli bir ders için yapılacak geçici öğretmen değişikliği Ders Programı ekranından gerçekleştirilir.')}
         </div>
 
         <div className="package-editor-footer full-width">
@@ -3845,7 +3841,7 @@ function Students({
             className="cancel-button package-edit-cancel-button"
             onClick={cancelHandler}
           >
-            İptal
+            {tc('düğme', 'İptal')}
           </button>
 
           <button
@@ -3854,8 +3850,8 @@ function Students({
             onClick={submitHandler}
           >
             {isEditing
-              ? 'Değişiklikleri Kaydet'
-              : 'Paketi Kaydet'}
+              ? t('Değişiklikleri Kaydet')
+              : t('Paketi Kaydet')}
           </button>
         </div>
       </div>
@@ -3874,7 +3870,7 @@ function Students({
     if (!items.length) {
       return (
         <div className="empty-detail-box">
-          Henüz paket eklenmedi.
+          {t('Henüz paket eklenmedi.')}
         </div>
       )
     }
@@ -3890,15 +3886,15 @@ function Students({
         <table className="lesson-table package-selection-table package-management-table">
           <thead>
             <tr>
-              <th>Paket</th>
-              <th>Varsayılan Öğretmen</th>
-              <th>Anlaşılan Ücret</th>
-              <th>İlk Ödeme</th>
-              <th>Ödeme Günü</th>
-              <th>Sonraki Ödeme</th>
-              <th>Ders Hakkı</th>
-              <th>Durum</th>
-              {hasActions && <th>İşlem</th>}
+              <th>{t('Paket')}</th>
+              <th>{t('Varsayılan Öğretmen')}</th>
+              <th>{t('Anlaşılan Ücret')}</th>
+              <th>{t('İlk Ödeme')}</th>
+              <th>{t('Ödeme Günü')}</th>
+              <th>{t('Sonraki Ödeme')}</th>
+              <th>{t('Ders Hakkı')}</th>
+              <th>{t('Durum')}</th>
+              {hasActions && <th>{t('İşlem')}</th>}
             </tr>
           </thead>
 
@@ -3960,9 +3956,9 @@ function Students({
                     <div className="package-table-main">
                       <strong>{item.packageName}</strong>
                       <small>
-                        {item.instrument || 'Ders bilgisi yok'}
+                        {item.instrument || t('Ders bilgisi yok')}
                         {item.lessonCount
-                          ? ` • ${item.lessonCount} ders`
+                          ? t(' • {0} ders', item.lessonCount)
                           : ''}
                       </small>
                     </div>
@@ -3988,7 +3984,7 @@ function Students({
 
                   <td>
                     {item.paymentDay
-                      ? `Her ayın ${item.paymentDay}. günü`
+                      ? t('Her ayın {0}. günü', item.paymentDay)
                       : '-'}
                   </td>
 
@@ -4003,7 +3999,7 @@ function Students({
                       </strong>
 
                       <span>
-                        {remainingLessonCount} ders kaldı
+                        {t('{0} ders kaldı', remainingLessonCount)}
                       </span>
 
                       <small
@@ -4021,8 +4017,8 @@ function Students({
                       }`}
                     >
                       {active
-                        ? 'Aktif'
-                        : 'Sonlandırıldı'}
+                        ? t('Aktif')
+                        : t('Sonlandırıldı')}
                     </span>
 
                     {!active && item.endedAt && (
@@ -4041,7 +4037,7 @@ function Students({
                             type="button"
                             onClick={() => onEdit(item)}
                           >
-                            Düzenle
+                            {t('Düzenle')}
                           </button>
                         )}
 
@@ -4063,8 +4059,8 @@ function Students({
                               extendingPackageId,
                               item.studentPackageId
                             )
-                              ? 'Uzatılıyor...'
-                              : 'Uzat'}
+                              ? t('Uzatılıyor...')
+                              : t('Uzat')}
                           </button>
                         )}
 
@@ -4078,7 +4074,7 @@ function Students({
                               )
                             }
                           >
-                            Kaldır
+                            {t('Kaldır')}
                           </button>
                         )}
 
@@ -4097,8 +4093,8 @@ function Students({
                             }
                           >
                             {active
-                              ? 'Sonlandır'
-                              : 'Aktifleştir'}
+                              ? t('Sonlandır')
+                              : t('Aktifleştir')}
                           </button>
                         )}
                       </div>
@@ -4117,9 +4113,9 @@ function Students({
     <div className="dashboard-shell">
       <section className="page-card">
         <div>
-          <span className="page-badge">Öğrenci Kayıt</span>
-          <h1>Yeni Öğrenci Ekle</h1>
-          <p>Öğrenci, paket, öğretmen ve ödeme tarihi bilgilerini kaydedin.</p>
+          <span className="page-badge">{t('Öğrenci Kayıt')}</span>
+          <h1>{t('Yeni Öğrenci Ekle')}</h1>
+          <p>{t('Öğrenci, paket, öğretmen ve ödeme tarihi bilgilerini kaydedin.')}</p>
         </div>
         <button
           className="manage-button"
@@ -4128,16 +4124,16 @@ function Students({
         
             disabled={isSavingStudent}
           >
-          Listeye Dön
+          {t('Listeye Dön')}
         </button>
       </section>
 
       <form onSubmit={handleStudentSubmit} className="student-form-card" autoComplete="off">
         <div className="form-section">
-          <h2>Öğrenci Bilgileri</h2>
+          <h2>{t('Öğrenci Bilgileri')}</h2>
           <div className="form-grid">
             <div className="form-group">
-              <label>TC Kimlik No <RequiredStar /></label>
+              <label>{t('TC Kimlik No')}{' '}<RequiredStar /></label>
               <input
                 name="tcNo"
                 value={studentForm.tcNo}
@@ -4148,7 +4144,7 @@ function Students({
               />
             </div>
             <div className="form-group">
-              <label>Ad Soyad <RequiredStar /></label>
+              <label>{t('Ad Soyad')}{' '}<RequiredStar /></label>
               <input
                 name="fullName"
                 value={studentForm.fullName}
@@ -4157,19 +4153,19 @@ function Students({
               />
             </div>
             <div className="form-group">
-              <label>Cinsiyet</label>
+              <label>{t('Cinsiyet')}</label>
               <select
                 name="gender"
                 value={studentForm.gender}
                 onChange={handleStudentChange}
               >
-                <option value="">Seçiniz</option>
-                <option value="Kadın">Kadın</option>
-                <option value="Erkek">Erkek</option>
+                <option value="">{t('Seçiniz')}</option>
+                <option value="Kadın">{t('Kadın')}</option>
+                <option value="Erkek">{t('Erkek')}</option>
               </select>
             </div>
             <div className="form-group">
-              <label>Doğum Tarihi</label>
+              <label>{t('Doğum Tarihi')}</label>
               <input
                 type="date"
                 name="birthDate"
@@ -4179,7 +4175,7 @@ function Students({
               />
             </div>
             <div className="form-group">
-              <label>Kayıt Tarihi <RequiredStar /></label>
+              <label>{t('Kayıt Tarihi')}{' '}<RequiredStar /></label>
               <input
                 type="date"
                 name="registerDate"
@@ -4189,12 +4185,12 @@ function Students({
               />
             </div>
             <div className="form-group">
-              <label>Cep Telefonu <RequiredStar /></label>
+              <label>{t('Cep Telefonu')}{' '}<RequiredStar /></label>
               <input
                 type="tel"
                 inputMode="numeric"
                 maxLength={PHONE_INPUT_MAX_LENGTH}
-                placeholder="05xx xxx xx xx"
+                placeholder={t('05xx xxx xx xx')}
                 name="phone"
                 value={studentForm.phone}
                 onChange={handleStudentChange}
@@ -4202,7 +4198,7 @@ function Students({
               />
             </div>
             <div className="form-group">
-              <label>E-posta</label>
+              <label>{t('E-posta')}</label>
               <input
                 type="email"
                 name="email"
@@ -4212,7 +4208,7 @@ function Students({
               />
             </div>
             <div className="form-group full-width">
-              <label>Adres</label>
+              <label>{t('Adres')}</label>
               <textarea
                 name="address"
                 value={studentForm.address}
@@ -4223,19 +4219,18 @@ function Students({
         </div>
 
         <div className="form-section">
-          <h2>Veli Bilgileri</h2>
+          <h2>{t('Veli Bilgileri')}</h2>
           <p className="package-section-description">
-            Veli anne veya baba olmak zorunda değildir. Dede, teyze,
-            vasi ya da başka bir yakın da eklenebilir.
+            {t('Veli anne veya baba olmak zorunda değildir. Dede, teyze, vasi ya da başka bir yakın da eklenebilir.')}
           </p>
 
           <div className="form-grid">
             <div className="form-group full-width">
-              <h3>1. Veli</h3>
+              <h3>{t('1. Veli')}</h3>
             </div>
 
             <div className="form-group">
-              <label>Ad Soyad</label>
+              <label>{t('Ad Soyad')}</label>
               <input
                 name="guardian1Name"
                 value={studentForm.guardian1Name}
@@ -4245,35 +4240,35 @@ function Students({
             </div>
 
             <div className="form-group">
-              <label>Yakınlık Derecesi</label>
+              <label>{t('Yakınlık Derecesi')}</label>
               <select
                 name="guardian1Relationship"
                 value={studentForm.guardian1Relationship}
                 onChange={handleStudentChange}
               >
-                  <option value="">Seçiniz</option>
-                  <option value="Anne">Anne</option>
-                  <option value="Baba">Baba</option>
-                  <option value="Dede">Dede</option>
-                  <option value="Nine">Nine</option>
-                  <option value="Teyze">Teyze</option>
-                  <option value="Dayı">Dayı</option>
-                  <option value="Hala">Hala</option>
-                  <option value="Amca">Amca</option>
-                  <option value="Abla">Abla</option>
-                  <option value="Ağabey">Ağabey</option>
-                  <option value="Vasi">Vasi</option>
-                  <option value="Diğer">Diğer</option>
+                  <option value="">{t('Seçiniz')}</option>
+                  <option value="Anne">{t('Anne')}</option>
+                  <option value="Baba">{t('Baba')}</option>
+                  <option value="Dede">{t('Dede')}</option>
+                  <option value="Nine">{t('Nine')}</option>
+                  <option value="Teyze">{t('Teyze')}</option>
+                  <option value="Dayı">{t('Dayı')}</option>
+                  <option value="Hala">{t('Hala')}</option>
+                  <option value="Amca">{t('Amca')}</option>
+                  <option value="Abla">{t('Abla')}</option>
+                  <option value="Ağabey">{t('Ağabey')}</option>
+                  <option value="Vasi">{t('Vasi')}</option>
+                  <option value="Diğer">{t('Diğer')}</option>
               </select>
             </div>
 
             <div className="form-group">
-              <label>Telefon</label>
+              <label>{t('Telefon')}</label>
               <input
                 type="tel"
                 inputMode="numeric"
                 maxLength={PHONE_INPUT_MAX_LENGTH}
-                placeholder="05xx xxx xx xx"
+                placeholder={t('05xx xxx xx xx')}
                 name="guardian1Phone"
                 value={studentForm.guardian1Phone}
                 onChange={handleStudentChange}
@@ -4282,7 +4277,7 @@ function Students({
             </div>
 
             <div className="form-group">
-              <label>E-posta</label>
+              <label>{t('E-posta')}</label>
               <input
                 type="email"
                 name="guardian1Email"
@@ -4301,13 +4296,13 @@ function Students({
                   onChange={handleStudentChange}
                 autoComplete="off"
                 />
-                Öğrenciyle aynı adreste yaşıyor
+                {t('Öğrenciyle aynı adreste yaşıyor')}
               </label>
             </div>
 
             {!studentForm.guardian1SameAddress && (
               <div className="form-group full-width">
-                <label>Veli Adresi</label>
+                <label>{t('Veli Adresi')}</label>
                 <textarea
                   name="guardian1Address"
                   value={studentForm.guardian1Address}
@@ -4325,12 +4320,12 @@ function Students({
                   onChange={handleStudentChange}
                 autoComplete="off"
                 />
-                Birincil iletişim kişisi
+                {t('Birincil iletişim kişisi')}
               </label>
             </div>
 
             <div className="form-group">
-              <label>Not</label>
+              <label>{t('Not')}</label>
               <input
                 name="guardian1Notes"
                 value={studentForm.guardian1Notes}
@@ -4340,11 +4335,11 @@ function Students({
             </div>
 
             <div className="form-group full-width">
-              <h3>2. Veli <small>(İsteğe bağlı)</small></h3>
+              <h3>{t('2. Veli')}{' '}<small>{t('(İsteğe bağlı)')}</small></h3>
             </div>
 
             <div className="form-group">
-              <label>Ad Soyad</label>
+              <label>{t('Ad Soyad')}</label>
               <input
                 name="guardian2Name"
                 value={studentForm.guardian2Name}
@@ -4354,35 +4349,35 @@ function Students({
             </div>
 
             <div className="form-group">
-              <label>Yakınlık Derecesi</label>
+              <label>{t('Yakınlık Derecesi')}</label>
               <select
                 name="guardian2Relationship"
                 value={studentForm.guardian2Relationship}
                 onChange={handleStudentChange}
               >
-                  <option value="">Seçiniz</option>
-                  <option value="Anne">Anne</option>
-                  <option value="Baba">Baba</option>
-                  <option value="Dede">Dede</option>
-                  <option value="Nine">Nine</option>
-                  <option value="Teyze">Teyze</option>
-                  <option value="Dayı">Dayı</option>
-                  <option value="Hala">Hala</option>
-                  <option value="Amca">Amca</option>
-                  <option value="Abla">Abla</option>
-                  <option value="Ağabey">Ağabey</option>
-                  <option value="Vasi">Vasi</option>
-                  <option value="Diğer">Diğer</option>
+                  <option value="">{t('Seçiniz')}</option>
+                  <option value="Anne">{t('Anne')}</option>
+                  <option value="Baba">{t('Baba')}</option>
+                  <option value="Dede">{t('Dede')}</option>
+                  <option value="Nine">{t('Nine')}</option>
+                  <option value="Teyze">{t('Teyze')}</option>
+                  <option value="Dayı">{t('Dayı')}</option>
+                  <option value="Hala">{t('Hala')}</option>
+                  <option value="Amca">{t('Amca')}</option>
+                  <option value="Abla">{t('Abla')}</option>
+                  <option value="Ağabey">{t('Ağabey')}</option>
+                  <option value="Vasi">{t('Vasi')}</option>
+                  <option value="Diğer">{t('Diğer')}</option>
               </select>
             </div>
 
             <div className="form-group">
-              <label>Telefon</label>
+              <label>{t('Telefon')}</label>
               <input
                 type="tel"
                 inputMode="numeric"
                 maxLength={PHONE_INPUT_MAX_LENGTH}
-                placeholder="05xx xxx xx xx"
+                placeholder={t('05xx xxx xx xx')}
                 name="guardian2Phone"
                 value={studentForm.guardian2Phone}
                 onChange={handleStudentChange}
@@ -4391,7 +4386,7 @@ function Students({
             </div>
 
             <div className="form-group">
-              <label>E-posta</label>
+              <label>{t('E-posta')}</label>
               <input
                 type="email"
                 name="guardian2Email"
@@ -4410,13 +4405,13 @@ function Students({
                   onChange={handleStudentChange}
                 autoComplete="off"
                 />
-                Öğrenciyle aynı adreste yaşıyor
+                {t('Öğrenciyle aynı adreste yaşıyor')}
               </label>
             </div>
 
             {!studentForm.guardian2SameAddress && (
               <div className="form-group full-width">
-                <label>Veli Adresi</label>
+                <label>{t('Veli Adresi')}</label>
                 <textarea
                   name="guardian2Address"
                   value={studentForm.guardian2Address}
@@ -4434,12 +4429,12 @@ function Students({
                   onChange={handleStudentChange}
                 autoComplete="off"
                 />
-                Birincil iletişim kişisi
+                {t('Birincil iletişim kişisi')}
               </label>
             </div>
 
             <div className="form-group">
-              <label>Not</label>
+              <label>{t('Not')}</label>
               <input
                 name="guardian2Notes"
                 value={studentForm.guardian2Notes}
@@ -4453,9 +4448,9 @@ function Students({
         <div className="form-section">
           <div className="package-section-header">
             <div>
-              <h2>Paket ve Ödeme Bilgileri</h2>
+              <h2>{t('Paket ve Ödeme Bilgileri')}</h2>
               <p className="package-section-description">
-                Öğrenciye paket eklemek için aşağıdaki düğmeyi kullanın.
+                {t('Öğrenciye paket eklemek için aşağıdaki düğmeyi kullanın.')}
               </p>
             </div>
 
@@ -4472,7 +4467,7 @@ function Students({
                     )
                   }
                 >
-                  + Paket Ekle
+                  {t('+ Paket Ekle')}
                 </button>
               </div>
             )}
@@ -4506,15 +4501,14 @@ function Students({
               <div className="package-list-block">
                 <div className="package-list-heading">
                   <div>
-                    <h3>Kayıtlı Paketler ve Ödeme Tarihleri</h3>
+                    <h3>{t('Kayıtlı Paketler ve Ödeme Tarihleri')}</h3>
                     <p>
-                      Eklenen paketleri buradan düzenleyebilir veya
-                      öğrenci kaydedilmeden önce kaldırabilirsiniz.
+                      {t('Eklenen paketleri buradan düzenleyebilir veya öğrenci kaydedilmeden önce kaldırabilirsiniz.')}
                     </p>
                   </div>
 
                   <span className="package-count-badge">
-                    {normalizeStudentPackages(studentForm).length} paket
+                    {t('{0} paket', normalizeStudentPackages(studentForm).length)}
                   </span>
                 </div>
 
@@ -4542,7 +4536,7 @@ function Students({
             <div className="form-grid package-bottom-grid">
               {normalizeStudentPackages(studentForm).length > 0 && (
                 <div className="form-group">
-                  <label>Aylık Toplam Ücret</label>
+                  <label>{t('Aylık Toplam Ücret')}</label>
                   <input
                     value={`₺${formatPrice(getTotalFee(studentForm))}`}
                     readOnly
@@ -4552,7 +4546,7 @@ function Students({
               )}
 
               <div className="form-group full-width">
-                <label>Notlar</label>
+                <label>{t('Notlar')}</label>
                 <textarea
                   name="notes"
                   value={studentForm.notes}
@@ -4569,15 +4563,15 @@ function Students({
             className="cancel-button"
             onClick={returnToStudentList}
           >
-            İptal
+            {tc('düğme', 'İptal')}
           </button>
           <LoadingButton
             type="submit"
             className="save-button"
             loading={isSavingStudent}
-            loadingText="Kaydediliyor..."
+            loadingText={t('Kaydediliyor...')}
           >
-            Öğrenciyi Kaydet
+            {t('Öğrenciyi Kaydet')}
           </LoadingButton>
         </div>
       </form>
@@ -4605,7 +4599,7 @@ function Students({
         <section className="page-card">
           <div>
             <div className="student-detail-title-row">
-              <span className="page-badge">Öğrenci Detay</span>
+              <span className="page-badge">{t('Öğrenci Detay')}</span>
               <span
                 className={`student-status-badge ${getStudentStatusClass(
                   selectedStudent
@@ -4615,7 +4609,7 @@ function Students({
               </span>
             </div>
             <h1>{selectedStudent.fullName}</h1>
-            <p>Öğrenci, paket, ödeme tarihi ve ders planı bilgileri.</p>
+            <p>{t('Öğrenci, paket, ödeme tarihi ve ders planı bilgileri.')}</p>
           </div>
           <div className="detail-actions student-detail-actions">
             <button
@@ -4623,7 +4617,7 @@ function Students({
               type="button"
               onClick={returnToStudentList}
             >
-              Geri Dön
+              {t('Geri Dön')}
             </button>
 
             {!isStudentAnonymized(selectedStudent) && (
@@ -4641,8 +4635,8 @@ function Students({
                 }
               >
                 {isStudentActive(selectedStudent)
-                  ? 'Pasife Al'
-                  : 'Yeniden Aktifleştir'}
+                  ? t('Pasife Al')
+                  : t('Yeniden Aktifleştir')}
               </button>
             )}
 
@@ -4658,7 +4652,7 @@ function Students({
                     )
                   }
                 >
-                  Hesabı Kapat
+                  {t('Hesabı Kapat')}
                 </button>
               )}
 
@@ -4675,8 +4669,8 @@ function Students({
                 }
               >
                 {changingStudentStatus
-                  ? 'İşleniyor...'
-                  : 'Öğrenciyi Sil'}
+                  ? t('İşleniyor...')
+                  : t('Öğrenciyi Sil')}
               </button>
             )}
 
@@ -4687,8 +4681,8 @@ function Students({
               disabled={isCreatingPdf}
             >
               {isCreatingPdf
-                ? 'PDF Hazırlanıyor...'
-                : 'PDF Oluştur'}
+                ? t('PDF Hazırlanıyor...')
+                : t('PDF Oluştur')}
             </button>
           </div>
         </section>
@@ -4713,16 +4707,14 @@ function Students({
                 <div>
                   <span>
                     {settlementModal.mode === 'passive'
-                      ? 'Pasife Al ve Hesabı Kapat'
-                      : 'Hesabı Kapat'}
+                      ? t('Pasife Al ve Hesabı Kapat')
+                      : t('Hesabı Kapat')}
                   </span>
                   <h2 id="settlement-modal-title">
                     {settlementModal.studentName}
                   </h2>
                   <p>
-                    Açık paketler sonlandırılır ve aylık ödeme takvimi durur.
-                    Yapılan derslerin ödenmemiş kısmı alacak olarak kalır,
-                    yapılmayan dersler borçtan ve hakedişten düşer.
+                    {t('Açık paketler sonlandırılır ve aylık ödeme takvimi durur. Yapılan derslerin ödenmemiş kısmı alacak olarak kalır, yapılmayan dersler borçtan ve hakedişten düşer.')}
                   </p>
                 </div>
 
@@ -4730,7 +4722,7 @@ function Students({
                   type="button"
                   className="payment-modal-close-button"
                   onClick={closeSettlementModal}
-                  aria-label="Pencereyi kapat"
+                  aria-label={t('Pencereyi kapat')}
                 >
                   ×
                 </button>
@@ -4739,7 +4731,7 @@ function Students({
               {settlementModal.mode === 'passive' && (
                 <div className="form-group">
                   <label>
-                    Pasife Alma Nedeni <RequiredStar />
+                    {t('Pasife Alma Nedeni')}{' '}<RequiredStar />
                   </label>
                   <input
                     value={settlementModal.reason}
@@ -4749,7 +4741,7 @@ function Students({
                         reason: event.target.value
                       }))
                     }
-                    placeholder="Örn. Öğrenci kursu bıraktı"
+                    placeholder={t('Örn. Öğrenci kursu bıraktı')}
                     autoFocus
                   />
                 </div>
@@ -4757,7 +4749,7 @@ function Students({
 
               {settlementModal.loading && (
                 <p className="settlement-modal-info">
-                  Paket bilgileri hesaplanıyor...
+                  {t('Paket bilgileri hesaplanıyor...')}
                 </p>
               )}
 
@@ -4771,7 +4763,7 @@ function Students({
                 !settlementModal.error &&
                 settlementModal.rows.length === 0 && (
                   <p className="settlement-modal-info">
-                    Öğrencinin açık paketi yok.
+                    {t('Öğrencinin açık paketi yok.')}
                   </p>
                 )}
 
@@ -4793,7 +4785,7 @@ function Students({
 
                     <div className="settlement-package-facts">
                       <div>
-                        <span>Yapılan ders</span>
+                        <span>{t('Yapılan ders')}</span>
                         <b>
                           {row.completedLessonCount}
                           {row.totalLessonCount > 0
@@ -4802,15 +4794,15 @@ function Students({
                         </b>
                       </div>
                       <div>
-                        <span>Ders başı ücret</span>
+                        <span>{t('Ders başı ücret')}</span>
                         <b>₺{formatPrice(row.unitPrice)}</b>
                       </div>
                       <div>
-                        <span>Şimdiye kadar ödenen</span>
+                        <span>{t('Şimdiye kadar ödenen')}</span>
                         <b>₺{formatPrice(row.paidAmount)}</b>
                       </div>
                       <div>
-                        <span>Önerilen toplam</span>
+                        <span>{t('Önerilen toplam')}</span>
                         <b>₺{formatPrice(row.suggestedAmount)}</b>
                       </div>
                     </div>
@@ -4818,7 +4810,7 @@ function Students({
                     <div className="payment-edit-modal-grid">
                       <div className="form-group">
                         <label>
-                          Alınması Gereken Toplam <RequiredStar />
+                          {t('Alınması Gereken Toplam')}{' '}<RequiredStar />
                         </label>
                         <input
                           type="number"
@@ -4836,7 +4828,7 @@ function Students({
                       </div>
 
                       <div className="form-group">
-                        <label>Not</label>
+                        <label>{t('Not')}</label>
                         <input
                           value={row.note}
                           onChange={(event) =>
@@ -4846,7 +4838,7 @@ function Students({
                               event.target.value
                             )
                           }
-                          placeholder="İsteğe bağlı"
+                          placeholder={t('İsteğe bağlı')}
                         />
                       </div>
                     </div>
@@ -4861,10 +4853,10 @@ function Students({
                       }`}
                     >
                       {balance > 0
-                        ? `Öğrenciden alınacak: ₺${formatPrice(balance)}`
+                        ? t('Öğrenciden alınacak: ₺{0}', formatPrice(balance))
                         : balance < 0
-                        ? `Öğrenciye iade edilecek: ₺${formatPrice(-balance)}`
-                        : 'Hesap kapalı, alacak veya iade yok.'}
+                        ? t('Öğrenciye iade edilecek: ₺{0}', formatPrice(-balance))
+                        : t('Hesap kapalı, alacak veya iade yok.')}
                     </p>
                   </div>
                 )
@@ -4877,7 +4869,7 @@ function Students({
                   onClick={closeSettlementModal}
                   disabled={settlementModal.saving}
                 >
-                  Vazgeç
+                  {t('Vazgeç')}
                 </button>
 
                 <button
@@ -4891,10 +4883,10 @@ function Students({
                   }
                 >
                   {settlementModal.saving
-                    ? 'Kaydediliyor...'
+                    ? t('Kaydediliyor...')
                     : settlementModal.mode === 'passive'
-                    ? 'Pasife Al'
-                    : 'Hesabı Kapat'}
+                    ? t('Pasife Al')
+                    : t('Hesabı Kapat')}
                 </button>
               </div>
             </div>
@@ -4910,21 +4902,21 @@ function Students({
             <div>
               <span>
                 {isStudentAnonymized(selectedStudent)
-                  ? 'Silinmiş Öğrenci Kaydı'
-                  : 'Pasif Öğrenci Kaydı'}
+                  ? t('Silinmiş Öğrenci Kaydı')
+                  : t('Pasif Öğrenci Kaydı')}
               </span>
 
               <strong>
                 {isStudentAnonymized(selectedStudent)
-                  ? 'Kişisel bilgiler silindi; geçmiş ders ve tahsilat kayıtları isimsiz olarak korunuyor.'
+                  ? t('Kişisel bilgiler silindi; geçmiş ders ve tahsilat kayıtları isimsiz olarak korunuyor.')
                   : selectedStudent.passiveReason ||
                     selectedStudent.archiveReason ||
-                    'Durum nedeni belirtilmedi.'}
+                    t('Durum nedeni belirtilmedi.')}
               </strong>
 
               {isStudentPassive(selectedStudent) && (
                 <small>
-                  Öğrenciyi yeniden aktifleştirebilir veya kalıcı olarak silebilirsiniz.
+                  {t('Öğrenciyi yeniden aktifleştirebilir veya kalıcı olarak silebilirsiniz.')}
                 </small>
               )}
             </div>
@@ -4932,7 +4924,7 @@ function Students({
             <div className="student-lifecycle-dates">
               {getPassiveDate(selectedStudent) && (
                 <small>
-                  Pasife alma: <b>{formatDate(
+                  {t('Pasife alma:')}{' '}<b>{formatDate(
                     getPassiveDate(selectedStudent)
                   )}</b>
                 </small>
@@ -4940,7 +4932,7 @@ function Students({
 
               {selectedStudent.anonymizedAt && (
                 <small>
-                  Silinme: <b>{formatDate(
+                  {t('Silinme:')}{' '}<b>{formatDate(
                     selectedStudent.anonymizedAt
                   )}</b>
                 </small>
@@ -4952,14 +4944,14 @@ function Students({
         <section className="detail-card">
           <div className="detail-section">
             <div className="section-title-row">
-              <h2>Öğrenci Bilgileri</h2>
+              <h2>{t('Öğrenci Bilgileri')}</h2>
               {renderSectionButtons('student')}
             </div>
 
             {editingSection === 'student' ? (
               <div className="form-grid">
                 <div className="form-group">
-                  <label>TC Kimlik No <RequiredStar /></label>
+                  <label>{t('TC Kimlik No')}{' '}<RequiredStar /></label>
                   <input
                     name="tcNo"
                     value={editForm.tcNo}
@@ -4970,7 +4962,7 @@ function Students({
                   />
                 </div>
                 <div className="form-group">
-                  <label>Ad Soyad <RequiredStar /></label>
+                  <label>{t('Ad Soyad')}{' '}<RequiredStar /></label>
                   <input
                     name="fullName"
                     value={editForm.fullName}
@@ -4979,7 +4971,7 @@ function Students({
                   />
                 </div>
                 <div className="form-group">
-                  <label>Kayıt Tarihi <RequiredStar /></label>
+                  <label>{t('Kayıt Tarihi')}{' '}<RequiredStar /></label>
                   <input
                     type="date"
                     name="registerDate"
@@ -4989,12 +4981,12 @@ function Students({
                   />
                 </div>
                 <div className="form-group">
-                  <label>Cep Telefonu <RequiredStar /></label>
+                  <label>{t('Cep Telefonu')}{' '}<RequiredStar /></label>
                   <input
                     type="tel"
                     inputMode="numeric"
                     maxLength={PHONE_INPUT_MAX_LENGTH}
-                    placeholder="05xx xxx xx xx"
+                    placeholder={t('05xx xxx xx xx')}
                     name="phone"
                     value={editForm.phone}
                     onChange={handleEditChange}
@@ -5002,7 +4994,7 @@ function Students({
                   />
                 </div>
                 <div className="form-group">
-                  <label>E-posta</label>
+                  <label>{t('E-posta')}</label>
                   <input
                     type="email"
                     name="email"
@@ -5012,7 +5004,7 @@ function Students({
                   />
                 </div>
                 <div className="form-group full-width">
-                  <label>Adres</label>
+                  <label>{t('Adres')}</label>
                   <textarea
                     name="address"
                     value={editForm.address}
@@ -5022,173 +5014,161 @@ function Students({
               </div>
             ) : (
               <div className="detail-grid">
-                <p><strong>TC Kimlik No:</strong> {selectedStudent.tcNo || '-'}</p>
-                <p><strong>Ad Soyad:</strong> {selectedStudent.fullName || '-'}</p>
-                <p><strong>Kayıt Tarihi:</strong> {formatDate(selectedStudent.registerDate)}</p>
-                <p><strong>Cep Telefonu:</strong> {selectedStudent.phone || '-'}</p>
-                <p><strong>E-posta:</strong> {selectedStudent.email || '-'}</p>
-                <p className="full-width"><strong>Adres:</strong> {selectedStudent.address || '-'}</p>
+                <p><strong>{t('TC Kimlik No:')}</strong> {selectedStudent.tcNo || '-'}</p>
+                <p><strong>{t('Ad Soyad:')}</strong> {selectedStudent.fullName || '-'}</p>
+                <p><strong>{t('Kayıt Tarihi:')}</strong> {formatDate(selectedStudent.registerDate)}</p>
+                <p><strong>{t('Cep Telefonu:')}</strong> {selectedStudent.phone || '-'}</p>
+                <p><strong>{t('E-posta:')}</strong> {selectedStudent.email || '-'}</p>
+                <p className="full-width"><strong>{t('Adres:')}</strong> {selectedStudent.address || '-'}</p>
               </div>
             )}
           </div>
 
           <div className="detail-section">
             <div className="section-title-row">
-              <h2>Veli Bilgileri</h2>
+              <h2>{t('Veli Bilgileri')}</h2>
               {renderSectionButtons('parent')}
             </div>
 
                         {editingSection === 'parent' ? (
               <div className="form-grid">
                 <div className="form-group full-width">
-                  <h3>1. Veli</h3>
+                  <h3>{t('1. Veli')}</h3>
                 </div>
                 <div className="form-group">
-                  <label>Ad Soyad</label>
-                  autoComplete="off"
+                  <label>{t('Ad Soyad')}</label>
                   <input name="guardian1Name" value={editForm.guardian1Name || ''} onChange={handleEditChange} />
                 </div>
                 <div className="form-group">
-                  <label>Yakınlık Derecesi</label>
+                  <label>{t('Yakınlık Derecesi')}</label>
                   <select name="guardian1Relationship" value={editForm.guardian1Relationship || ''} onChange={handleEditChange}>
-                  <option value="">Seçiniz</option>
-                  <option value="Anne">Anne</option>
-                  <option value="Baba">Baba</option>
-                  <option value="Dede">Dede</option>
-                  <option value="Nine">Nine</option>
-                  <option value="Teyze">Teyze</option>
-                  <option value="Dayı">Dayı</option>
-                  <option value="Hala">Hala</option>
-                  <option value="Amca">Amca</option>
-                  <option value="Abla">Abla</option>
-                  <option value="Ağabey">Ağabey</option>
-                  <option value="Vasi">Vasi</option>
-                  <option value="Diğer">Diğer</option>
+                  <option value="">{t('Seçiniz')}</option>
+                  <option value="Anne">{t('Anne')}</option>
+                  <option value="Baba">{t('Baba')}</option>
+                  <option value="Dede">{t('Dede')}</option>
+                  <option value="Nine">{t('Nine')}</option>
+                  <option value="Teyze">{t('Teyze')}</option>
+                  <option value="Dayı">{t('Dayı')}</option>
+                  <option value="Hala">{t('Hala')}</option>
+                  <option value="Amca">{t('Amca')}</option>
+                  <option value="Abla">{t('Abla')}</option>
+                  <option value="Ağabey">{t('Ağabey')}</option>
+                  <option value="Vasi">{t('Vasi')}</option>
+                  <option value="Diğer">{t('Diğer')}</option>
                   </select>
                 </div>
                 <div className="form-group">
-                  <label>Telefon</label>
-                  autoComplete="off"
-                  <input type="tel" inputMode="numeric" maxLength={PHONE_INPUT_MAX_LENGTH} placeholder="05xx xxx xx xx" name="guardian1Phone" value={editForm.guardian1Phone || ''} onChange={handleEditChange} />
+                  <label>{t('Telefon')}</label>
+                  <input type="tel" inputMode="numeric" maxLength={PHONE_INPUT_MAX_LENGTH} placeholder={t('05xx xxx xx xx')} name="guardian1Phone" value={editForm.guardian1Phone || ''} onChange={handleEditChange} />
                 </div>
                 <div className="form-group">
-                  <label>E-posta</label>
-                  autoComplete="off"
+                  <label>{t('E-posta')}</label>
                   <input type="email" name="guardian1Email" value={editForm.guardian1Email || ''} onChange={handleEditChange} />
                 </div>
                 <div className="form-group full-width">
                   <label className="checkbox-label">
-                    autoComplete="off"
                     <input type="checkbox" name="guardian1SameAddress" checked={editForm.guardian1SameAddress === true} onChange={handleEditChange} />
-                    Öğrenciyle aynı adreste yaşıyor
+                    {t('Öğrenciyle aynı adreste yaşıyor')}
                   </label>
                 </div>
                 {!editForm.guardian1SameAddress && (
                   <div className="form-group full-width">
-                    <label>Veli Adresi</label>
+                    <label>{t('Veli Adresi')}</label>
                     <textarea name="guardian1Address" value={editForm.guardian1Address || ''} onChange={handleEditChange} />
                   </div>
                 )}
                 <div className="form-group">
                   <label className="checkbox-label">
-                    autoComplete="off"
                     <input type="checkbox" name="guardian1IsPrimary" checked={editForm.guardian1IsPrimary === true} onChange={handleEditChange} />
-                    Birincil iletişim kişisi
+                    {t('Birincil iletişim kişisi')}
                   </label>
                 </div>
                 <div className="form-group">
-                  <label>Not</label>
-                  autoComplete="off"
+                  <label>{t('Not')}</label>
                   <input name="guardian1Notes" value={editForm.guardian1Notes || ''} onChange={handleEditChange} />
                 </div>
 
                 <div className="form-group full-width">
-                  <h3>2. Veli <small>(İsteğe bağlı)</small></h3>
+                  <h3>{t('2. Veli')}{' '}<small>{t('(İsteğe bağlı)')}</small></h3>
                 </div>
                 <div className="form-group">
-                  <label>Ad Soyad</label>
-                  autoComplete="off"
+                  <label>{t('Ad Soyad')}</label>
                   <input name="guardian2Name" value={editForm.guardian2Name || ''} onChange={handleEditChange} />
                 </div>
                 <div className="form-group">
-                  <label>Yakınlık Derecesi</label>
+                  <label>{t('Yakınlık Derecesi')}</label>
                   <select name="guardian2Relationship" value={editForm.guardian2Relationship || ''} onChange={handleEditChange}>
-                  <option value="">Seçiniz</option>
-                  <option value="Anne">Anne</option>
-                  <option value="Baba">Baba</option>
-                  <option value="Dede">Dede</option>
-                  <option value="Nine">Nine</option>
-                  <option value="Teyze">Teyze</option>
-                  <option value="Dayı">Dayı</option>
-                  <option value="Hala">Hala</option>
-                  <option value="Amca">Amca</option>
-                  <option value="Abla">Abla</option>
-                  <option value="Ağabey">Ağabey</option>
-                  <option value="Vasi">Vasi</option>
-                  <option value="Diğer">Diğer</option>
+                  <option value="">{t('Seçiniz')}</option>
+                  <option value="Anne">{t('Anne')}</option>
+                  <option value="Baba">{t('Baba')}</option>
+                  <option value="Dede">{t('Dede')}</option>
+                  <option value="Nine">{t('Nine')}</option>
+                  <option value="Teyze">{t('Teyze')}</option>
+                  <option value="Dayı">{t('Dayı')}</option>
+                  <option value="Hala">{t('Hala')}</option>
+                  <option value="Amca">{t('Amca')}</option>
+                  <option value="Abla">{t('Abla')}</option>
+                  <option value="Ağabey">{t('Ağabey')}</option>
+                  <option value="Vasi">{t('Vasi')}</option>
+                  <option value="Diğer">{t('Diğer')}</option>
                   </select>
                 </div>
                 <div className="form-group">
-                  <label>Telefon</label>
-                  autoComplete="off"
-                  <input type="tel" inputMode="numeric" maxLength={PHONE_INPUT_MAX_LENGTH} placeholder="05xx xxx xx xx" name="guardian2Phone" value={editForm.guardian2Phone || ''} onChange={handleEditChange} />
+                  <label>{t('Telefon')}</label>
+                  <input type="tel" inputMode="numeric" maxLength={PHONE_INPUT_MAX_LENGTH} placeholder={t('05xx xxx xx xx')} name="guardian2Phone" value={editForm.guardian2Phone || ''} onChange={handleEditChange} />
                 </div>
                 <div className="form-group">
-                  <label>E-posta</label>
-                  autoComplete="off"
+                  <label>{t('E-posta')}</label>
                   <input type="email" name="guardian2Email" value={editForm.guardian2Email || ''} onChange={handleEditChange} />
                 </div>
                 <div className="form-group full-width">
                   <label className="checkbox-label">
-                    autoComplete="off"
                     <input type="checkbox" name="guardian2SameAddress" checked={editForm.guardian2SameAddress === true} onChange={handleEditChange} />
-                    Öğrenciyle aynı adreste yaşıyor
+                    {t('Öğrenciyle aynı adreste yaşıyor')}
                   </label>
                 </div>
                 {!editForm.guardian2SameAddress && (
                   <div className="form-group full-width">
-                    <label>Veli Adresi</label>
+                    <label>{t('Veli Adresi')}</label>
                     <textarea name="guardian2Address" value={editForm.guardian2Address || ''} onChange={handleEditChange} />
                   </div>
                 )}
                 <div className="form-group">
                   <label className="checkbox-label">
-                    autoComplete="off"
                     <input type="checkbox" name="guardian2IsPrimary" checked={editForm.guardian2IsPrimary === true} onChange={handleEditChange} />
-                    Birincil iletişim kişisi
+                    {t('Birincil iletişim kişisi')}
                   </label>
                 </div>
                 <div className="form-group">
-                  <label>Not</label>
-                  autoComplete="off"
+                  <label>{t('Not')}</label>
                   <input name="guardian2Notes" value={editForm.guardian2Notes || ''} onChange={handleEditChange} />
                 </div>
               </div>
             ) : (
               <div className="detail-grid">
-                <p><strong>1. Veli:</strong> {selectedStudent.guardian1Name || '-'}</p>
-                <p><strong>Yakınlık:</strong> {selectedStudent.guardian1Relationship || '-'}</p>
-                <p><strong>Telefon:</strong> {selectedStudent.guardian1Phone || '-'}</p>
-                <p><strong>E-posta:</strong> {selectedStudent.guardian1Email || '-'}</p>
-                <p className="full-width"><strong>Adres:</strong> {selectedStudent.guardian1SameAddress ? selectedStudent.address || '-' : selectedStudent.guardian1Address || '-'}</p>
-                <p><strong>Birincil İletişim:</strong> {selectedStudent.guardian1IsPrimary ? 'Evet' : 'Hayır'}</p>
-                <p><strong>Not:</strong> {selectedStudent.guardian1Notes || '-'}</p>
+                <p><strong>{t('1. Veli:')}</strong> {selectedStudent.guardian1Name || '-'}</p>
+                <p><strong>{t('Yakınlık:')}</strong> {selectedStudent.guardian1Relationship || '-'}</p>
+                <p><strong>{t('Telefon:')}</strong> {selectedStudent.guardian1Phone || '-'}</p>
+                <p><strong>{t('E-posta:')}</strong> {selectedStudent.guardian1Email || '-'}</p>
+                <p className="full-width"><strong>{t('Adres:')}</strong> {selectedStudent.guardian1SameAddress ? selectedStudent.address || '-' : selectedStudent.guardian1Address || '-'}</p>
+                <p><strong>{t('Birincil İletişim:')}</strong> {selectedStudent.guardian1IsPrimary ? t('Evet') : t('Hayır')}</p>
+                <p><strong>{t('Not:')}</strong> {selectedStudent.guardian1Notes || '-'}</p>
 
-                <p className="full-width"><strong>2. Veli</strong></p>
-                <p><strong>Ad Soyad:</strong> {selectedStudent.guardian2Name || '-'}</p>
-                <p><strong>Yakınlık:</strong> {selectedStudent.guardian2Relationship || '-'}</p>
-                <p><strong>Telefon:</strong> {selectedStudent.guardian2Phone || '-'}</p>
-                <p><strong>E-posta:</strong> {selectedStudent.guardian2Email || '-'}</p>
-                <p className="full-width"><strong>Adres:</strong> {selectedStudent.guardian2SameAddress ? selectedStudent.address || '-' : selectedStudent.guardian2Address || '-'}</p>
-                <p><strong>Birincil İletişim:</strong> {selectedStudent.guardian2IsPrimary ? 'Evet' : 'Hayır'}</p>
-                <p><strong>Not:</strong> {selectedStudent.guardian2Notes || '-'}</p>
+                <p className="full-width"><strong>{t('2. Veli')}</strong></p>
+                <p><strong>{t('Ad Soyad:')}</strong> {selectedStudent.guardian2Name || '-'}</p>
+                <p><strong>{t('Yakınlık:')}</strong> {selectedStudent.guardian2Relationship || '-'}</p>
+                <p><strong>{t('Telefon:')}</strong> {selectedStudent.guardian2Phone || '-'}</p>
+                <p><strong>{t('E-posta:')}</strong> {selectedStudent.guardian2Email || '-'}</p>
+                <p className="full-width"><strong>{t('Adres:')}</strong> {selectedStudent.guardian2SameAddress ? selectedStudent.address || '-' : selectedStudent.guardian2Address || '-'}</p>
+                <p><strong>{t('Birincil İletişim:')}</strong> {selectedStudent.guardian2IsPrimary ? t('Evet') : t('Hayır')}</p>
+                <p><strong>{t('Not:')}</strong> {selectedStudent.guardian2Notes || '-'}</p>
               </div>
             )}
           </div>
 
           <div className="detail-section">
             <div className="section-title-row">
-              <h2>Paket ve Ödeme Bilgileri</h2>
+              <h2>{t('Paket ve Ödeme Bilgileri')}</h2>
               {renderSectionButtons('education')}
             </div>
 
@@ -5207,7 +5187,7 @@ function Students({
                         )
                       }
                     >
-                      + Paket Ekle
+                      {t('+ Paket Ekle')}
                     </button>
                   </div>
                 )}
@@ -5239,15 +5219,14 @@ function Students({
                   <div className="package-list-block">
                     <div className="package-list-heading">
                       <div>
-                        <h3>Kayıtlı Paketler ve Ödeme Tarihleri</h3>
+                        <h3>{t('Kayıtlı Paketler ve Ödeme Tarihleri')}</h3>
                         <p>
-                          Düzenlemek istediğiniz paketi seçebilir,
-                          sonlandırabilir veya yeniden aktifleştirebilirsiniz.
+                          {t('Düzenlemek istediğiniz paketi seçebilir, sonlandırabilir veya yeniden aktifleştirebilirsiniz.')}
                         </p>
                       </div>
 
                       <span className="package-count-badge">
-                        {normalizeStudentPackages(editForm).length} paket
+                        {t('{0} paket', normalizeStudentPackages(editForm).length)}
                       </span>
                     </div>
 
@@ -5276,7 +5255,7 @@ function Students({
 
                 <div className="form-grid package-bottom-grid">
                   <div className="form-group full-width">
-                    <label>Notlar</label>
+                    <label>{t('Notlar')}</label>
                     <textarea
                       name="notes"
                       value={editForm.notes}
@@ -5295,8 +5274,8 @@ function Students({
                   }
                 )}
                 <div className="detail-grid" style={{ marginTop: '18px' }}>
-                  <p><strong>Aylık Toplam Ücret:</strong> ₺{formatPrice(getTotalFee(selectedStudent))}</p>
-                  <p><strong>Notlar:</strong> {selectedStudent.notes || '-'}</p>
+                  <p><strong>{t('Aylık Toplam Ücret:')}</strong> ₺{formatPrice(getTotalFee(selectedStudent))}</p>
+                  <p><strong>{t('Notlar:')}</strong> {selectedStudent.notes || '-'}</p>
                 </div>
               </>
             )}
@@ -5304,7 +5283,7 @@ function Students({
 
           <div className="detail-section">
             <div className="lesson-plan-header">
-              <h2>Ders Planları</h2>
+              <h2>{t('Ders Planları')}</h2>
             </div>
 
             {studentLessons.length ? (
@@ -5312,18 +5291,18 @@ function Students({
                 <table className="lesson-table">
                   <thead>
                     <tr>
-                      <th>Gün</th>
-                      <th>Saat</th>
-                      <th>Paket</th>
-                      <th>Ders</th>
-                      <th>Öğretmen</th>
-                      <th>Süre</th>
+                      <th>{t('Gün')}</th>
+                      <th>{t('Saat')}</th>
+                      <th>{t('Paket')}</th>
+                      <th>{t('Ders')}</th>
+                      <th>{t('Öğretmen')}</th>
+                      <th>{t('Süre')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {studentLessons.map((plan) => (
                       <tr key={plan.id}>
-                        <td>{plan.day}</td>
+                        <td>{t(plan.day)}</td>
                         <td>{plan.time}</td>
                         <td>{plan.packageName || '-'}</td>
                         <td>{plan.instrument || '-'}</td>
@@ -5336,7 +5315,7 @@ function Students({
               </div>
             ) : (
               <div className="empty-detail-box">
-                Bu öğrenci için henüz ders planı eklenmedi.
+                {t('Bu öğrenci için henüz ders planı eklenmedi.')}
               </div>
             )}
           </div>
@@ -5349,9 +5328,9 @@ function Students({
     <div className="dashboard-shell">
       <section className="page-card">
         <div>
-          <span className="page-badge">Öğrenci Yönetimi</span>
-          <h1>Öğrenciler</h1>
-          <p>Öğrenci kayıtlarını, paketlerini ve ödeme tarihlerini yönetin.</p>
+          <span className="page-badge">{t('Öğrenci Yönetimi')}</span>
+          <h1>{t('Öğrenciler')}</h1>
+          <p>{t('Öğrenci kayıtlarını, paketlerini ve ödeme tarihlerini yönetin.')}</p>
         </div>
         <div className="student-actions">
           <button
@@ -5359,14 +5338,14 @@ function Students({
             type="button"
             onClick={exportStudentsToExcel}
           >
-            Aktif Öğrenci Listesi
+            {t('Aktif Öğrenci Listesi')}
           </button>
           <button
             className="primary-button"
             type="button"
             onClick={openNewStudentForm}
           >
-            + Yeni Öğrenci Ekle
+            {t('+ Yeni Öğrenci Ekle')}
           </button>
         </div>
       </section>
@@ -5374,18 +5353,18 @@ function Students({
       <section className="student-table-card">
         <div className="table-head student-list-header">
           <div>
-            <h2>Öğrenci Listesi</h2>
-            <p>Kayıtlı öğrenciler ve temel bilgileri</p>
+            <h2>{t('Öğrenci Listesi')}</h2>
+            <p>{t('Kayıtlı öğrenciler ve temel bilgileri')}</p>
           </div>
           <button className="lesson-count" type="button">
             {studentListLoading
-              ? '— öğrenci'
-              : `${studentListTotal} öğrenci`}
+              ? t('— öğrenci')
+              : t('{0} öğrenci', studentListTotal)}
           </button>
         </div>
 
         <div className="student-status-toolbar">
-          <div className="student-status-filters" role="group" aria-label="Öğrenci durum filtresi">
+          <div className="student-status-filters" role="group" aria-label={t('Öğrenci durum filtresi')}>
             <button
               type="button"
               className={`student-filter-button ${
@@ -5393,7 +5372,7 @@ function Students({
               }`}
               onClick={() => changeStudentStatusFilter('active')}
             >
-              Aktif
+              {t('Aktif')}
               <span>
                 {studentListLoading
                   ? '—'
@@ -5408,7 +5387,7 @@ function Students({
               }`}
               onClick={() => changeStudentStatusFilter('passive')}
             >
-              Pasif
+              {t('Pasif')}
               <span>
                 {studentListLoading
                   ? '—'
@@ -5423,7 +5402,7 @@ function Students({
               }`}
               onClick={() => changeStudentStatusFilter('all')}
             >
-              Tümü
+              {t('Tümü')}
               <span>
                 {studentListLoading
                   ? '—'
@@ -5433,7 +5412,7 @@ function Students({
           </div>
 
           <p>
-            Öğrenciyi silmek için önce pasife alın; pasif öğrencinin detay sayfasından silebilirsiniz. Geçmiş tahsilat ve dersler raporlarda isimsiz olarak korunur.
+            {t('Öğrenciyi silmek için önce pasife alın; pasif öğrencinin detay sayfasından silebilirsiniz. Geçmiş tahsilat ve dersler raporlarda isimsiz olarak korunur.')}
           </p>
         </div>
 
@@ -5441,7 +5420,7 @@ function Students({
           <div className="student-list-query-grid">
             <div className="form-group">
               <label>
-                Öğrenci Ara
+                {t('Öğrenci Ara')}
               </label>
               <input
                 value={
@@ -5453,13 +5432,13 @@ function Students({
                   )
                   setStudentListPage(1)
                 }}
-                placeholder="Ad, TC, telefon veya e-posta"
+                placeholder={t('Ad, TC, telefon veya e-posta')}
               autoComplete="off"
               />
             </div>
 
             <div className="form-group">
-              <label>Paket</label>
+              <label>{t('Paket')}</label>
               <select
                 value={
                   studentListPackageId
@@ -5472,7 +5451,7 @@ function Students({
                 }}
               >
                 <option value="">
-                  Tüm paketler
+                  {t('Tüm paketler')}
                 </option>
                 {packages.map(
                   (packageItem) => (
@@ -5488,7 +5467,7 @@ function Students({
             </div>
 
             <div className="form-group">
-              <label>Öğretmen</label>
+              <label>{t('Öğretmen')}</label>
               <select
                 value={
                   studentListTeacherId
@@ -5501,7 +5480,7 @@ function Students({
                 }}
               >
                 <option value="">
-                  Tüm öğretmenler
+                  {t('Tüm öğretmenler')}
                 </option>
                 {teachers.map(
                   (teacher) => (
@@ -5519,7 +5498,7 @@ function Students({
             </div>
 
             <div className="form-group">
-              <label>Sırala</label>
+              <label>{t('Sırala')}</label>
               <select
                 value={studentListSort}
                 onChange={(event) => {
@@ -5530,22 +5509,22 @@ function Students({
                 }}
               >
                 <option value="newest">
-                  En yeni kayıt
+                  {t('En yeni kayıt')}
                 </option>
                 <option value="oldest">
-                  En eski kayıt
+                  {t('En eski kayıt')}
                 </option>
                 <option value="nameAsc">
-                  Ad Soyad A-Z
+                  {t('Ad Soyad A-Z')}
                 </option>
                 <option value="nameDesc">
-                  Ad Soyad Z-A
+                  {t('Ad Soyad Z-A')}
                 </option>
                 <option value="paymentAsc">
-                  Ödeme tarihi yakın
+                  {t('Ödeme tarihi yakın')}
                 </option>
                 <option value="paymentDesc">
-                  Ödeme tarihi uzak
+                  {t('Ödeme tarihi uzak')}
                 </option>
               </select>
             </div>
@@ -5554,7 +5533,7 @@ function Students({
           <div className="student-list-query-actions">
             <div className="student-page-size-box">
               <label>
-                Sayfa başına
+                {t('Sayfa başına')}
               </label>
               <select
                 value={
@@ -5582,7 +5561,7 @@ function Students({
                 clearStudentListFilters
               }
             >
-              Filtreleri Temizle
+              {t('Filtreleri Temizle')}
             </button>
           </div>
         </div>
@@ -5591,22 +5570,22 @@ function Students({
           <table className="lesson-table">
             <thead>
               <tr>
-                <th>TC Kimlik No</th>
-                <th>Ad Soyad</th>
-                <th>Kurslar</th>
-                <th>Öğretmenler</th>
-                <th>Aylık Ücret</th>
-                <th>Sonraki Ödeme</th>
-                <th>Telefon</th>
-                <th>Durum</th>
-                <th>İşlem</th>
+                <th>{t('TC Kimlik No')}</th>
+                <th>{t('Ad Soyad')}</th>
+                <th>{t('Kurslar')}</th>
+                <th>{t('Öğretmenler')}</th>
+                <th>{t('Aylık Ücret')}</th>
+                <th>{t('Sonraki Ödeme')}</th>
+                <th>{t('Telefon')}</th>
+                <th>{t('Durum')}</th>
+                <th>{t('İşlem')}</th>
               </tr>
             </thead>
             <tbody>
               {studentListLoading ? (
                 <tr>
                   <td colSpan="9" className="empty-table">
-                    Öğrenci listesi yükleniyor...
+                    {t('Öğrenci listesi yükleniyor...')}
                   </td>
                 </tr>
               ) : studentListError ? (
@@ -5640,7 +5619,7 @@ function Students({
                         type="button"
                         onClick={() => showStudentDetail(student)}
                       >
-                        Detay
+                        {t('Detay')}
                       </button>
                     </td>
                   </tr>
@@ -5648,7 +5627,7 @@ function Students({
               ) : (
                 <tr>
                   <td colSpan="9" className="empty-table">
-                    Kayıtlı öğrenci bulunmamaktadır.
+                    {t('Kayıtlı öğrenci bulunmamaktadır.')}
                   </td>
                 </tr>
               )}
@@ -5659,10 +5638,10 @@ function Students({
         <div className="student-list-pagination">
           <div className="student-list-pagination-summary">
             {studentListLoading
-              ? 'Öğrenci listesi yükleniyor...'
+              ? t('Öğrenci listesi yükleniyor...')
               : studentListTotal === 0
-                ? 'Gösterilecek kayıt yok'
-                : `${studentListFirstRecord}–${studentListLastRecord} / ${studentListTotal} öğrenci`}
+                ? t('Gösterilecek kayıt yok')
+                : t('{0}–{1} / {2} öğrenci', studentListFirstRecord, studentListLastRecord, studentListTotal)}
           </div>
 
           <div className="student-list-pagination-controls">
@@ -5683,7 +5662,7 @@ function Students({
                 studentListLoading
               }
             >
-              Önceki
+              {t('Önceki')}
             </button>
 
             {studentListPageItems.map(
@@ -5738,7 +5717,7 @@ function Students({
                 studentListTotal === 0
               }
             >
-              Sonraki
+              {t('Sonraki')}
             </button>
           </div>
         </div>

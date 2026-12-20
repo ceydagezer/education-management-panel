@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { t } from '../i18n'
 
 const PHOTO_BUCKET = 'teacher-photos'
 const CV_BUCKET = 'teacher-cvs'
@@ -121,7 +122,7 @@ function normalizeDateKey(
     )
   ) {
     throw new Error(
-      `${label} geçerli değildir.`
+      t('{0} geçerli değildir.', label)
     )
   }
 
@@ -136,7 +137,7 @@ function normalizeDateKey(
       .slice(0, 10) !== dateKey
   ) {
     throw new Error(
-      `${label} geçerli değildir.`
+      t('{0} geçerli değildir.', label)
     )
   }
 
@@ -459,7 +460,7 @@ function validateTeacherFile(
     )
   ) {
     throw new Error(
-      `${label} dosya türü desteklenmiyor.`
+      t('{0} dosya türü desteklenmiyor.', label)
     )
   }
 
@@ -470,7 +471,7 @@ function validateTeacherFile(
     file.size <= 0
   ) {
     throw new Error(
-      `${label} dosyası geçerli değildir.`
+      t('{0} dosyası geçerli değildir.', label)
     )
   }
 
@@ -482,7 +483,7 @@ function validateTeacherFile(
       )
 
     throw new Error(
-      `${label} en fazla ${maxSizeMb} MB olabilir.`
+      t('{0} en fazla {1} MB olabilir.', label, maxSizeMb)
     )
   }
 }
@@ -503,7 +504,7 @@ function normalizeTeacherForm(form) {
   const birthDate =
     normalizeDateKey(
       form.birthDate,
-      'Doğum tarihi',
+      t('Doğum tarihi'),
       {
         required: true
       }
@@ -541,25 +542,25 @@ function normalizeTeacherForm(form) {
 
   if (!fullName) {
     throw new Error(
-      'Ad soyad zorunludur.'
+      t('Ad soyad zorunludur.')
     )
   }
 
   if (!phone) {
     throw new Error(
-      'Telefon zorunludur.'
+      t('Telefon zorunludur.')
     )
   }
 
   if (!email) {
     throw new Error(
-      'E-posta zorunludur.'
+      t('E-posta zorunludur.')
     )
   }
 
   if (!gender) {
     throw new Error(
-      'Cinsiyet zorunludur.'
+      t('Cinsiyet zorunludur.')
     )
   }
 
@@ -567,7 +568,7 @@ function normalizeTeacherForm(form) {
     specialtyIds.length === 0
   ) {
     throw new Error(
-      'En az bir uzmanlık seçiniz.'
+      t('En az bir uzmanlık seçiniz.')
     )
   }
 
@@ -579,7 +580,7 @@ function normalizeTeacherForm(form) {
     commissionRate > 100
   ) {
     throw new Error(
-      'Hakediş yüzdesi 0 ile 100 arasında olmalıdır.'
+      t('Hakediş yüzdesi 0 ile 100 arasında olmalıdır.')
     )
   }
 
@@ -591,14 +592,14 @@ function normalizeTeacherForm(form) {
     paymentDay > 31
   ) {
     throw new Error(
-      'Aylık ödeme gününü seçiniz.'
+      t('Aylık ödeme gününü seçiniz.')
     )
   }
 
   validateTeacherFile(
     form.photoFile,
     {
-      label: 'Fotoğraf',
+      label: t('Fotoğraf'),
       allowedTypes:
         ALLOWED_PHOTO_TYPES,
       maxSize:
@@ -686,7 +687,7 @@ async function uploadTeacherFile({
 
   if (!cleanTeacherId) {
     throw new Error(
-      'Öğretmen kimliği bulunamadı.'
+      t('Öğretmen kimliği bulunamadı.')
     )
   }
 
@@ -715,7 +716,7 @@ async function uploadTeacherFile({
     throw new Error(
       getTeacherErrorMessage(
         error,
-        'Dosya yüklenemedi.'
+        t('Dosya yüklenemedi.')
       )
     )
   }
@@ -763,7 +764,7 @@ async function getTeacherById(
 
   if (!cleanTeacherId) {
     throw new Error(
-      'Öğretmen kimliği bulunamadı.'
+      t('Öğretmen kimliği bulunamadı.')
     )
   }
 
@@ -780,7 +781,7 @@ async function getTeacherById(
     throw new Error(
       getTeacherErrorMessage(
         error,
-        'Öğretmen kaydı şu anda alınamadı.'
+        t('Öğretmen kaydı şu anda alınamadı.')
       )
     )
   }
@@ -821,7 +822,7 @@ export async function getTeachers() {
     throw new Error(
       getTeacherErrorMessage(
         error,
-        'Öğretmenler şu anda alınamadı.'
+        t('Öğretmenler şu anda alınamadı.')
       )
     )
   }
@@ -848,7 +849,7 @@ export async function deleteTeacher(
 
   if (!cleanTeacherId) {
     throw new Error(
-      'Öğretmen kimliği bulunamadı.'
+      t('Öğretmen kimliği bulunamadı.')
     )
   }
 
@@ -868,14 +869,14 @@ export async function deleteTeacher(
 
     if (error.code === 'PGRST202' || error.code === '42883') {
       throw new Error(
-        'Öğretmen silme özelliği için veritabanı güncellemesi (20261009_teacher_safe_delete.sql) henüz çalıştırılmamış.'
+        t('Öğretmen silme özelliği için veritabanı güncellemesi (20261009_teacher_safe_delete.sql) henüz çalıştırılmamış.')
       )
     }
 
     throw new Error(
       getTeacherErrorMessage(
         error,
-        `Öğretmen silinemedi: ${error.message}`
+        t('Öğretmen silinemedi: {0}', error.message)
       )
     )
   }
@@ -959,7 +960,7 @@ async function insertTeacherSpecialties(
     throw new Error(
       getTeacherErrorMessage(
         error,
-        'Öğretmen uzmanlıkları kaydedilemedi.'
+        t('Öğretmen uzmanlıkları kaydedilemedi.')
       )
     )
   }
@@ -975,7 +976,7 @@ async function replaceTeacherSpecialties(
 
   if (!cleanTeacherId) {
     throw new Error(
-      'Öğretmen kimliği bulunamadı.'
+      t('Öğretmen kimliği bulunamadı.')
     )
   }
 
@@ -1005,7 +1006,7 @@ async function replaceTeacherSpecialties(
     throw new Error(
       getTeacherErrorMessage(
         deleteError,
-        'Öğretmen uzmanlıkları güncellenemedi.'
+        t('Öğretmen uzmanlıkları güncellenemedi.')
       )
     )
   }
@@ -1037,7 +1038,7 @@ async function replaceTeacherSpecialties(
     throw new Error(
       getTeacherErrorMessage(
         insertError,
-        'Öğretmen uzmanlıkları kaydedilemedi.'
+        t('Öğretmen uzmanlıkları kaydedilemedi.')
       )
     )
   }
@@ -1067,7 +1068,7 @@ export async function createTeacher(
     throw new Error(
       getTeacherErrorMessage(
         error,
-        'Öğretmen eklenemedi.'
+        t('Öğretmen eklenemedi.')
       )
     )
   }
@@ -1149,7 +1150,7 @@ export async function createTeacher(
         throw new Error(
           getTeacherErrorMessage(
             filePathError,
-            'Dosya bilgileri kaydedilemedi.'
+            t('Dosya bilgileri kaydedilemedi.')
           )
         )
       }
@@ -1211,7 +1212,7 @@ export async function updateTeacher(
 
   if (!cleanTeacherId) {
     throw new Error(
-      'Öğretmen kimliği bulunamadı.'
+      t('Öğretmen kimliği bulunamadı.')
     )
   }
 
@@ -1310,7 +1311,7 @@ export async function updateTeacher(
       throw new Error(
         getTeacherErrorMessage(
           error,
-          'Öğretmen güncellenemedi.'
+          t('Öğretmen güncellenemedi.')
         )
       )
     }
@@ -1382,7 +1383,7 @@ export async function setTeacherPassive(
   const cleanPassiveDate =
     normalizeDateKey(
       passiveDate,
-      'Pasife alma tarihi',
+      t('Pasife alma tarihi'),
       {
         required: true
       }
@@ -1390,13 +1391,13 @@ export async function setTeacherPassive(
 
   if (!cleanTeacherId) {
     throw new Error(
-      'Öğretmen kimliği bulunamadı.'
+      t('Öğretmen kimliği bulunamadı.')
     )
   }
 
   if (!cleanReason) {
     throw new Error(
-      'Pasife alma nedeni zorunludur.'
+      t('Pasife alma nedeni zorunludur.')
     )
   }
 
@@ -1424,7 +1425,7 @@ export async function setTeacherPassive(
     throw new Error(
       getTeacherErrorMessage(
         error,
-        'Öğretmen pasife alınamadı.'
+        t('Öğretmen pasife alınamadı.')
       )
     )
   }
@@ -1445,7 +1446,7 @@ export async function reactivateTeacher(
   const cleanReactivatedAt =
     normalizeDateKey(
       reactivatedAt,
-      'Aktifleştirme tarihi',
+      t('Aktifleştirme tarihi'),
       {
         required: true
       }
@@ -1453,7 +1454,7 @@ export async function reactivateTeacher(
 
   if (!cleanTeacherId) {
     throw new Error(
-      'Öğretmen kimliği bulunamadı.'
+      t('Öğretmen kimliği bulunamadı.')
     )
   }
 
@@ -1484,7 +1485,7 @@ export async function reactivateTeacher(
     throw new Error(
       getTeacherErrorMessage(
         error,
-        'Öğretmen aktifleştirilemedi.'
+        t('Öğretmen aktifleştirilemedi.')
       )
     )
   }

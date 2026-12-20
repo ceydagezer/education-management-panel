@@ -1,7 +1,8 @@
 import '../styles/AsyncState.css'
+import { t } from '../i18n'
 
 export function LoadingState({
-  text = 'Yükleniyor...'
+  text = t('Yükleniyor...')
 }) {
   return (
     <div
@@ -16,8 +17,8 @@ export function LoadingState({
 }
 
 export function ErrorState({
-  title = 'Bir hata oluştu',
-  message = 'İşlem tamamlanamadı.',
+  title = t('Bir hata oluştu'),
+  message = t('İşlem tamamlanamadı.'),
   onRetry
 }) {
   return (
@@ -35,7 +36,7 @@ export function ErrorState({
           className="async-retry-button"
           onClick={onRetry}
         >
-          Tekrar Dene
+          {t('Tekrar Dene')}
         </button>
       )}
     </div>
@@ -43,8 +44,8 @@ export function ErrorState({
 }
 
 export function EmptyState({
-  title = 'Henüz kayıt bulunmuyor',
-  message = 'Yeni bir kayıt ekleyerek başlayabilirsiniz.',
+  title = t('Henüz kayıt bulunmuyor'),
+  message = t('Yeni bir kayıt ekleyerek başlayabilirsiniz.'),
   actionText,
   onAction
 }) {
@@ -70,7 +71,7 @@ export function EmptyState({
 
 export function LoadingButton({
   loading = false,
-  loadingText = 'İşleniyor...',
+  loadingText = t('İşleniyor...'),
   disabled,
   children,
   className = '',

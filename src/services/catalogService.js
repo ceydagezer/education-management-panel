@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { t } from '../i18n'
 
 function mapSpecialtyFromDb(row) {
   return {
@@ -144,7 +145,7 @@ export async function getSpecialties() {
     throw new Error(
       getCatalogErrorMessage(
         error,
-        'Branşlar şu anda alınamadı.'
+        t('Branşlar şu anda alınamadı.')
       )
     )
   }
@@ -166,7 +167,7 @@ export async function getPackages() {
     throw new Error(
       getCatalogErrorMessage(
         error,
-        'Paketler şu anda alınamadı.'
+        t('Paketler şu anda alınamadı.')
       )
     )
   }
@@ -185,7 +186,7 @@ export async function createSpecialty(
 
   if (!cleanName) {
     throw new Error(
-      'Branş adı boş bırakılamaz.'
+      t('Branş adı boş bırakılamaz.')
     )
   }
 
@@ -201,8 +202,8 @@ export async function createSpecialty(
     throw new Error(
       getCatalogErrorMessage(
         error,
-        'Branş eklenemedi.',
-        'Bu branş daha önce eklenmiş.'
+        t('Branş eklenemedi.'),
+        t('Bu branş daha önce eklenmiş.')
       )
     )
   }
@@ -255,13 +256,13 @@ function validatePackageForm(
 
   if (!cleanName) {
     throw new Error(
-      'Paket adı zorunludur.'
+      t('Paket adı zorunludur.')
     )
   }
 
   if (!specialtyId) {
     throw new Error(
-      'Branş seçimi zorunludur.'
+      t('Branş seçimi zorunludur.')
     )
   }
 
@@ -270,7 +271,7 @@ function validatePackageForm(
     lessonCount <= 0
   ) {
     throw new Error(
-      'Ders sayısı pozitif bir tam sayı olmalıdır.'
+      t('Ders sayısı pozitif bir tam sayı olmalıdır.')
     )
   }
 
@@ -279,7 +280,7 @@ function validatePackageForm(
     totalPrice <= 0
   ) {
     throw new Error(
-      'Toplam ücret 0’dan büyük olmalıdır.'
+      t('Toplam ücret 0’dan büyük olmalıdır.')
     )
   }
 
@@ -290,7 +291,7 @@ function validatePackageForm(
     durationMinutes <= 0
   ) {
     throw new Error(
-      'Ders süresi pozitif bir tam sayı olmalıdır.'
+      t('Ders süresi pozitif bir tam sayı olmalıdır.')
     )
   }
 
@@ -344,8 +345,8 @@ export async function createPackage(
     throw new Error(
       getCatalogErrorMessage(
         error,
-        'Paket eklenemedi.',
-        'Bu paket adıyla daha önce bir kayıt oluşturulmuş.'
+        t('Paket eklenemedi.'),
+        t('Bu paket adıyla daha önce bir kayıt oluşturulmuş.')
       )
     )
   }
@@ -363,7 +364,7 @@ export async function updatePackage(
 
   if (!cleanPackageId) {
     throw new Error(
-      'Paket kimliği bulunamadı.'
+      t('Paket kimliği bulunamadı.')
     )
   }
 
@@ -401,8 +402,8 @@ export async function updatePackage(
     throw new Error(
       getCatalogErrorMessage(
         error,
-        'Paket güncellenemedi.',
-        'Bu paket adıyla başka bir kayıt bulunmaktadır.'
+        t('Paket güncellenemedi.'),
+        t('Bu paket adıyla başka bir kayıt bulunmaktadır.')
       )
     )
   }
@@ -420,7 +421,7 @@ export async function setPackageActiveStatus(
 
   if (!cleanPackageId) {
     throw new Error(
-      'Paket kimliği bulunamadı.'
+      t('Paket kimliği bulunamadı.')
     )
   }
 
@@ -446,7 +447,7 @@ export async function setPackageActiveStatus(
     throw new Error(
       getCatalogErrorMessage(
         error,
-        'Paket durumu değiştirilemedi.'
+        t('Paket durumu değiştirilemedi.')
       )
     )
   }

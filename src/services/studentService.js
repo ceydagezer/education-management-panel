@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { fetchAllRows } from '../lib/supabasePaging'
+import { t } from '../i18n'
 
 const studentSelect = `
   id,
@@ -424,7 +425,7 @@ function normalizeGuardiansFromForm(form) {
 
       if (!relationship) {
         throw new Error(
-          `${number}. veli için yakınlık derecesi seçilmelidir.`
+          t('{0}. veli için yakınlık derecesi seçilmelidir.', number)
         )
       }
 
@@ -473,7 +474,7 @@ function normalizeGuardiansFromForm(form) {
     rows.filter((row) => row.is_primary).length > 1
   ) {
     throw new Error(
-      'Yalnızca bir veli birincil iletişim kişisi olabilir.'
+      t('Yalnızca bir veli birincil iletişim kişisi olabilir.')
     )
   }
 
@@ -692,7 +693,7 @@ async function addLessonUsageToStudents(
     throw new Error(
       getStudentErrorMessage(
         error,
-        'Öğrenci ders hakları şu anda hesaplanamadı.'
+        t('Öğrenci ders hakları şu anda hesaplanamadı.')
       )
     )
   }
@@ -878,7 +879,7 @@ function normalizeDateKey(
     )
   ) {
     throw new Error(
-      `${label} geçerli değildir.`
+      t('{0} geçerli değildir.', label)
     )
   }
 
@@ -893,7 +894,7 @@ function normalizeDateKey(
       .slice(0, 10) !== dateKey
   ) {
     throw new Error(
-      `${label} geçerli değildir.`
+      t('{0} geçerli değildir.', label)
     )
   }
 
@@ -959,7 +960,7 @@ function normalizeStudentForm(form) {
   const registerDate =
     normalizeDateKey(
       form.registerDate,
-      'Kayıt tarihi',
+      t('Kayıt tarihi'),
       {
         required: true
       }
@@ -967,25 +968,25 @@ function normalizeStudentForm(form) {
 
   if (!/^[0-9]{11}$/.test(tcNo)) {
     throw new Error(
-      'TC Kimlik No 11 haneli olmalıdır.'
+      t('TC Kimlik No 11 haneli olmalıdır.')
     )
   }
 
   if (!fullName) {
     throw new Error(
-      'Ad soyad zorunludur.'
+      t('Ad soyad zorunludur.')
     )
   }
 
   if (!registerDate) {
     throw new Error(
-      'Kayıt tarihi zorunludur.'
+      t('Kayıt tarihi zorunludur.')
     )
   }
 
   if (!phone) {
     throw new Error(
-      'Cep telefonu zorunludur.'
+      t('Cep telefonu zorunludur.')
     )
   }
 
@@ -999,7 +1000,7 @@ function normalizeStudentForm(form) {
 
   if (activePackages.length === 0) {
     throw new Error(
-      'En az bir aktif paket eklemelisiniz.'
+      t('En az bir aktif paket eklemelisiniz.')
     )
   }
 
@@ -1023,7 +1024,7 @@ function normalizeStudentForm(form) {
       const firstPaymentDate =
         normalizeDateKey(
           item.firstPaymentDate,
-          'İlk ödeme tarihi',
+          t('İlk ödeme tarihi'),
           {
             required: true
           }
@@ -1033,7 +1034,7 @@ function normalizeStudentForm(form) {
         normalizeDateKey(
           item.nextPaymentDate ||
             firstPaymentDate,
-          'Sonraki ödeme tarihi',
+          t('Sonraki ödeme tarihi'),
           {
             required: true
           }
@@ -1046,13 +1047,13 @@ function normalizeStudentForm(form) {
 
       if (!packageId) {
         throw new Error(
-          'Paket kaydı bulunamadı.'
+          t('Paket kaydı bulunamadı.')
         )
       }
 
       if (!teacherId) {
         throw new Error(
-          'Her paket için öğretmen seçilmelidir.'
+          t('Her paket için öğretmen seçilmelidir.')
         )
       }
 
@@ -1061,13 +1062,13 @@ function normalizeStudentForm(form) {
         agreedPrice <= 0
       ) {
         throw new Error(
-          'Her paket için geçerli bir ücret girilmelidir.'
+          t('Her paket için geçerli bir ücret girilmelidir.')
         )
       }
 
       if (!firstPaymentDate) {
         throw new Error(
-          'Her paket için ilk ödeme tarihi seçilmelidir.'
+          t('Her paket için ilk ödeme tarihi seçilmelidir.')
         )
       }
 
@@ -1076,7 +1077,7 @@ function normalizeStudentForm(form) {
           firstPaymentDate
       ) {
         throw new Error(
-          'Sonraki ödeme tarihi ilk ödeme tarihinden önce olamaz.'
+          t('Sonraki ödeme tarihi ilk ödeme tarihinden önce olamaz.')
         )
       }
 
@@ -1086,7 +1087,7 @@ function normalizeStudentForm(form) {
         paymentDay > 31
       ) {
         throw new Error(
-          'Paket ödeme günü geçersiz.'
+          t('Paket ödeme günü geçersiz.')
         )
       }
 
@@ -1144,7 +1145,7 @@ function normalizeStudentForm(form) {
       birth_date:
         normalizeDateKey(
           form.birthDate,
-          'Doğum tarihi'
+          t('Doğum tarihi')
         ) || null,
 
       register_date:
@@ -1384,7 +1385,7 @@ export async function getStudentsPage({
     throw new Error(
       getStudentErrorMessage(
         error,
-        'Öğrenci listesi şu anda alınamadı.'
+        t('Öğrenci listesi şu anda alınamadı.')
       )
     )
   }
@@ -1428,7 +1429,7 @@ export async function getStudentListCounts() {
             throw new Error(
               getStudentErrorMessage(
                 error,
-                'Öğrenci durum sayıları şu anda alınamadı.'
+                t('Öğrenci durum sayıları şu anda alınamadı.')
               )
             )
           }
@@ -1463,7 +1464,7 @@ export async function getStudentPackageLessonUsage() {
     throw new Error(
       getStudentErrorMessage(
         error,
-        'Öğrenci ders hakları şu anda hesaplanamadı.'
+        t('Öğrenci ders hakları şu anda hesaplanamadı.')
       )
     )
   }
@@ -1514,7 +1515,7 @@ export async function getDashboardStudents() {
     throw new Error(
       getStudentErrorMessage(
         error,
-        'Dashboard öğrenci özeti şu anda alınamadı.'
+        t('Dashboard öğrenci özeti şu anda alınamadı.')
       )
     )
   }
@@ -1590,7 +1591,7 @@ export async function getScheduleStudents() {
     throw new Error(
       getStudentErrorMessage(
         error,
-        'Ders programı öğrenci listesi şu anda alınamadı.'
+        t('Ders programı öğrenci listesi şu anda alınamadı.')
       )
     )
   }
@@ -1639,7 +1640,7 @@ export async function getStudents() {
     throw new Error(
       getStudentErrorMessage(
         error,
-        'Öğrenciler şu anda alınamadı.'
+        t('Öğrenciler şu anda alınamadı.')
       )
     )
   }
@@ -1662,7 +1663,7 @@ export async function getStudentById(
 
   if (!cleanStudentId) {
     throw new Error(
-      'Öğrenci kimliği bulunamadı.'
+      t('Öğrenci kimliği bulunamadı.')
     )
   }
 
@@ -1676,7 +1677,7 @@ export async function getStudentById(
     throw new Error(
       getStudentErrorMessage(
         error,
-        'Öğrenci bilgileri şu anda alınamadı.'
+        t('Öğrenci bilgileri şu anda alınamadı.')
       )
     )
   }
@@ -1708,8 +1709,8 @@ export async function createStudent(form) {
     throw new Error(
       getStudentErrorMessage(
         error,
-        'Öğrenci eklenemedi.',
-        'Bu TC Kimlik No ile kayıtlı başka bir öğrenci bulunmaktadır.'
+        t('Öğrenci eklenemedi.'),
+        t('Bu TC Kimlik No ile kayıtlı başka bir öğrenci bulunmaktadır.')
       )
     )
   }
@@ -1745,15 +1746,15 @@ export async function createStudent(form) {
 
     if (packageError.code === '23505') {
       throw new Error(
-        'Aynı paket öğrenciye birden fazla aktif kayıt olarak eklenemez.'
+        t('Aynı paket öğrenciye birden fazla aktif kayıt olarak eklenemez.')
       )
     }
 
     throw new Error(
       getStudentErrorMessage(
         packageError,
-        'Öğrenci paketleri kaydedilemedi.',
-        'Aynı paket öğrenciye birden fazla aktif kayıt olarak eklenemez.'
+        t('Öğrenci paketleri kaydedilemedi.'),
+        t('Aynı paket öğrenciye birden fazla aktif kayıt olarak eklenemez.')
       )
     )
   }
@@ -1795,7 +1796,7 @@ export async function createStudent(form) {
       throw new Error(
         getStudentErrorMessage(
           guardianError,
-          'Veli bilgileri kaydedilemedi.'
+          t('Veli bilgileri kaydedilemedi.')
         )
       )
     }
@@ -1819,20 +1820,20 @@ export async function setStudentPassive(
 
   if (!cleanStudentId) {
     throw new Error(
-      'Öğrenci kimliği bulunamadı.'
+      t('Öğrenci kimliği bulunamadı.')
     )
   }
 
   if (!cleanReason) {
     throw new Error(
-      'Pasife alma nedeni zorunludur.'
+      t('Pasife alma nedeni zorunludur.')
     )
   }
 
   const cleanPassiveDate =
     normalizeDateKey(
       passiveDate,
-      'Pasife alma tarihi',
+      t('Pasife alma tarihi'),
       {
         required: true
       }
@@ -1857,7 +1858,7 @@ export async function setStudentPassive(
     throw new Error(
       getStudentErrorMessage(
         error,
-        'Öğrenci pasife alınamadı.'
+        t('Öğrenci pasife alınamadı.')
       )
     )
   }
@@ -1884,7 +1885,7 @@ export async function reactivateStudent(
 
   if (!cleanStudentId) {
     throw new Error(
-      'Öğrenci kimliği bulunamadı.'
+      t('Öğrenci kimliği bulunamadı.')
     )
   }
 
@@ -1908,7 +1909,7 @@ export async function reactivateStudent(
     throw new Error(
       getStudentErrorMessage(
         error,
-        'Öğrenci aktifleştirilemedi.'
+        t('Öğrenci aktifleştirilemedi.')
       )
     )
   }
@@ -1925,7 +1926,7 @@ function normalizeStudentUpdate(form) {
   const registerDate =
     normalizeDateKey(
       form.registerDate,
-      'Kayıt tarihi',
+      t('Kayıt tarihi'),
       {
         required: true
       }
@@ -1933,20 +1934,20 @@ function normalizeStudentUpdate(form) {
 
   if (!/^[0-9]{11}$/.test(tcNo)) {
     throw new Error(
-      'TC Kimlik No 11 haneli olmalıdır.'
+      t('TC Kimlik No 11 haneli olmalıdır.')
     )
   }
 
   if (!fullName) {
-    throw new Error('Ad soyad zorunludur.')
+    throw new Error(t('Ad soyad zorunludur.'))
   }
 
   if (!registerDate) {
-    throw new Error('Kayıt tarihi zorunludur.')
+    throw new Error(t('Kayıt tarihi zorunludur.'))
   }
 
   if (!phone) {
-    throw new Error('Cep telefonu zorunludur.')
+    throw new Error(t('Cep telefonu zorunludur.'))
   }
 
   return {
@@ -1958,7 +1959,7 @@ function normalizeStudentUpdate(form) {
       birth_date:
         normalizeDateKey(
           form.birthDate,
-          'Doğum tarihi'
+          t('Doğum tarihi')
         ) || null,
       register_date: registerDate,
       phone,
@@ -1994,7 +1995,7 @@ function normalizePackageUpdateRow(item) {
   const firstPaymentDate =
     normalizeDateKey(
       item.firstPaymentDate,
-      'İlk ödeme tarihi',
+      t('İlk ödeme tarihi'),
       {
         required: true
       }
@@ -2003,7 +2004,7 @@ function normalizePackageUpdateRow(item) {
     normalizeDateKey(
       item.nextPaymentDate ||
         firstPaymentDate,
-      'Sonraki ödeme tarihi',
+      t('Sonraki ödeme tarihi'),
       {
         required: true
       }
@@ -2015,7 +2016,7 @@ function normalizePackageUpdateRow(item) {
 
   if (!packageId || !teacherId) {
     throw new Error(
-      'Paket veya öğretmen kaydı bulunamadı.'
+      t('Paket veya öğretmen kaydı bulunamadı.')
     )
   }
 
@@ -2024,7 +2025,7 @@ function normalizePackageUpdateRow(item) {
     agreedPrice <= 0
   ) {
     throw new Error(
-      'Geçerli bir paket ücreti girilmelidir.'
+      t('Geçerli bir paket ücreti girilmelidir.')
     )
   }
 
@@ -2033,7 +2034,7 @@ function normalizePackageUpdateRow(item) {
       firstPaymentDate
   ) {
     throw new Error(
-      'Sonraki ödeme tarihi ilk ödeme tarihinden önce olamaz.'
+      t('Sonraki ödeme tarihi ilk ödeme tarihinden önce olamaz.')
     )
   }
 
@@ -2042,7 +2043,7 @@ function normalizePackageUpdateRow(item) {
     paymentDay < 1 ||
     paymentDay > 31
   ) {
-    throw new Error('Paket ödeme günü geçersiz.')
+    throw new Error(t('Paket ödeme günü geçersiz.'))
   }
 
   const active = isActiveStudentPackage(item)
@@ -2097,7 +2098,7 @@ async function syncStudentPackages(
     throw new Error(
       getStudentErrorMessage(
         readError,
-        'Öğrenci paketleri şu anda alınamadı.'
+        t('Öğrenci paketleri şu anda alınamadı.')
       )
     )
   }
@@ -2130,7 +2131,7 @@ async function syncStudentPackages(
         throw new Error(
           getStudentErrorMessage(
           error,
-          'Öğrenci paketi güncellenemedi.'
+          t('Öğrenci paketi güncellenemedi.')
         )
         )
       }
@@ -2148,15 +2149,15 @@ async function syncStudentPackages(
     if (error) {
       if (error.code === '23505') {
         throw new Error(
-          'Aynı paket öğrenciye birden fazla aktif kayıt olarak eklenemez.'
+          t('Aynı paket öğrenciye birden fazla aktif kayıt olarak eklenemez.')
         )
       }
 
       throw new Error(
         getStudentErrorMessage(
         error,
-        'Öğrenci paketi eklenemedi.',
-        'Aynı paket öğrenciye birden fazla aktif kayıt olarak eklenemez.'
+        t('Öğrenci paketi eklenemedi.'),
+        t('Aynı paket öğrenciye birden fazla aktif kayıt olarak eklenemez.')
       )
       )
     }
@@ -2178,7 +2179,7 @@ export async function extendStudentPackage(
 
   if (!cleanStudentPackageId) {
     throw new Error(
-      'Öğrenci paket kaydı bulunamadı.'
+      t('Öğrenci paket kaydı bulunamadı.')
     )
   }
 
@@ -2189,7 +2190,7 @@ export async function extendStudentPackage(
     cleanLessonCountToAdd <= 0
   ) {
     throw new Error(
-      'Eklenecek ders sayısı pozitif bir tam sayı olmalıdır.'
+      t('Eklenecek ders sayısı pozitif bir tam sayı olmalıdır.')
     )
   }
 
@@ -2215,7 +2216,7 @@ export async function extendStudentPackage(
     throw new Error(
       getStudentErrorMessage(
         readError,
-        'Öğrenci paket bilgisi alınamadı.'
+        t('Öğrenci paket bilgisi alınamadı.')
       )
     )
   }
@@ -2227,7 +2228,7 @@ export async function extendStudentPackage(
     ) === 'sonlandırıldı'
   ) {
     throw new Error(
-      'Sonlandırılmış paket uzatılamaz.'
+      t('Sonlandırılmış paket uzatılamaz.')
     )
   }
 
@@ -2260,7 +2261,7 @@ export async function extendStudentPackage(
     throw new Error(
       getStudentErrorMessage(
         updateError,
-        'Paket ders hakkı uzatılamadı.'
+        t('Paket ders hakkı uzatılamadı.')
       )
     )
   }
@@ -2290,7 +2291,7 @@ async function syncStudentGuardians(
     throw new Error(
       getStudentErrorMessage(
         deleteError,
-        'Veli bilgileri güncellenemedi.'
+        t('Veli bilgileri güncellenemedi.')
       )
     )
   }
@@ -2321,7 +2322,7 @@ async function syncStudentGuardians(
     throw new Error(
       getStudentErrorMessage(
         insertError,
-        'Veli bilgileri kaydedilemedi.'
+        t('Veli bilgileri kaydedilemedi.')
       )
     )
   }
@@ -2337,7 +2338,7 @@ export async function updateStudent(
 
   if (!cleanStudentId) {
     throw new Error(
-      'Öğrenci kimliği bulunamadı.'
+      t('Öğrenci kimliği bulunamadı.')
     )
   }
 
@@ -2355,15 +2356,15 @@ export async function updateStudent(
   if (error) {
     if (error.code === '23505') {
       throw new Error(
-        'Bu TC Kimlik No ile kayıtlı başka bir öğrenci bulunmaktadır.'
+        t('Bu TC Kimlik No ile kayıtlı başka bir öğrenci bulunmaktadır.')
       )
     }
 
     throw new Error(
       getStudentErrorMessage(
         error,
-        'Öğrenci güncellenemedi.',
-        'Bu TC Kimlik No ile kayıtlı başka bir öğrenci bulunmaktadır.'
+        t('Öğrenci güncellenemedi.'),
+        t('Bu TC Kimlik No ile kayıtlı başka bir öğrenci bulunmaktadır.')
       )
     )
   }
@@ -2392,7 +2393,7 @@ export async function deleteStudent(
 
   if (!cleanStudentId) {
     throw new Error(
-      'Öğrenci kimliği bulunamadı.'
+      t('Öğrenci kimliği bulunamadı.')
     )
   }
 
@@ -2409,7 +2410,7 @@ export async function deleteStudent(
 
   if (error?.code === 'PGRST202') {
     throw new Error(
-      'Silme özelliği veritabanında henüz kurulu değil. 20261003_simplify_student_lifecycle_delete.sql dosyası Supabase SQL Editor üzerinden çalıştırılmalıdır.'
+      t('Silme özelliği veritabanında henüz kurulu değil. 20261003_simplify_student_lifecycle_delete.sql dosyası Supabase SQL Editor üzerinden çalıştırılmalıdır.')
     )
   }
 
@@ -2428,7 +2429,7 @@ export async function deleteStudent(
     throw new Error(
       getStudentErrorMessage(
         error,
-        'Öğrenci silinemedi.'
+        t('Öğrenci silinemedi.')
       )
     )
   }
@@ -2438,7 +2439,7 @@ export async function deleteStudent(
 
   if (!result) {
     throw new Error(
-      'Silme sonucu alınamadı.'
+      t('Silme sonucu alınamadı.')
     )
   }
 
@@ -2486,7 +2487,7 @@ function normalizeSettlementRows(settlements) {
       amount < 0
     ) {
       throw new Error(
-        `${item.packageName || 'Paket'} için alınması gereken tutar 0 veya daha büyük olmalıdır.`
+        t('{0} için alınması gereken tutar 0 veya daha büyük olmalıdır.', item.packageName || 'Paket')
       )
     }
 
@@ -2515,7 +2516,7 @@ export async function getStudentSettlementPreview(
     throw new Error(
       getSettlementErrorMessage(
         error,
-        'Paket hesap bilgileri alınamadı.'
+        t('Paket hesap bilgileri alınamadı.')
       )
     )
   }
@@ -2554,7 +2555,7 @@ export async function setStudentPassiveWithSettlement(
 
   if (!cleanReason) {
     throw new Error(
-      'Pasife alma nedeni zorunludur.'
+      t('Pasife alma nedeni zorunludur.')
     )
   }
 
@@ -2565,7 +2566,7 @@ export async function setStudentPassiveWithSettlement(
       p_passive_reason: cleanReason,
       p_passive_date: normalizeDateKey(
         passiveDate,
-        'Pasife alma tarihi',
+        t('Pasife alma tarihi'),
         {
           required: true
         }
@@ -2579,7 +2580,7 @@ export async function setStudentPassiveWithSettlement(
     throw new Error(
       getSettlementErrorMessage(
         error,
-        'Öğrenci pasife alınamadı.'
+        t('Öğrenci pasife alınamadı.')
       )
     )
   }
@@ -2604,7 +2605,7 @@ export async function settleStudentPackages(
     throw new Error(
       getSettlementErrorMessage(
         error,
-        'Paket hesabı kapatılamadı.'
+        t('Paket hesabı kapatılamadı.')
       )
     )
   }

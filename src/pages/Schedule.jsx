@@ -41,6 +41,7 @@ import {
   confirmDialog,
   notify
 } from '../lib/feedback'
+import { t } from '../i18n'
 const LESSON_GROUPS_QUERY_KEY = [
   'lesson-groups',
   'list',
@@ -515,7 +516,7 @@ function Schedule({
       )
 
     return names.length > 0
-      ? `${lesson.groupName || 'Grup Dersi'} · ${names.length} öğrenci`
+      ? t('{0} · {1} öğrenci', lesson.groupName || 'Grup Dersi', names.length)
       : lesson.groupName ||
         'Grup Dersi'
   }
@@ -767,7 +768,7 @@ function Schedule({
 
       if (memberships.length === 0) {
         notify(
-          'Bu grupta aktif öğrenci yok. Ders planlamak için gruba en az bir öğrenci ekleyiniz.'
+          t('Bu grupta aktif öğrenci yok. Ders planlamak için gruba en az bir öğrenci ekleyiniz.')
         )
       }
 
@@ -827,7 +828,7 @@ function Schedule({
       notify(
         error instanceof Error
           ? error.message
-          : 'Grup öğrencileri alınamadı.'
+          : t('Grup öğrencileri alınamadı.')
       )
     } finally {
       setSelectedGroupLoading(false)
@@ -925,19 +926,17 @@ function Schedule({
       return {
         message:
           teacherConflict.isGroupLesson
-            ? `Öğretmen dolu · ${getLessonTimeRange(
+            ? t('Öğretmen dolu · {0} · {1}', getLessonTimeRange(
                 teacherConflict
-              )} · ${
-                teacherConflict.groupName ||
-                'Grup dersi'
-              }`
-            : `Öğretmen dolu · ${getLessonTimeRange(
+              ), teacherConflict.groupName ||
+                'Grup dersi')
+            : t('Öğretmen dolu · {0} · {1} / {2}', getLessonTimeRange(
                 teacherConflict
-              )} · ${getLessonStudentName(
+              ), getLessonStudentName(
                 teacherConflict
-              )} / ${getLessonInstrument(
+              ), getLessonInstrument(
                 teacherConflict
-              )}`
+              ))
       }
     }
 
@@ -950,19 +949,17 @@ function Schedule({
       return {
         message:
           studentConflict.isGroupLesson
-            ? `Öğrenci dolu · ${getLessonTimeRange(
+            ? t('Öğrenci dolu · {0} · {1}', getLessonTimeRange(
                 studentConflict
-              )} · ${
-                studentConflict.groupName ||
-                'Grup dersi'
-              }`
-            : `Öğrenci dolu · ${getLessonTimeRange(
+              ), studentConflict.groupName ||
+                'Grup dersi')
+            : t('Öğrenci dolu · {0} · {1} / {2}', getLessonTimeRange(
                 studentConflict
-              )} · ${getLessonTeacherName(
+              ), getLessonTeacherName(
                 studentConflict
-              )} / ${getLessonInstrument(
+              ), getLessonInstrument(
                 studentConflict
-              )}`
+              ))
       }
     }
 
@@ -988,30 +985,30 @@ function Schedule({
   const getTimeInputBlocker = () => {
     if (isGroupMode) {
       if (!lessonForm.groupId) {
-        return 'Saat yazmadan önce kayıtlı bir grup seçiniz.'
+        return t('Saat yazmadan önce kayıtlı bir grup seçiniz.')
       }
 
       if (!lessonForm.teacherId) {
-        return 'Saat yazmadan önce öğretmen seçiniz.'
+        return t('Saat yazmadan önce öğretmen seçiniz.')
       }
 
       if (lessonForm.participants.length === 0) {
-        return 'Seçilen grupta aktif öğrenci yok.'
+        return t('Seçilen grupta aktif öğrenci yok.')
       }
 
       return ''
     }
 
     if (!lessonForm.studentId) {
-      return 'Saat yazmadan önce öğrenci seçiniz.'
+      return t('Saat yazmadan önce öğrenci seçiniz.')
     }
 
     if (!lessonForm.packageId) {
-      return 'Saat yazmadan önce paket seçiniz.'
+      return t('Saat yazmadan önce paket seçiniz.')
     }
 
     if (!lessonForm.teacherId) {
-      return 'Saat yazmadan önce öğretmen seçiniz.'
+      return t('Saat yazmadan önce öğretmen seçiniz.')
     }
 
     return ''
@@ -1071,45 +1068,45 @@ function Schedule({
 
     if (isGroupMode) {
       if (!lessonForm.groupId) {
-        notify('Kayıtlı bir ders grubu seçiniz.')
+        notify(t('Kayıtlı bir ders grubu seçiniz.'))
         return
       }
 
       if (!lessonForm.teacherId) {
-        notify('Öğretmen seçiniz.')
+        notify(t('Öğretmen seçiniz.'))
         return
       }
 
       if (lessonForm.participants.length === 0) {
         notify(
-          'Seçilen grupta aktif öğrenci yok. Gruba en az bir öğrenci ekleyiniz.'
+          t('Seçilen grupta aktif öğrenci yok. Gruba en az bir öğrenci ekleyiniz.')
         )
         return
       }
     } else {
       if (!lessonForm.studentId) {
-        notify('Öğrenci seçiniz.')
+        notify(t('Öğrenci seçiniz.'))
         return
       }
 
       if (!lessonForm.packageId) {
-        notify('Paket seçiniz.')
+        notify(t('Paket seçiniz.'))
         return
       }
 
       if (!lessonForm.teacherId) {
-        notify('Öğretmen seçiniz.')
+        notify(t('Öğretmen seçiniz.'))
         return
       }
     }
 
     if (!lessonForm.day.trim()) {
-      notify('Ders günü seçiniz.')
+      notify(t('Ders günü seçiniz.'))
       return
     }
 
     if (!lessonForm.time.trim()) {
-      notify('Ders saati seçiniz.')
+      notify(t('Ders saati seçiniz.'))
       return
     }
 
@@ -1240,7 +1237,7 @@ function Schedule({
           })
       }
 
-      notify.success('Ders planı kaydedildi.')
+      notify.success(t('Ders planı kaydedildi.'))
 
       setLessonPlans(
         (currentLessons) => [
@@ -1267,7 +1264,7 @@ function Schedule({
       notify(
         error instanceof Error
           ? error.message
-          : 'Ders planı kaydedilemedi.'
+          : t('Ders planı kaydedilemedi.')
       )
     } finally {
       setIsSavingLesson(false)
@@ -1280,7 +1277,7 @@ function Schedule({
     }
 
     const isConfirmed = await confirmDialog(
-      'Bu ders planını silmek istediğinize emin misiniz?'
+      t('Bu ders planını silmek istediğinize emin misiniz?')
     )
 
     if (!isConfirmed) {
@@ -1292,7 +1289,7 @@ function Schedule({
     try {
       await deleteLessonPlan(lessonId)
 
-      notify.success('Ders planı silindi.')
+      notify.success(t('Ders planı silindi.'))
 
       setLessonPlans((currentLessons) =>
         currentLessons.filter(
@@ -1326,7 +1323,7 @@ function Schedule({
       notify(
         error instanceof Error
           ? error.message
-          : 'Ders planı silinemedi.'
+          : t('Ders planı silinemedi.')
       )
     } finally {
       setDeletingLessonId(null)
@@ -1337,18 +1334,18 @@ function Schedule({
     <div className="dashboard-shell">
       <section className="page-card">
         <div>
-          <span className="page-badge">Ders Programı</span>
-          <h1>Ders Programı Yönetimi</h1>
+          <span className="page-badge">{t('Ders Programı')}</span>
+          <h1>{t('Ders Programı Yönetimi')}</h1>
           <p>
-            Bireysel öğrenciler veya kayıtlı ders grupları için haftalık program oluşturun.
+            {t('Bireysel öğrenciler veya kayıtlı ders grupları için haftalık program oluşturun.')}
           </p>
         </div>
 
         <button className="manage-button" type="button">
           {scheduleLoading ||
           groupLinksLoading
-            ? '— ders'
-            : `${lessonPlans.length} ders`}
+            ? t('— ders')
+            : t('{0} ders', lessonPlans.length)}
         </button>
       </section>
 
@@ -1359,24 +1356,24 @@ function Schedule({
         >
           <div className="schedule-card-heading">
             <div>
-              <span>Yeni Kayıt</span>
-              <h2>Yeni Ders Ekle</h2>
-              <p>Bireysel öğrenci veya kayıtlı grup seçerek uygun ders saatini belirleyin.</p>
+              <span>{t('Yeni Kayıt')}</span>
+              <h2>{t('Yeni Ders Ekle')}</h2>
+              <p>{t('Bireysel öğrenci veya kayıtlı grup seçerek uygun ders saatini belirleyin.')}</p>
             </div>
           </div>
 
           <div className="form-grid schedule-form-grid">
             <div className="form-group full-width">
-              <label>Ders Türü</label>
+              <label>{t('Ders Türü')}</label>
               <select
                 value={lessonForm.lessonType}
                 onChange={handleLessonTypeChange}
               >
                 <option value="individual">
-                  Bireysel Ders
+                  {t('Bireysel Ders')}
                 </option>
                 <option value="group">
-                  Grup Dersi
+                  {t('Grup Dersi')}
                 </option>
               </select>
             </div>
@@ -1384,7 +1381,7 @@ function Schedule({
             {isGroupMode ? (
               <>
                 <div className="form-group full-width">
-                  <label>Kayıtlı Ders Grubu</label>
+                  <label>{t('Kayıtlı Ders Grubu')}</label>
 
                   <select
                     value={lessonForm.groupId}
@@ -1396,8 +1393,8 @@ function Schedule({
                   >
                     <option value="">
                       {lessonGroupsLoading
-                        ? 'Gruplar yükleniyor...'
-                        : 'Grup seçiniz'}
+                        ? t('Gruplar yükleniyor...')
+                        : t('Grup seçiniz')}
                     </option>
 
                     {lessonGroups.map(
@@ -1418,7 +1415,7 @@ function Schedule({
                 {lessonForm.groupId && (
                   <div className="selected-package-box full-width">
                     <div>
-                      <span>Seçilen Grup</span>
+                      <span>{t('Seçilen Grup')}</span>
                       <strong>
                         {lessonForm.groupName}
                       </strong>
@@ -1426,23 +1423,23 @@ function Schedule({
 
                     <div className="package-mini-grid">
                       <p>
-                        <b>Branş:</b>{' '}
+                        <b>{t('Branş:')}</b>{' '}
                         {lessonForm.instrument ||
                           '-'}
                       </p>
 
                       <p>
-                        <b>Öğrenci:</b>{' '}
+                        <b>{t('Öğrenci:')}</b>{' '}
                         {lessonForm.participants.length}
                       </p>
 
                       <p>
-                        <b>Kontenjan:</b>{' '}
+                        <b>{t('Kontenjan:')}</b>{' '}
                         {lessonForm.capacity}
                       </p>
 
                       <p>
-                        <b>Süre:</b>{' '}
+                        <b>{t('Süre:')}</b>{' '}
                         {lessonForm.duration ||
                           '-'}
                       </p>
@@ -1451,7 +1448,7 @@ function Schedule({
                 )}
 
                 <div className="form-group">
-                  <label>Öğretmen</label>
+                  <label>{t('Öğretmen')}</label>
 
                   <select
                     name="teacherId"
@@ -1461,8 +1458,8 @@ function Schedule({
                   >
                     <option value="">
                       {!lessonForm.groupId
-                        ? 'Önce grup seçiniz'
-                        : 'Öğretmen seçiniz'}
+                        ? t('Önce grup seçiniz')
+                        : t('Öğretmen seçiniz')}
                     </option>
 
                     {activeTeachers.map(
@@ -1488,7 +1485,7 @@ function Schedule({
                   ref={lessonStudentSearchRef}
                 >
                   <label htmlFor="lesson-student-search">
-                    Öğrenci
+                    {t('Öğrenci')}
                   </label>
 
                   <div className="schedule-student-search-control">
@@ -1510,7 +1507,7 @@ function Schedule({
                       onFocus={() =>
                         setShowLessonStudentSuggestions(true)
                       }
-                      placeholder="Ad veya TC yazarak ara"
+                      placeholder={t('Ad veya TC yazarak ara')}
                       autoComplete="off"
                       role="combobox"
                       aria-expanded={showLessonStudentSuggestions}
@@ -1522,7 +1519,7 @@ function Schedule({
                         type="button"
                         className="schedule-student-search-clear"
                         onClick={clearLessonStudentSelection}
-                        aria-label="Seçili öğrenciyi temizle"
+                        aria-label={t('Seçili öğrenciyi temizle')}
                       >
                         ×
                       </button>
@@ -1568,15 +1565,15 @@ function Schedule({
                               </strong>
                               <small>
                                 {student.tcNo
-                                  ? `TC: ${student.tcNo}`
-                                  : 'TC bilgisi yok'}
+                                  ? t('TC: {0}', student.tcNo)
+                                  : t('TC bilgisi yok')}
                               </small>
                             </span>
                           </button>
                         ))
                       ) : (
                         <div className="schedule-student-search-empty">
-                          Eşleşen aktif öğrenci bulunamadı.
+                          {t('Eşleşen aktif öğrenci bulunamadı.')}
                         </div>
                       )}
                     </div>
@@ -1584,7 +1581,7 @@ function Schedule({
                 </div>
 
                 <div className="form-group">
-                  <label>Paket</label>
+                  <label>{t('Paket')}</label>
                   <select
                     name="packageId"
                     value={lessonForm.packageId}
@@ -1593,8 +1590,8 @@ function Schedule({
                   >
                     <option value="">
                       {lessonForm.studentId
-                        ? 'Paket seçiniz'
-                        : 'Önce öğrenci seçiniz'}
+                        ? t('Paket seçiniz')
+                        : t('Önce öğrenci seçiniz')}
                     </option>
 
                     {studentPackageOptions.map(
@@ -1613,7 +1610,7 @@ function Schedule({
                 {selectedPackageInfo && (
                   <div className="selected-package-box full-width">
                     <div>
-                      <span>Seçilen Paket</span>
+                      <span>{t('Seçilen Paket')}</span>
                       <strong>
                         {selectedPackageInfo.packageName}
                       </strong>
@@ -1621,27 +1618,27 @@ function Schedule({
 
                     <div className="package-mini-grid">
                       <p>
-                        <b>Ders:</b>{' '}
+                        <b>{t('Ders:')}</b>{' '}
                         {selectedPackageInfo.instrument ||
                           '-'}
                       </p>
                       <p>
-                        <b>Paket Öğretmeni:</b>{' '}
+                        <b>{t('Paket Öğretmeni:')}</b>{' '}
                         {selectedPackageInfo.teacher ||
                           '-'}
                       </p>
                       <p>
-                        <b>Süre:</b>{' '}
+                        <b>{t('Süre:')}</b>{' '}
                         {selectedPackageInfo.lessonDuration ||
                           '-'}
                       </p>
                       <p>
-                        <b>Ders Adedi:</b>{' '}
+                        <b>{t('Ders Adedi:')}</b>{' '}
                         {selectedPackageInfo.lessonCount ||
                           '-'}
                       </p>
                       <p>
-                        <b>Ücret:</b>{' '}
+                        <b>{t('Ücret:')}</b>{' '}
                         ₺{selectedPackageInfo.monthlyFee ||
                           0}
                       </p>
@@ -1650,7 +1647,7 @@ function Schedule({
                 )}
 
                 <div className="form-group">
-                  <label>Öğretmen</label>
+                  <label>{t('Öğretmen')}</label>
 
                   <select
                     name="teacherId"
@@ -1660,8 +1657,8 @@ function Schedule({
                   >
                     <option value="">
                       {!lessonForm.packageId
-                        ? 'Önce paket seçiniz'
-                        : 'Öğretmen seçiniz'}
+                        ? t('Önce paket seçiniz')
+                        : t('Öğretmen seçiniz')}
                     </option>
 
                     {activeTeachers.map(
@@ -1685,11 +1682,11 @@ function Schedule({
 
           <div className="schedule-time-section">
             <div className="form-group schedule-day-group">
-              <label>Gün</label>
+              <label>{t('Gün')}</label>
               <div
                 className="schedule-day-picker"
                 role="radiogroup"
-                aria-label="Ders günü"
+                aria-label={t('Ders günü')}
               >
                 {days.map((day) => (
                   <button
@@ -1706,14 +1703,14 @@ function Schedule({
                       })
                     }
                   >
-                    {day}
+                    {t(day)}
                   </button>
                 ))}
               </div>
             </div>
 
             <div className="form-group schedule-time-group">
-              <label htmlFor="lesson-time">Ders Saati</label>
+              <label htmlFor="lesson-time">{t('Ders Saati')}</label>
               <input
                 id="lesson-time"
                 type="time"
@@ -1760,16 +1757,13 @@ function Schedule({
                   <>
                     {!lessonForm.time ? (
                       <p className="manual-time-status pending">
-                        Ders saatini yazınız (ör. 14:30). Ders süresi:{' '}
-                        {parseDurationMinutes(
+                        {t('Ders saatini yazınız (ör. 14:30). Ders süresi: {0} dk.', parseDurationMinutes(
                           lessonForm.duration
-                        )}{' '}
-                        dk.
+                        ))}
                       </p>
                     ) : blockedLesson ? (
                       <p className="manual-time-status blocked">
-                        {getSelectedTimeRange()} uygun değil ·{' '}
-                        {blockedLesson.message}
+                        {t('{0} uygun değil · {1}', getSelectedTimeRange(), blockedLesson.message)}
                       </p>
                     ) : (
                       <p className="manual-time-status available">
@@ -1779,7 +1773,7 @@ function Schedule({
 
                     {busyLessons.length > 0 && (
                       <div className="manual-time-busy">
-                        <span>{lessonForm.day} dolu saatler:</span>
+                        <span>{t(lessonForm.day)}{' '}{t('dolu saatler:')}</span>
 
                         <ul>
                           {busyLessons.map((lesson) => (
@@ -1788,7 +1782,7 @@ function Schedule({
                               title={
                                 lesson.isGroupLesson
                                   ? lesson.groupName ||
-                                    'Grup dersi'
+                                    t('Grup dersi')
                                   : `${getLessonStudentName(
                                       lesson
                                     )} / ${getLessonInstrument(
@@ -1799,8 +1793,8 @@ function Schedule({
                               <b>{getLessonTimeRange(lesson)}</b>
                               <span>
                                 {isLessonForSelectedTeacher(lesson)
-                                  ? 'Öğretmen'
-                                  : 'Öğrenci'}
+                                  ? t('Öğretmen')
+                                  : t('Öğrenci')}
                               </span>
                             </li>
                           ))}
@@ -1821,8 +1815,8 @@ function Schedule({
               }
             >
               {isSavingLesson
-                ? 'Kaydediliyor...'
-                : 'Ders Planını Kaydet'}
+                ? t('Kaydediliyor...')
+                : t('Ders Planını Kaydet')}
             </button>
           </div>
         </form>
@@ -1832,12 +1826,12 @@ function Schedule({
       <section className="lesson-table-card schedule-filter-card">
         <div className="schedule-filter-grid">
           <div className="form-group">
-            <label>Öğretmene Göre Filtrele</label>
+            <label>{t('Öğretmene Göre Filtrele')}</label>
             <select
               value={teacherFilter}
               onChange={(event) => setTeacherFilter(event.target.value)}
             >
-              <option value="all">Tüm öğretmenler</option>
+              <option value="all">{t('Tüm öğretmenler')}</option>
               {activeTeachers.map((teacher) => (
                 <option key={teacher.id} value={teacher.id}>
                   {getTeacherNameFromRecord(teacher)}
@@ -1850,7 +1844,7 @@ function Schedule({
             className="form-group schedule-student-filter-group"
             ref={studentSearchRef}
           >
-            <label htmlFor="schedule-student-search">Öğrenci Ara</label>
+            <label htmlFor="schedule-student-search">{t('Öğrenci Ara')}</label>
 
             <div className="schedule-student-search-control">
               <span className="schedule-student-search-icon" aria-hidden="true">
@@ -1866,7 +1860,7 @@ function Schedule({
                 value={studentSearch}
                 onChange={handleStudentSearchChange}
                 onFocus={() => setShowStudentSuggestions(true)}
-                placeholder="Ad veya TC ile ara"
+                placeholder={t('Ad veya TC ile ara')}
                 autoComplete="off"
                 role="combobox"
                 aria-expanded={showStudentSuggestions}
@@ -1878,7 +1872,7 @@ function Schedule({
                   type="button"
                   className="schedule-student-search-clear"
                   onClick={clearStudentFilter}
-                  aria-label="Öğrenci filtresini temizle"
+                  aria-label={t('Öğrenci filtresini temizle')}
                 >
                   ×
                 </button>
@@ -1917,15 +1911,15 @@ function Schedule({
                         <strong>{getStudentNameFromRecord(student)}</strong>
                         <small>
                           {student.tcNo
-                            ? `TC: ${student.tcNo}`
-                            : 'TC bilgisi yok'}
+                            ? t('TC: {0}', student.tcNo)
+                            : t('TC bilgisi yok')}
                         </small>
                       </span>
                     </button>
                   ))
                 ) : (
                   <div className="schedule-student-search-empty">
-                    Eşleşen öğrenci bulunamadı.
+                    {t('Eşleşen öğrenci bulunamadı.')}
                   </div>
                 )}
               </div>
@@ -1939,7 +1933,7 @@ function Schedule({
               className="cancel-button"
               onClick={clearFilters}
             >
-              Filtreleri Temizle
+              {t('Filtreleri Temizle')}
             </button>
           </div>
         </div>
@@ -1948,16 +1942,16 @@ function Schedule({
       <section className="weekly-schedule-card schedule-weekly-card">
         <div className="table-head">
           <div>
-            <h2>Haftalık Ders Programı</h2>
+            <h2>{t('Haftalık Ders Programı')}</h2>
             <p>
-              Tüm dersleri haftalık tablo olarak görüntüleyin. Öğretmen veya öğrenciye göre filtreleyebilirsiniz.
+              {t('Tüm dersleri haftalık tablo olarak görüntüleyin. Öğretmen veya öğrenciye göre filtreleyebilirsiniz.')}
             </p>
           </div>
 
           <button className="lesson-count" type="button">
             {scheduleLoading
-              ? '— ders'
-              : `${filteredLessonPlans.length} ders`}
+              ? t('— ders')
+              : t('{0} ders', filteredLessonPlans.length)}
           </button>
         </div>
 
@@ -1966,7 +1960,7 @@ function Schedule({
             <thead>
               <tr>
                 {days.map((day) => (
-                  <th key={day}>{day}</th>
+                  <th key={day}>{t(day)}</th>
                 ))}
               </tr>
             </thead>
@@ -1978,7 +1972,7 @@ function Schedule({
                     colSpan={days.length}
                     className="empty-table"
                   >
-                    Ders programı yükleniyor...
+                    {t('Ders programı yükleniyor...')}
                   </td>
                 </tr>
               ) : (
@@ -2014,7 +2008,7 @@ function Schedule({
                                     <div className="day-time-group-head">
                                       <b>{timeGroup.time}</b>
                                       <span>
-                                        {timeGroup.lessons.length} ders aynı saatte
+                                        {t('{0} ders aynı saatte', timeGroup.lessons.length)}
                                       </span>
                                     </div>
                                   )}
@@ -2073,7 +2067,7 @@ function Schedule({
                                               : lesson.id
                                           )
                                         }}
-                                        aria-label="Ders işlemleri"
+                                        aria-label={t('Ders işlemleri')}
                                       >
                                         ⋯
                                       </button>
@@ -2095,8 +2089,8 @@ function Schedule({
                                               deletingLessonId,
                                               lesson.id
                                             )
-                                              ? 'Siliniyor...'
-                                              : 'Dersi Sil'}
+                                              ? t('Siliniyor...')
+                                              : t('Dersi Sil')}
                                           </button>
                                         </div>
                                       )}
@@ -2112,7 +2106,7 @@ function Schedule({
                           </div>
                         ) : (
                           <span className="weekly-empty schedule-empty-slot">
-                            Ders yok
+                            {t('Ders yok')}
                           </span>
                         )}
                       </td>

@@ -16,6 +16,7 @@ import {
 } from '../lib/feedback'
 
 import '../styles/feedback.css'
+import { t } from '../i18n'
 
 const TOAST_ICONS = {
   success: CircleCheck,
@@ -62,7 +63,7 @@ function FeedbackDialog({ dialog }) {
     const trimmed = value.trim()
 
     if (dialog.required && !trimmed) {
-      setError('Bu alan boş bırakılamaz.')
+      setError(t('Bu alan boş bırakılamaz.'))
       inputRef.current?.focus()
       return
     }
@@ -241,7 +242,7 @@ function FeedbackHost() {
                 type="button"
                 className="feedback-toast-close"
                 onClick={() => dismissToast(toast.id)}
-                aria-label="Bildirimi kapat"
+                aria-label={t('Bildirimi kapat')}
               >
                 <X size={16} />
               </button>

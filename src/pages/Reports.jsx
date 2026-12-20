@@ -47,6 +47,7 @@ import '../styles/reports.css'
 
 
 import { notify } from '../lib/feedback'
+import { t, getLocale } from '../i18n'
 const LESSON_GROUPS_QUERY_KEY = [
   'lesson-groups',
   'list',
@@ -218,88 +219,88 @@ function usePagedReportQuery({
 const reportGroups = [
   {
     id: 'student',
-    label: 'Öğrenci Raporları',
+    label: t('Öğrenci Raporları'),
     items: [
       {
         id: 'student-tracking',
-        label: 'Öğrenci Takip',
-        title: 'Öğrenci Takip Raporu',
+        label: t('Öğrenci Takip'),
+        title: t('Öğrenci Takip Raporu'),
         description:
-          'Öğrencilerin cinsiyet, öğretmen, paket, grup ve kayıt bilgilerini görüntüleyin.'
+          t('Öğrencilerin cinsiyet, öğretmen, paket, grup ve kayıt bilgilerini görüntüleyin.')
       },
       {
         id: 'student-payments',
-        label: 'Öğrenci Tahsilat',
-        title: 'Öğrenci Tahsilat Raporu',
+        label: t('Öğrenci Tahsilat'),
+        title: t('Öğrenci Tahsilat Raporu'),
         description:
-          'Öğrencilerin paket ücretlerini, yapılan tahsilatları ve kalan tutarlarını görüntüleyin.'
+          t('Öğrencilerin paket ücretlerini, yapılan tahsilatları ve kalan tutarlarını görüntüleyin.')
       },
       {
         id: 'payment-movements',
-        label: 'Tahsilat Hareketleri',
-        title: 'Tahsilat Hareketleri Raporu',
+        label: t('Tahsilat Hareketleri'),
+        title: t('Tahsilat Hareketleri Raporu'),
         description:
-          'Öğrencilerden alınan tek tek tahsilat kayıtlarını tarih aralığı, yöntem ve duruma göre inceleyin.'
+          t('Öğrencilerden alınan tek tek tahsilat kayıtlarını tarih aralığı, yöntem ve duruma göre inceleyin.')
       }
     ]
   },
   {
     id: 'lesson',
-    label: 'Ders Raporları',
+    label: t('Ders Raporları'),
     items: [
       {
         id: 'lesson-history',
-        label: 'Ders Geçmişi',
-        title: 'Ders Geçmişi Raporu',
+        label: t('Ders Geçmişi'),
+        title: t('Ders Geçmişi Raporu'),
         description:
-          'Yapılan, telafi edilen ve iptal edilen dersleri öğretmen, öğrenci ve tarih aralığına göre inceleyin.'
+          t('Yapılan, telafi edilen ve iptal edilen dersleri öğretmen, öğrenci ve tarih aralığına göre inceleyin.')
       }
     ]
   },
   {
     id: 'teacher',
-    label: 'Öğretmen Raporları',
+    label: t('Öğretmen Raporları'),
     items: [
       {
         id: 'teacher-tracking',
-        label: 'Öğretmen Takip',
-        title: 'Öğretmen Takip Raporu',
+        label: t('Öğretmen Takip'),
+        title: t('Öğretmen Takip Raporu'),
         description:
-          'Öğretmenlerin branşlarını, öğrencilerini, paketlerini ve öğrenci kayıt tarihlerini inceleyin.'
+          t('Öğretmenlerin branşlarını, öğrencilerini, paketlerini ve öğrenci kayıt tarihlerini inceleyin.')
       },
       {
         id: 'teacher-earnings',
-        label: 'Öğretmen Hakediş',
-        title: 'Öğretmen Hakediş Raporu',
+        label: t('Öğretmen Hakediş'),
+        title: t('Öğretmen Hakediş Raporu'),
         description:
-          'Öğretmenlerin yapılan ders, hakediş, ödenen ve kalan tutarlarını inceleyin.'
+          t('Öğretmenlerin yapılan ders, hakediş, ödenen ve kalan tutarlarını inceleyin.')
       },
       {
         id: 'teacher-payments',
-        label: 'Öğretmen Ödemeleri',
-        title: 'Öğretmen Ödemeleri Raporu',
+        label: t('Öğretmen Ödemeleri'),
+        title: t('Öğretmen Ödemeleri Raporu'),
         description:
-          'Öğretmenlere yapılan ödeme hareketlerini görüntüleyin.'
+          t('Öğretmenlere yapılan ödeme hareketlerini görüntüleyin.')
       }
     ]
   },
   {
     id: 'finance',
-    label: 'Finans Raporları',
+    label: t('Finans Raporları'),
     items: [
       {
         id: 'staff-payments',
-        label: 'Personel Ödemeleri',
-        title: 'Personel Ödemeleri Raporu',
+        label: t('Personel Ödemeleri'),
+        title: t('Personel Ödemeleri Raporu'),
         description:
-          'Maaş, avans, prim ve diğer personel ödemelerini görüntüleyin.'
+          t('Maaş, avans, prim ve diğer personel ödemelerini görüntüleyin.')
       },
       {
         id: 'income-expense',
-        label: 'Gelir-Gider',
-        title: 'Gelir-Gider Raporu',
+        label: t('Gelir-Gider'),
+        title: t('Gelir-Gider Raporu'),
         description:
-          'Gelirleri, giderleri ve net bakiyeyi tek raporda inceleyin.'
+          t('Gelirleri, giderleri ve net bakiyeyi tek raporda inceleyin.')
       }
     ]
   }
@@ -320,22 +321,22 @@ function getReadableGender(gender) {
     normalizedGender === 'kadin' ||
     normalizedGender === 'female'
   ) {
-    return 'Kadın'
+    return t('Kadın')
   }
 
   if (
     normalizedGender === 'erkek' ||
     normalizedGender === 'male'
   ) {
-    return 'Erkek'
+    return t('Erkek')
   }
 
-  return gender || '-'
+  return t(gender || '-')
 }
 
 function formatCurrency(value) {
   return new Intl.NumberFormat(
-    'tr-TR',
+    getLocale(),
     {
       style: 'currency',
       currency: 'TRY',
@@ -367,9 +368,9 @@ function getReadablePaymentPeriod(value) {
   }
 
   return (
-    labels[normalizedValue] ||
+    t(labels[normalizedValue] ||
     value ||
-    '-'
+    '-')
   )
 }
 
@@ -423,7 +424,7 @@ function formatPercentage(value) {
     Number(value || 0)
 
   return `%${new Intl.NumberFormat(
-    'tr-TR',
+    getLocale(),
     {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2
@@ -453,9 +454,9 @@ function getReadableLessonStatus(value) {
   }
 
   return (
-    labels[normalizedValue] ||
+    t(labels[normalizedValue] ||
     value ||
-    '-'
+    '-')
   )
 }
 
@@ -579,8 +580,8 @@ function ReportExportButtons({
         }
       >
         {exporting === 'excel'
-          ? 'Excel hazırlanıyor...'
-          : 'Excel İndir'}
+          ? t('Excel hazırlanıyor...')
+          : t('Excel İndir')}
       </button>
 
       <button
@@ -593,8 +594,8 @@ function ReportExportButtons({
         }
       >
         {exporting === 'pdf'
-          ? 'PDF hazırlanıyor...'
-          : 'PDF İndir'}
+          ? t('PDF hazırlanıyor...')
+          : t('PDF İndir')}
       </button>
     </div>
   )
@@ -619,8 +620,8 @@ function ReportPagination({
     <div className="report-pagination">
       <span>
         {total === 0
-          ? 'Gösterilecek kayıt yok'
-          : `${total} kayıt`}
+          ? t('Gösterilecek kayıt yok')
+          : t('{0} kayıt', total)}
       </span>
 
       <div>
@@ -640,7 +641,7 @@ function ReportPagination({
             loading
           }
         >
-          Önceki
+          {t('Önceki')}
         </button>
 
         <strong>
@@ -664,7 +665,7 @@ function ReportPagination({
             loading
           }
         >
-          Sonraki
+          {t('Sonraki')}
         </button>
       </div>
     </div>
@@ -859,7 +860,7 @@ function StudentTrackingReport({
       }),
     setPage,
     errorMessage:
-      'Öğrenci takip raporu yüklenemedi.',
+      t('Öğrenci takip raporu yüklenemedi.'),
     debounce:
       Boolean(
         searchText.trim()
@@ -902,7 +903,7 @@ function StudentTrackingReport({
           exportRows.length === 0
         ) {
           notify(
-            'Excel’e aktarılacak kayıt bulunmamaktadır.'
+            t('Excel’e aktarılacak kayıt bulunmamaktadır.')
           )
 
           return
@@ -920,42 +921,42 @@ function StudentTrackingReport({
 
         const worksheet =
           workbook.addWorksheet(
-            'Öğrenci Takip'
+            t('Öğrenci Takip')
           )
 
         worksheet.columns = [
           {
-            header: 'Öğrenci',
+            header: t('Öğrenci'),
             key: 'studentName',
             width: 28
           },
           {
-            header: 'Cinsiyet',
+            header: t('Cinsiyet'),
             key: 'gender',
             width: 14
           },
           {
-            header: 'Öğretmen',
+            header: t('Öğretmen'),
             key: 'teacherNames',
             width: 28
           },
           {
-            header: 'Paketler',
+            header: t('Paketler'),
             key: 'packageNames',
             width: 34
           },
           {
-            header: 'Grup',
+            header: t('Grup'),
             key: 'groupNames',
             width: 26
           },
           {
-            header: 'Kayıt Tarihi',
+            header: t('Kayıt Tarihi'),
             key: 'registerDate',
             width: 16
           },
           {
-            header: 'Durum',
+            header: t('Durum'),
             key: 'status',
             width: 13
           }
@@ -993,8 +994,8 @@ function StudentTrackingReport({
 
               status:
                 row.studentIsActive
-                  ? 'Aktif'
-                  : 'Pasif'
+                  ? t('Aktif')
+                  : t('Pasif')
             })
           }
         )
@@ -1030,7 +1031,7 @@ function StudentTrackingReport({
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'Excel dosyası oluşturulamadı.'
+            : t('Excel dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -1055,7 +1056,7 @@ function StudentTrackingReport({
           exportRows.length === 0
         ) {
           notify(
-            'PDF’e aktarılacak kayıt bulunmamaktadır.'
+            t('PDF’e aktarılacak kayıt bulunmamaktadır.')
           )
 
           return
@@ -1067,31 +1068,31 @@ function StudentTrackingReport({
         const tableBody = [
           [
             {
-              text: 'Öğrenci',
+              text: t('Öğrenci'),
               bold: true
             },
             {
-              text: 'Cinsiyet',
+              text: t('Cinsiyet'),
               bold: true
             },
             {
-              text: 'Öğretmen',
+              text: t('Öğretmen'),
               bold: true
             },
             {
-              text: 'Paketler',
+              text: t('Paketler'),
               bold: true
             },
             {
-              text: 'Grup',
+              text: t('Grup'),
               bold: true
             },
             {
-              text: 'Kayıt Tarihi',
+              text: t('Kayıt Tarihi'),
               bold: true
             },
             {
-              text: 'Durum',
+              text: t('Durum'),
               bold: true
             }
           ],
@@ -1143,7 +1144,7 @@ function StudentTrackingReport({
               columns: [
                 {
                   text:
-                    'ARTI AKADEMİ',
+                    t('ARTI AKADEMİ'),
 
                   bold: true,
 
@@ -1152,7 +1153,7 @@ function StudentTrackingReport({
                 },
                 {
                   text:
-                    'ÖĞRENCİ TAKİP RAPORU',
+                    t('ÖĞRENCİ TAKİP RAPORU'),
 
                   alignment:
                     'right',
@@ -1204,7 +1205,7 @@ function StudentTrackingReport({
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'PDF dosyası oluşturulamadı.'
+            : t('PDF dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -1224,7 +1225,7 @@ function StudentTrackingReport({
         <div className="report-filter-grid student-report-filter-grid">
           <div className="form-group">
             <label>
-              Öğrenci Ara
+              {t('Öğrenci Ara')}
             </label>
 
             <input
@@ -1236,13 +1237,13 @@ function StudentTrackingReport({
 
                 setPage(1)
               }}
-              placeholder="Öğrenci, öğretmen, paket veya grup"
+              placeholder={t('Öğrenci, öğretmen, paket veya grup')}
             />
           </div>
 
           <div className="form-group">
             <label>
-              Öğrenci Durumu
+              {t('Öğrenci Durumu')}
             </label>
 
             <select
@@ -1256,22 +1257,22 @@ function StudentTrackingReport({
               }}
             >
               <option value="active">
-                Aktif öğrenciler
+                {t('Aktif öğrenciler')}
               </option>
 
               <option value="passive">
-                Pasif öğrenciler
+                {t('Pasif öğrenciler')}
               </option>
 
               <option value="all">
-                Tüm öğrenciler
+                {t('Tüm öğrenciler')}
               </option>
             </select>
           </div>
 
           <div className="form-group">
             <label>
-              Kurs
+              {t('Kurs')}
             </label>
 
             <select
@@ -1286,7 +1287,7 @@ function StudentTrackingReport({
               }}
             >
               <option value="">
-                Tüm kurslar
+                {t('Tüm kurslar')}
               </option>
 
               {courseOptions.map(
@@ -1306,7 +1307,7 @@ function StudentTrackingReport({
 
           <div className="form-group">
             <label>
-              Ders Türü
+              {t('Ders Türü')}
             </label>
 
             <select
@@ -1327,22 +1328,22 @@ function StudentTrackingReport({
               }}
             >
               <option value="all">
-                Tüm ders türleri
+                {t('Tüm ders türleri')}
               </option>
 
               <option value="group">
-                Grup dersi alanlar
+                {t('Grup dersi alanlar')}
               </option>
 
               <option value="individual">
-                Yalnız bireysel ders alanlar
+                {t('Yalnız bireysel ders alanlar')}
               </option>
             </select>
           </div>
 
           <div className="form-group">
             <label>
-              Grup Dersi
+              {t('Grup Dersi')}
             </label>
 
             <select
@@ -1360,8 +1361,8 @@ function StudentTrackingReport({
             >
               <option value="">
                 {lessonGroupsQuery.isPending
-                  ? 'Gruplar yükleniyor...'
-                  : 'Tüm gruplar'}
+                  ? t('Gruplar yükleniyor...')
+                  : t('Tüm gruplar')}
               </option>
 
               {groupOptions.map(
@@ -1374,7 +1375,7 @@ function StudentTrackingReport({
                   >
                     {group.name}
                     {group.isActive === false
-                      ? ' (pasif)'
+                      ? t(' (pasif)')
                       : ''}
                   </option>
                 )
@@ -1384,7 +1385,7 @@ function StudentTrackingReport({
 
           <div className="form-group">
             <label>
-              Öğretmen
+              {t('Öğretmen')}
             </label>
 
             <select
@@ -1397,7 +1398,7 @@ function StudentTrackingReport({
               }}
             >
               <option value="">
-                Tüm öğretmenler
+                {t('Tüm öğretmenler')}
               </option>
 
               {teacherOptions.map(
@@ -1418,7 +1419,7 @@ function StudentTrackingReport({
 
           <div className="form-group">
             <label>
-              Paket
+              {t('Paket')}
             </label>
 
             <select
@@ -1431,7 +1432,7 @@ function StudentTrackingReport({
               }}
             >
               <option value="">
-                Tüm paketler
+                {t('Tüm paketler')}
               </option>
 
               {packageOptions.map(
@@ -1456,7 +1457,7 @@ function StudentTrackingReport({
             className="cancel-button"
             onClick={clearFilters}
           >
-            Filtreleri Temizle
+            {t('Filtreleri Temizle')}
           </button>
 
           <div className="report-toolbar-actions">
@@ -1471,19 +1472,19 @@ function StudentTrackingReport({
               }}
             >
               <option value="nameAsc">
-                Öğrenci A-Z
+                {t('Öğrenci A-Z')}
               </option>
 
               <option value="nameDesc">
-                Öğrenci Z-A
+                {t('Öğrenci Z-A')}
               </option>
 
               <option value="newest">
-                En yeni kayıt
+                {t('En yeni kayıt')}
               </option>
 
               <option value="oldest">
-                En eski kayıt
+                {t('En eski kayıt')}
               </option>
             </select>
 
@@ -1500,15 +1501,15 @@ function StudentTrackingReport({
               }}
             >
               <option value="10">
-                10 kayıt
+                {t('10 kayıt')}
               </option>
 
               <option value="25">
-                25 kayıt
+                {t('25 kayıt')}
               </option>
 
               <option value="50">
-                50 kayıt
+                {t('50 kayıt')}
               </option>
             </select>
           </div>
@@ -1519,13 +1520,13 @@ function StudentTrackingReport({
         <table className="report-table student-tracking-report-table">
           <thead>
             <tr>
-              <th>Öğrenci</th>
-              <th>Cinsiyet</th>
-              <th>Öğretmen</th>
-              <th>Paketler</th>
-              <th>Grup</th>
-              <th>Kayıt Tarihi</th>
-              <th>Durum</th>
+              <th>{t('Öğrenci')}</th>
+              <th>{t('Cinsiyet')}</th>
+              <th>{t('Öğretmen')}</th>
+              <th>{t('Paketler')}</th>
+              <th>{t('Grup')}</th>
+              <th>{t('Kayıt Tarihi')}</th>
+              <th>{t('Durum')}</th>
             </tr>
           </thead>
 
@@ -1536,7 +1537,7 @@ function StudentTrackingReport({
                   colSpan="7"
                   className="empty-table"
                 >
-                  Rapor yükleniyor...
+                  {t('Rapor yükleniyor...')}
                 </td>
               </tr>
             ) : error ? (
@@ -1554,7 +1555,7 @@ function StudentTrackingReport({
                   colSpan="7"
                   className="empty-table"
                 >
-                  Filtrelere uygun öğrenci kaydı bulunamadı.
+                  {t('Filtrelere uygun öğrenci kaydı bulunamadı.')}
                 </td>
               </tr>
             ) : (
@@ -1609,8 +1610,8 @@ function StudentTrackingReport({
                         }`}
                       >
                         {row.studentIsActive
-                          ? 'Aktif'
-                          : 'Pasif'}
+                          ? t('Aktif')
+                          : t('Pasif')}
                       </span>
                     </td>
                   </tr>
@@ -1682,7 +1683,7 @@ function StudentPaymentReport() {
       getStudentPaymentReportPage,
     setPage,
     errorMessage:
-      'Öğrenci tahsilat raporu yüklenemedi.',
+      t('Öğrenci tahsilat raporu yüklenemedi.'),
     debounce:
       Boolean(
         searchText.trim()
@@ -1721,7 +1722,7 @@ function StudentPaymentReport() {
           exportRows.length === 0
         ) {
           notify(
-            'Excel’e aktarılacak ödeme kaydı bulunmamaktadır.'
+            t('Excel’e aktarılacak ödeme kaydı bulunmamaktadır.')
           )
 
           return
@@ -1739,57 +1740,57 @@ function StudentPaymentReport() {
 
         const worksheet =
           workbook.addWorksheet(
-            'Öğrenci Ödeme'
+            t('Öğrenci Ödeme')
           )
 
         worksheet.columns = [
           {
-            header: 'Öğrenci',
+            header: t('Öğrenci'),
             key: 'studentName',
             width: 28
           },
           {
-            header: 'Paket',
+            header: t('Paket'),
             key: 'packageName',
             width: 28
           },
           {
-            header: 'Öğretmen',
+            header: t('Öğretmen'),
             key: 'teacherName',
             width: 24
           },
           {
-            header: 'Ödeme Dönemi',
+            header: t('Ödeme Dönemi'),
             key: 'paymentPeriod',
             width: 16
           },
           {
-            header: 'Paket Ücreti',
+            header: t('Paket Ücreti'),
             key: 'agreedPrice',
             width: 17
           },
           {
-            header: 'Ödenen',
+            header: t('Ödenen'),
             key: 'paidAmount',
             width: 17
           },
           {
-            header: 'Kalan',
+            header: t('Kalan'),
             key: 'remainingAmount',
             width: 17
           },
           {
-            header: 'Son Ödeme',
+            header: t('Son Ödeme'),
             key: 'lastPaymentDate',
             width: 16
           },
           {
-            header: 'Sonraki Ödeme',
+            header: t('Sonraki Ödeme'),
             key: 'nextPaymentDate',
             width: 17
           },
           {
-            header: 'Ödeme Durumu',
+            header: t('Ödeme Durumu'),
             key: 'paymentStatus',
             width: 22
           }
@@ -1838,7 +1839,7 @@ function StudentPaymentReport() {
                   : '-',
 
               paymentStatus:
-                row.paymentStatus ||
+                t(row.paymentStatus) ||
                 '-'
             })
           }
@@ -1890,7 +1891,7 @@ function StudentPaymentReport() {
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'Excel dosyası oluşturulamadı.'
+            : t('Excel dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -1915,7 +1916,7 @@ function StudentPaymentReport() {
           exportRows.length === 0
         ) {
           notify(
-            'PDF’e aktarılacak ödeme kaydı bulunmamaktadır.'
+            t('PDF’e aktarılacak ödeme kaydı bulunmamaktadır.')
           )
 
           return
@@ -1927,43 +1928,43 @@ function StudentPaymentReport() {
         const tableBody = [
           [
             {
-              text: 'Öğrenci',
+              text: t('Öğrenci'),
               bold: true
             },
             {
-              text: 'Paket',
+              text: t('Paket'),
               bold: true
             },
             {
-              text: 'Öğretmen',
+              text: t('Öğretmen'),
               bold: true
             },
             {
-              text: 'Dönem',
+              text: t('Dönem'),
               bold: true
             },
             {
-              text: 'Ücret',
+              text: t('Ücret'),
               bold: true
             },
             {
-              text: 'Ödenen',
+              text: t('Ödenen'),
               bold: true
             },
             {
-              text: 'Kalan',
+              text: t('Kalan'),
               bold: true
             },
             {
-              text: 'Son Ödeme',
+              text: t('Son Ödeme'),
               bold: true
             },
             {
-              text: 'Sonraki',
+              text: t('Sonraki'),
               bold: true
             },
             {
-              text: 'Durum',
+              text: t('Durum'),
               bold: true
             }
           ],
@@ -2006,7 +2007,7 @@ function StudentPaymentReport() {
                   )
                 : '-',
 
-              row.paymentStatus ||
+              t(row.paymentStatus) ||
                 '-'
             ]
           )
@@ -2029,7 +2030,7 @@ function StudentPaymentReport() {
               columns: [
                 {
                   text:
-                    'ARTI AKADEMİ',
+                    t('ARTI AKADEMİ'),
 
                   bold: true,
 
@@ -2038,7 +2039,7 @@ function StudentPaymentReport() {
                 },
                 {
                   text:
-                    'ÖĞRENCİ ÖDEME RAPORU',
+                    t('ÖĞRENCİ ÖDEME RAPORU'),
 
                   alignment:
                     'right',
@@ -2093,7 +2094,7 @@ function StudentPaymentReport() {
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'PDF dosyası oluşturulamadı.'
+            : t('PDF dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -2113,7 +2114,7 @@ function StudentPaymentReport() {
         <div className="report-filter-grid student-payment-filter-grid">
           <div className="form-group">
             <label>
-              Öğrenci Ara
+              {t('Öğrenci Ara')}
             </label>
 
             <input
@@ -2125,13 +2126,13 @@ function StudentPaymentReport() {
 
                 setPage(1)
               }}
-              placeholder="Öğrenci, paket veya öğretmen"
+              placeholder={t('Öğrenci, paket veya öğretmen')}
             />
           </div>
 
           <div className="form-group">
             <label>
-              Öğrenci Durumu
+              {t('Öğrenci Durumu')}
             </label>
 
             <select
@@ -2145,22 +2146,22 @@ function StudentPaymentReport() {
               }}
             >
               <option value="active">
-                Aktif öğrenciler
+                {t('Aktif öğrenciler')}
               </option>
 
               <option value="passive">
-                Pasif öğrenciler
+                {t('Pasif öğrenciler')}
               </option>
 
               <option value="all">
-                Tüm öğrenciler
+                {t('Tüm öğrenciler')}
               </option>
             </select>
           </div>
 
           <div className="form-group">
             <label>
-              Ödeme Durumu
+              {t('Ödeme Durumu')}
             </label>
 
             <select
@@ -2174,39 +2175,39 @@ function StudentPaymentReport() {
               }}
             >
               <option value="all">
-                Tüm ödeme durumları
+                {t('Tüm ödeme durumları')}
               </option>
 
               <option value="Ödendi">
-                Ödendi
+                {t('Ödendi')}
               </option>
 
               <option value="Kısmi">
-                Kısmi
+                {t('Kısmi')}
               </option>
 
               <option value="Kısmi ve Gecikmiş">
-                Kısmi ve Gecikmiş
+                {t('Kısmi ve Gecikmiş')}
               </option>
 
               <option value="Gecikmiş">
-                Gecikmiş
+                {t('Gecikmiş')}
               </option>
 
               <option value="Ödeme Günü Bugün">
-                Ödeme Günü Bugün
+                {t('Ödeme Günü Bugün')}
               </option>
 
               <option value="Bekliyor">
-                Bekliyor
+                {t('Bekliyor')}
               </option>
 
               <option value="Tarih Girilmedi">
-                Tarih Girilmedi
+                {t('Tarih Girilmedi')}
               </option>
 
               <option value="Ücret Girilmedi">
-                Ücret Girilmedi
+                {t('Ücret Girilmedi')}
               </option>
             </select>
           </div>
@@ -2218,7 +2219,7 @@ function StudentPaymentReport() {
             className="cancel-button"
             onClick={clearFilters}
           >
-            Filtreleri Temizle
+            {t('Filtreleri Temizle')}
           </button>
 
           <div className="report-toolbar-actions">
@@ -2233,43 +2234,43 @@ function StudentPaymentReport() {
               }}
             >
               <option value="nameAsc">
-                Öğrenci A-Z
+                {t('Öğrenci A-Z')}
               </option>
 
               <option value="nameDesc">
-                Öğrenci Z-A
+                {t('Öğrenci Z-A')}
               </option>
 
               <option value="highestPrice">
-                Paket ücreti yüksek
+                {t('Paket ücreti yüksek')}
               </option>
 
               <option value="lowestPrice">
-                Paket ücreti düşük
+                {t('Paket ücreti düşük')}
               </option>
 
               <option value="highestRemaining">
-                Kalan tutar yüksek
+                {t('Kalan tutar yüksek')}
               </option>
 
               <option value="lowestRemaining">
-                Kalan tutar düşük
+                {t('Kalan tutar düşük')}
               </option>
 
               <option value="newestPayment">
-                Son ödeme en yeni
+                {t('Son ödeme en yeni')}
               </option>
 
               <option value="oldestPayment">
-                Son ödeme en eski
+                {t('Son ödeme en eski')}
               </option>
 
               <option value="nextPaymentAsc">
-                Sonraki ödeme yakın
+                {t('Sonraki ödeme yakın')}
               </option>
 
               <option value="nextPaymentDesc">
-                Sonraki ödeme uzak
+                {t('Sonraki ödeme uzak')}
               </option>
             </select>
 
@@ -2286,15 +2287,15 @@ function StudentPaymentReport() {
               }}
             >
               <option value="10">
-                10 kayıt
+                {t('10 kayıt')}
               </option>
 
               <option value="25">
-                25 kayıt
+                {t('25 kayıt')}
               </option>
 
               <option value="50">
-                50 kayıt
+                {t('50 kayıt')}
               </option>
             </select>
           </div>
@@ -2305,16 +2306,16 @@ function StudentPaymentReport() {
         <table className="report-table student-payment-report-table">
           <thead>
             <tr>
-              <th>Öğrenci</th>
-              <th>Paket</th>
-              <th>Öğretmen</th>
-              <th>Dönem</th>
-              <th>Paket Ücreti</th>
-              <th>Ödenen</th>
-              <th>Kalan</th>
-              <th>Son Ödeme</th>
-              <th>Sonraki Ödeme</th>
-              <th>Ödeme Durumu</th>
+              <th>{t('Öğrenci')}</th>
+              <th>{t('Paket')}</th>
+              <th>{t('Öğretmen')}</th>
+              <th>{t('Dönem')}</th>
+              <th>{t('Paket Ücreti')}</th>
+              <th>{t('Ödenen')}</th>
+              <th>{t('Kalan')}</th>
+              <th>{t('Son Ödeme')}</th>
+              <th>{t('Sonraki Ödeme')}</th>
+              <th>{t('Ödeme Durumu')}</th>
             </tr>
           </thead>
 
@@ -2325,7 +2326,7 @@ function StudentPaymentReport() {
                   colSpan="10"
                   className="empty-table"
                 >
-                  Ödeme raporu yükleniyor...
+                  {t('Ödeme raporu yükleniyor...')}
                 </td>
               </tr>
             ) : error ? (
@@ -2343,7 +2344,7 @@ function StudentPaymentReport() {
                   colSpan="10"
                   className="empty-table"
                 >
-                  Filtrelere uygun ödeme kaydı bulunamadı.
+                  {t('Filtrelere uygun ödeme kaydı bulunamadı.')}
                 </td>
               </tr>
             ) : (
@@ -2420,7 +2421,7 @@ function StudentPaymentReport() {
                           row.paymentStatus
                         )}`}
                       >
-                        {row.paymentStatus ||
+                        {t(row.paymentStatus) ||
                           '-'}
                       </span>
                     </td>
@@ -2519,7 +2520,7 @@ function TeacherTrackingReport() {
       getTeacherTrackingReportPage,
     setPage,
     errorMessage:
-      'Öğretmen takip raporu yüklenemedi.',
+      t('Öğretmen takip raporu yüklenemedi.'),
     debounce:
       Boolean(
         searchText.trim() ||
@@ -2613,7 +2614,7 @@ function TeacherTrackingReport() {
             [teacherId]:
               detailError instanceof Error
                 ? detailError.message
-                : 'Öğretmen detayları yüklenemedi.'
+                : t('Öğretmen detayları yüklenemedi.')
           })
         )
       } finally {
@@ -2639,7 +2640,7 @@ function TeacherTrackingReport() {
           exportRows.length === 0
         ) {
           notify(
-            'Excel’e aktarılacak öğretmen kaydı bulunmamaktadır.'
+            t('Excel’e aktarılacak öğretmen kaydı bulunmamaktadır.')
           )
 
           return
@@ -2657,69 +2658,69 @@ function TeacherTrackingReport() {
 
         const worksheet =
           workbook.addWorksheet(
-            'Öğretmen Takip'
+            t('Öğretmen Takip')
           )
 
         worksheet.columns = [
           {
-            header: 'Öğretmen',
+            header: t('Öğretmen'),
             key: 'teacherName',
             width: 27
           },
           {
-            header: 'Branşlar',
+            header: t('Branşlar'),
             key: 'specialtyNames',
             width: 26
           },
           {
-            header: 'Durum',
+            header: t('Durum'),
             key: 'teacherStatus',
             width: 14
           },
           {
             header:
-              'Bireysel Öğrenci',
+              t('Bireysel Öğrenci'),
             key:
               'individualStudentCount',
             width: 18
           },
           {
             header:
-              'Grup Öğrencisi',
+              t('Grup Öğrencisi'),
             key:
               'groupStudentCount',
             width: 18
           },
           {
-            header: 'Grup Sayısı',
+            header: t('Grup Sayısı'),
             key: 'groupCount',
             width: 15
           },
           {
             header:
-              'Haftalık Ders',
+              t('Haftalık Ders'),
             key: 'weeklyLessonCount',
             width: 16
           },
           {
-            header: 'Kayıt Türü',
+            header: t('Kayıt Türü'),
             key: 'recordType',
             width: 15
           },
           {
             header:
-              'Öğrenci / Grup',
+              t('Öğrenci / Grup'),
             key: 'studentGroup',
             width: 36
           },
           {
-            header: 'Paket',
+            header: t('Paket'),
             key: 'packageName',
             width: 29
           },
           {
             header:
-              'Öğrenci Kayıt Tarihi',
+              t('Öğrenci Kayıt Tarihi'),
             key: 'studentRegisterDate',
             width: 22
           }
@@ -2746,8 +2747,8 @@ function TeacherTrackingReport() {
 
                 teacherStatus:
                   teacher.teacherIsActive
-                    ? 'Aktif'
-                    : 'Pasif',
+                    ? t('Aktif')
+                    : t('Pasif'),
 
                 individualStudentCount:
                   teacher.individualStudentCount,
@@ -2794,8 +2795,8 @@ function TeacherTrackingReport() {
                   teacherStatus:
                     isFirstDetail
                       ? teacher.teacherIsActive
-                        ? 'Aktif'
-                        : 'Pasif'
+                        ? t('Aktif')
+                        : t('Pasif')
                       : '',
 
                   individualStudentCount:
@@ -2819,7 +2820,7 @@ function TeacherTrackingReport() {
                       : '',
 
                   recordType:
-                    detail.recordTypeLabel ||
+                    t(detail.recordTypeLabel) ||
                     '-',
 
                   studentGroup:
@@ -2938,7 +2939,7 @@ function TeacherTrackingReport() {
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'Excel dosyası oluşturulamadı.'
+            : t('Excel dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -2963,7 +2964,7 @@ function TeacherTrackingReport() {
           exportRows.length === 0
         ) {
           notify(
-            'PDF’e aktarılacak öğretmen kaydı bulunmamaktadır.'
+            t('PDF’e aktarılacak öğretmen kaydı bulunmamaktadır.')
           )
 
           return
@@ -3118,7 +3119,7 @@ function TeacherTrackingReport() {
                   [
                     {
                       text:
-                        `ÖĞRETMEN — ${teacher.teacherName}`,
+                        t('ÖĞRETMEN — {0}', teacher.teacherName),
 
                       colSpan: 6,
 
@@ -3142,37 +3143,37 @@ function TeacherTrackingReport() {
                   [
                     {
                       text:
-                        'Branşlar',
+                        t('Branşlar'),
 
                       bold: true
                     },
                     {
                       text:
-                        'Durum',
+                        t('Durum'),
 
                       bold: true
                     },
                     {
                       text:
-                        'Bireysel Öğrenci',
+                        t('Bireysel Öğrenci'),
 
                       bold: true
                     },
                     {
                       text:
-                        'Grup Öğrencisi',
+                        t('Grup Öğrencisi'),
 
                       bold: true
                     },
                     {
                       text:
-                        'Grup Sayısı',
+                        t('Grup Sayısı'),
 
                       bold: true
                     },
                     {
                       text:
-                        'Haftalık Ders',
+                        t('Haftalık Ders'),
 
                       bold: true
                     }
@@ -3219,25 +3220,25 @@ function TeacherTrackingReport() {
               [
                 {
                   text:
-                    'Kayıt Türü',
+                    t('Kayıt Türü'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Öğrenci / Grup',
+                    t('Öğrenci / Grup'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Paket',
+                    t('Paket'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Öğrenci Kayıt Tarihi',
+                    t('Öğrenci Kayıt Tarihi'),
 
                   bold: true
                 }
@@ -3250,7 +3251,7 @@ function TeacherTrackingReport() {
               detailBody.push([
                 '-',
 
-                'Bu öğretmene bağlı aktif öğrenci veya grup bulunmamaktadır.',
+                t('Bu öğretmene bağlı aktif öğrenci veya grup bulunmamaktadır.'),
 
                 '-',
 
@@ -3333,7 +3334,7 @@ function TeacherTrackingReport() {
               columns: [
                 {
                   text:
-                    'ARTI AKADEMİ',
+                    t('ARTI AKADEMİ'),
 
                   bold: true,
 
@@ -3343,7 +3344,7 @@ function TeacherTrackingReport() {
 
                 {
                   text:
-                    'ÖĞRETMEN TAKİP RAPORU',
+                    t('ÖĞRETMEN TAKİP RAPORU'),
 
                   alignment:
                     'right',
@@ -3378,7 +3379,7 @@ function TeacherTrackingReport() {
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'PDF dosyası oluşturulamadı.'
+            : t('PDF dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -3398,7 +3399,7 @@ function TeacherTrackingReport() {
         <div className="report-filter-grid">
           <div className="form-group">
             <label>
-              Öğretmen Ara
+              {t('Öğretmen Ara')}
             </label>
 
             <input
@@ -3410,13 +3411,13 @@ function TeacherTrackingReport() {
 
                 setPage(1)
               }}
-              placeholder="Öğretmen, branş, paket, telefon veya e-posta"
+              placeholder={t('Öğretmen, branş, paket, telefon veya e-posta')}
             />
           </div>
 
           <div className="form-group">
             <label>
-              Öğretmen Durumu
+              {t('Öğretmen Durumu')}
             </label>
 
             <select
@@ -3430,22 +3431,22 @@ function TeacherTrackingReport() {
               }}
             >
               <option value="active">
-                Aktif öğretmenler
+                {t('Aktif öğretmenler')}
               </option>
 
               <option value="passive">
-                Pasif öğretmenler
+                {t('Pasif öğretmenler')}
               </option>
 
               <option value="all">
-                Tüm öğretmenler
+                {t('Tüm öğretmenler')}
               </option>
             </select>
           </div>
 
           <div className="form-group">
             <label>
-              Branş Ara
+              {t('Branş Ara')}
             </label>
 
             <input
@@ -3457,13 +3458,13 @@ function TeacherTrackingReport() {
 
                 setPage(1)
               }}
-              placeholder="Örneğin gitar"
+              placeholder={t('Örneğin gitar')}
             />
           </div>
 
           <div className="form-group">
             <label>
-              Paket Ara
+              {t('Paket Ara')}
             </label>
 
             <input
@@ -3475,7 +3476,7 @@ function TeacherTrackingReport() {
 
                 setPage(1)
               }}
-              placeholder="Örneğin aylık gitar"
+              placeholder={t('Örneğin aylık gitar')}
             />
           </div>
         </div>
@@ -3486,7 +3487,7 @@ function TeacherTrackingReport() {
             className="cancel-button"
             onClick={clearFilters}
           >
-            Filtreleri Temizle
+            {t('Filtreleri Temizle')}
           </button>
 
           <div className="report-toolbar-actions">
@@ -3501,47 +3502,47 @@ function TeacherTrackingReport() {
               }}
             >
               <option value="nameAsc">
-                Öğretmen A-Z
+                {t('Öğretmen A-Z')}
               </option>
 
               <option value="nameDesc">
-                Öğretmen Z-A
+                {t('Öğretmen Z-A')}
               </option>
 
               <option value="totalStudentDesc">
-                Toplam öğrenci çok-az
+                {t('Toplam öğrenci çok-az')}
               </option>
 
               <option value="totalStudentAsc">
-                Toplam öğrenci az-çok
+                {t('Toplam öğrenci az-çok')}
               </option>
 
               <option value="individualStudentDesc">
-                Bireysel öğrenci çok-az
+                {t('Bireysel öğrenci çok-az')}
               </option>
 
               <option value="groupCountDesc">
-                Grup sayısı çok-az
+                {t('Grup sayısı çok-az')}
               </option>
 
               <option value="groupCountAsc">
-                Grup sayısı az-çok
+                {t('Grup sayısı az-çok')}
               </option>
 
               <option value="weeklyLessonDesc">
-                Haftalık ders çok-az
+                {t('Haftalık ders çok-az')}
               </option>
 
               <option value="weeklyLessonAsc">
-                Haftalık ders az-çok
+                {t('Haftalık ders az-çok')}
               </option>
 
               <option value="newestTeacher">
-                En yeni öğretmen
+                {t('En yeni öğretmen')}
               </option>
 
               <option value="oldestTeacher">
-                En eski öğretmen
+                {t('En eski öğretmen')}
               </option>
             </select>
 
@@ -3558,15 +3559,15 @@ function TeacherTrackingReport() {
               }}
             >
               <option value="10">
-                10 kayıt
+                {t('10 kayıt')}
               </option>
 
               <option value="25">
-                25 kayıt
+                {t('25 kayıt')}
               </option>
 
               <option value="50">
-                50 kayıt
+                {t('50 kayıt')}
               </option>
             </select>
           </div>
@@ -3596,15 +3597,15 @@ function TeacherTrackingReport() {
 
           <thead>
             <tr>
-              <th>Öğretmen</th>
-              <th>Branşlar</th>
-              <th>Tanımlı Paketler</th>
-              <th>Bireysel Öğrenci</th>
-              <th>Grup Öğrencisi</th>
-              <th>Grup Sayısı</th>
-              <th>Haftalık Ders</th>
-              <th>Durum</th>
-              <th>Detay</th>
+              <th>{t('Öğretmen')}</th>
+              <th>{t('Branşlar')}</th>
+              <th>{t('Tanımlı Paketler')}</th>
+              <th>{t('Bireysel Öğrenci')}</th>
+              <th>{t('Grup Öğrencisi')}</th>
+              <th>{t('Grup Sayısı')}</th>
+              <th>{t('Haftalık Ders')}</th>
+              <th>{t('Durum')}</th>
+              <th>{t('Detay')}</th>
             </tr>
           </thead>
 
@@ -3615,7 +3616,7 @@ function TeacherTrackingReport() {
                   colSpan="9"
                   className="empty-table"
                 >
-                  Öğretmen raporu yükleniyor...
+                  {t('Öğretmen raporu yükleniyor...')}
                 </td>
               </tr>
             ) : error ? (
@@ -3633,7 +3634,7 @@ function TeacherTrackingReport() {
                   colSpan="9"
                   className="empty-table"
                 >
-                  Filtrelere uygun öğretmen kaydı bulunamadı.
+                  {t('Filtrelere uygun öğretmen kaydı bulunamadı.')}
                 </td>
               </tr>
             ) : (
@@ -3721,8 +3722,8 @@ function TeacherTrackingReport() {
                           }`}
                         >
                           {row.teacherIsActive
-                            ? 'Aktif'
-                            : 'Pasif'}
+                            ? t('Aktif')
+                            : t('Pasif')}
                         </span>
                       </td>
 
@@ -3737,8 +3738,8 @@ function TeacherTrackingReport() {
                           }
                         >
                           {isExpanded
-                            ? 'Kapat'
-                            : 'Göster'}
+                            ? t('Kapat')
+                            : t('Göster')}
                         </button>
                       </td>
                     </tr>
@@ -3754,7 +3755,7 @@ function TeacherTrackingReport() {
                                 </strong>
 
                                 <span>
-                                  Bireysel ve grup öğrencileri
+                                  {t('Bireysel ve grup öğrencileri')}
                                 </span>
                               </div>
 
@@ -3765,8 +3766,7 @@ function TeacherTrackingReport() {
                                 </span>
 
                                 <span>
-                                  {row.groupStudentCount}{' '}
-                                  grup öğrencisi
+                                  {t('{0} grup öğrencisi', row.groupStudentCount)}
                                 </span>
 
                                 <span>
@@ -3775,15 +3775,14 @@ function TeacherTrackingReport() {
                                 </span>
 
                                 <span>
-                                  {row.weeklyLessonCount}{' '}
-                                  haftalık ders
+                                  {t('{0} haftalık ders', row.weeklyLessonCount)}
                                 </span>
                               </div>
                             </div>
 
                             {isDetailLoading ? (
                               <div className="teacher-detail-state">
-                                Detaylar yükleniyor...
+                                {t('Detaylar yükleniyor...')}
                               </div>
                             ) : detailError ? (
                               <div className="teacher-detail-state error">
@@ -3792,7 +3791,7 @@ function TeacherTrackingReport() {
                             ) : details.length ===
                               0 ? (
                               <div className="teacher-detail-state">
-                                Bu öğretmene bağlı aktif öğrenci veya grup bulunmamaktadır.
+                                {t('Bu öğretmene bağlı aktif öğrenci veya grup bulunmamaktadır.')}
                               </div>
                             ) : (
                               <div className="teacher-detail-table-wrapper">
@@ -3800,19 +3799,19 @@ function TeacherTrackingReport() {
                                   <thead>
                                     <tr>
                                       <th>
-                                        Kayıt Türü
+                                        {t('Kayıt Türü')}
                                       </th>
 
                                       <th>
-                                        Öğrenci / Grup
+                                        {t('Öğrenci / Grup')}
                                       </th>
 
                                       <th>
-                                        Paket
+                                        {t('Paket')}
                                       </th>
 
                                       <th>
-                                        Öğrenci Kayıt Tarihi
+                                        {t('Öğrenci Kayıt Tarihi')}
                                       </th>
                                     </tr>
                                   </thead>
@@ -3838,7 +3837,7 @@ function TeacherTrackingReport() {
                                                   : 'individual'
                                               }`}
                                             >
-                                              {detail.recordTypeLabel ||
+                                              {t(detail.recordTypeLabel) ||
                                                 '-'}
                                             </span>
                                           </td>
@@ -3978,7 +3977,7 @@ function TeacherEarningsReport() {
       getTeacherEarningsReportPage,
     setPage,
     errorMessage:
-      'Öğretmen hakediş raporu yüklenemedi.',
+      t('Öğretmen hakediş raporu yüklenemedi.'),
     debounce:
       Boolean(
         searchText.trim() ||
@@ -4071,7 +4070,7 @@ function TeacherEarningsReport() {
             [teacherId]:
               detailError instanceof Error
                 ? detailError.message
-                : 'Öğretmen hakediş detayları yüklenemedi.'
+                : t('Öğretmen hakediş detayları yüklenemedi.')
           })
         )
       } finally {
@@ -4097,7 +4096,7 @@ function TeacherEarningsReport() {
           exportRows.length === 0
         ) {
           notify(
-            'Excel’e aktarılacak hakediş kaydı bulunmamaktadır.'
+            t('Excel’e aktarılacak hakediş kaydı bulunmamaktadır.')
           )
 
           return
@@ -4115,87 +4114,87 @@ function TeacherEarningsReport() {
 
         const worksheet =
           workbook.addWorksheet(
-            'Öğretmen Hakediş'
+            t('Öğretmen Hakediş')
           )
 
         worksheet.columns = [
           {
-            header: 'Öğretmen',
+            header: t('Öğretmen'),
             key: 'teacherName',
             width: 26
           },
           {
-            header: 'Branş',
+            header: t('Branş'),
             key: 'branch',
             width: 22
           },
           {
-            header: 'Komisyon',
+            header: t('Komisyon'),
             key: 'summaryCommission',
             width: 14
           },
           {
-            header: 'Yapılan Ders',
+            header: t('Yapılan Ders'),
             key: 'completedLessonCount',
             width: 16
           },
           {
-            header: 'Ders Bedeli Toplamı',
+            header: t('Ders Bedeli Toplamı'),
             key: 'totalLessonAmount',
             width: 21
           },
           {
-            header: 'Toplam Hakediş',
+            header: t('Toplam Hakediş'),
             key: 'totalEarning',
             width: 19
           },
           {
-            header: 'Ödenen',
+            header: t('Ödenen'),
             key: 'totalPaid',
             width: 17
           },
           {
-            header: 'Kalan',
+            header: t('Kalan'),
             key: 'remainingPayment',
             width: 17
           },
           {
-            header: 'Hakediş Durumu',
+            header: t('Hakediş Durumu'),
             key: 'earningStatus',
             width: 19
           },
           {
-            header: 'Ders Tarihi',
+            header: t('Ders Tarihi'),
             key: 'lessonDate',
             width: 16
           },
           {
-            header: 'Ders Durumu',
+            header: t('Ders Durumu'),
             key: 'lessonStatus',
             width: 18
           },
           {
-            header: 'Öğrenci / Grup',
+            header: t('Öğrenci / Grup'),
             key: 'studentOrGroupName',
             width: 36
           },
           {
-            header: 'Paket',
+            header: t('Paket'),
             key: 'packageName',
             width: 28
           },
           {
-            header: 'Ders Birim Bedeli',
+            header: t('Ders Birim Bedeli'),
             key: 'unitPrice',
             width: 19
           },
           {
-            header: 'Ders Komisyonu',
+            header: t('Ders Komisyonu'),
             key: 'detailCommission',
             width: 17
           },
           {
-            header: 'Ders Hakedişi',
+            header: t('Ders Hakedişi'),
             key: 'teacherEarning',
             width: 18
           }
@@ -4241,7 +4240,7 @@ function TeacherEarningsReport() {
                   teacher.remainingPayment,
 
                 earningStatus:
-                  teacher.earningStatus,
+                  t(teacher.earningStatus),
 
                 lessonDate: '-',
                 lessonStatus: '-',
@@ -4310,7 +4309,7 @@ function TeacherEarningsReport() {
 
                   earningStatus:
                     isFirstDetail
-                      ? teacher.earningStatus
+                      ? t(teacher.earningStatus)
                       : '',
 
                   lessonDate:
@@ -4455,7 +4454,7 @@ function TeacherEarningsReport() {
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'Excel dosyası oluşturulamadı.'
+            : t('Excel dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -4480,7 +4479,7 @@ function TeacherEarningsReport() {
           exportRows.length === 0
         ) {
           notify(
-            'PDF’e aktarılacak hakediş kaydı bulunmamaktadır.'
+            t('PDF’e aktarılacak hakediş kaydı bulunmamaktadır.')
           )
 
           return
@@ -4637,7 +4636,7 @@ function TeacherEarningsReport() {
                   [
                     {
                       text:
-                        `ÖĞRETMEN — ${teacher.teacherName}`,
+                        t('ÖĞRETMEN — {0}', teacher.teacherName),
 
                       colSpan: 8,
 
@@ -4663,49 +4662,49 @@ function TeacherEarningsReport() {
                   [
                     {
                       text:
-                        'Branş',
+                        t('Branş'),
 
                       bold: true
                     },
                     {
                       text:
-                        'Komisyon',
+                        t('Komisyon'),
 
                       bold: true
                     },
                     {
                       text:
-                        'Yapılan Ders',
+                        t('Yapılan Ders'),
 
                       bold: true
                     },
                     {
                       text:
-                        'Ders Bedeli',
+                        t('Ders Bedeli'),
 
                       bold: true
                     },
                     {
                       text:
-                        'Toplam Hakediş',
+                        t('Toplam Hakediş'),
 
                       bold: true
                     },
                     {
                       text:
-                        'Ödenen',
+                        t('Ödenen'),
 
                       bold: true
                     },
                     {
                       text:
-                        'Kalan',
+                        t('Kalan'),
 
                       bold: true
                     },
                     {
                       text:
-                        'Durum',
+                        t('Durum'),
 
                       bold: true
                     }
@@ -4759,43 +4758,43 @@ function TeacherEarningsReport() {
               [
                 {
                   text:
-                    'Ders Tarihi',
+                    t('Ders Tarihi'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Ders Durumu',
+                    t('Ders Durumu'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Öğrenci / Grup',
+                    t('Öğrenci / Grup'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Paket',
+                    t('Paket'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Birim Bedel',
+                    t('Birim Bedel'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Komisyon',
+                    t('Komisyon'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Ders Hakedişi',
+                    t('Ders Hakedişi'),
 
                   bold: true
                 }
@@ -4809,7 +4808,7 @@ function TeacherEarningsReport() {
                 '-',
                 '-',
 
-                'Bu öğretmene ait hakediş oluşturan ders bulunmamaktadır.',
+                t('Bu öğretmene ait hakediş oluşturan ders bulunmamaktadır.'),
 
                 '-',
                 '-',
@@ -4900,7 +4899,7 @@ function TeacherEarningsReport() {
               columns: [
                 {
                   text:
-                    'ARTI AKADEMİ',
+                    t('ARTI AKADEMİ'),
 
                   bold: true,
 
@@ -4910,7 +4909,7 @@ function TeacherEarningsReport() {
 
                 {
                   text:
-                    'ÖĞRETMEN HAKEDİŞ RAPORU',
+                    t('ÖĞRETMEN HAKEDİŞ RAPORU'),
 
                   alignment:
                     'right',
@@ -4945,7 +4944,7 @@ function TeacherEarningsReport() {
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'PDF dosyası oluşturulamadı.'
+            : t('PDF dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -4965,7 +4964,7 @@ function TeacherEarningsReport() {
         <div className="report-filter-grid">
           <div className="form-group">
             <label>
-              Öğretmen Ara
+              {t('Öğretmen Ara')}
             </label>
 
             <input
@@ -4977,13 +4976,13 @@ function TeacherEarningsReport() {
 
                 setPage(1)
               }}
-              placeholder="Öğretmen veya branş"
+              placeholder={t('Öğretmen veya branş')}
             />
           </div>
 
           <div className="form-group">
             <label>
-              Öğretmen Durumu
+              {t('Öğretmen Durumu')}
             </label>
 
             <select
@@ -4997,22 +4996,22 @@ function TeacherEarningsReport() {
               }}
             >
               <option value="active">
-                Aktif öğretmenler
+                {t('Aktif öğretmenler')}
               </option>
 
               <option value="passive">
-                Pasif öğretmenler
+                {t('Pasif öğretmenler')}
               </option>
 
               <option value="all">
-                Tüm öğretmenler
+                {t('Tüm öğretmenler')}
               </option>
             </select>
           </div>
 
           <div className="form-group">
             <label>
-              Branş Ara
+              {t('Branş Ara')}
             </label>
 
             <input
@@ -5024,13 +5023,13 @@ function TeacherEarningsReport() {
 
                 setPage(1)
               }}
-              placeholder="Örneğin gitar"
+              placeholder={t('Örneğin gitar')}
             />
           </div>
 
           <div className="form-group">
             <label>
-              Hakediş Durumu
+              {t('Hakediş Durumu')}
             </label>
 
             <select
@@ -5044,27 +5043,27 @@ function TeacherEarningsReport() {
               }}
             >
               <option value="all">
-                Tüm hakediş durumları
+                {t('Tüm hakediş durumları')}
               </option>
 
               <option value="waiting">
-                Bekliyor
+                {t('Bekliyor')}
               </option>
 
               <option value="partial">
-                Kısmi Ödendi
+                {t('Kısmi Ödendi')}
               </option>
 
               <option value="paid">
-                Ödendi
+                {t('Ödendi')}
               </option>
 
               <option value="overpaid">
-                Fazla Ödendi
+                {t('Fazla Ödendi')}
               </option>
 
               <option value="none">
-                Hakediş Yok
+                {t('Hakediş Yok')}
               </option>
             </select>
           </div>
@@ -5076,7 +5075,7 @@ function TeacherEarningsReport() {
             className="cancel-button"
             onClick={clearFilters}
           >
-            Filtreleri Temizle
+            {t('Filtreleri Temizle')}
           </button>
 
           <div className="report-toolbar-actions">
@@ -5091,47 +5090,47 @@ function TeacherEarningsReport() {
               }}
             >
               <option value="nameAsc">
-                Öğretmen A-Z
+                {t('Öğretmen A-Z')}
               </option>
 
               <option value="nameDesc">
-                Öğretmen Z-A
+                {t('Öğretmen Z-A')}
               </option>
 
               <option value="lessonCountDesc">
-                Yapılan ders çok-az
+                {t('Yapılan ders çok-az')}
               </option>
 
               <option value="lessonCountAsc">
-                Yapılan ders az-çok
+                {t('Yapılan ders az-çok')}
               </option>
 
               <option value="lessonAmountDesc">
-                Ders bedeli yüksek
+                {t('Ders bedeli yüksek')}
               </option>
 
               <option value="lessonAmountAsc">
-                Ders bedeli düşük
+                {t('Ders bedeli düşük')}
               </option>
 
               <option value="earningDesc">
-                Hakediş yüksek
+                {t('Hakediş yüksek')}
               </option>
 
               <option value="earningAsc">
-                Hakediş düşük
+                {t('Hakediş düşük')}
               </option>
 
               <option value="paidDesc">
-                Ödenen yüksek
+                {t('Ödenen yüksek')}
               </option>
 
               <option value="remainingDesc">
-                Kalan yüksek
+                {t('Kalan yüksek')}
               </option>
 
               <option value="remainingAsc">
-                Kalan düşük
+                {t('Kalan düşük')}
               </option>
             </select>
 
@@ -5148,15 +5147,15 @@ function TeacherEarningsReport() {
               }}
             >
               <option value="10">
-                10 kayıt
+                {t('10 kayıt')}
               </option>
 
               <option value="25">
-                25 kayıt
+                {t('25 kayıt')}
               </option>
 
               <option value="50">
-                50 kayıt
+                {t('50 kayıt')}
               </option>
             </select>
           </div>
@@ -5187,16 +5186,16 @@ function TeacherEarningsReport() {
 
           <thead>
             <tr>
-              <th>Öğretmen</th>
-              <th>Branş</th>
-              <th className="teacher-earning-center-column">Komisyon</th>
-              <th className="teacher-earning-center-column">Yapılan Ders</th>
-              <th className="teacher-earning-money-column">Ders Bedeli</th>
-              <th className="teacher-earning-money-column">Toplam Hakediş</th>
-              <th className="teacher-earning-money-column">Ödenen</th>
-              <th className="teacher-earning-money-column">Kalan</th>
-              <th className="teacher-earning-center-column">Durum</th>
-              <th className="teacher-earning-center-column">Detay</th>
+              <th>{t('Öğretmen')}</th>
+              <th>{t('Branş')}</th>
+              <th className="teacher-earning-center-column">{t('Komisyon')}</th>
+              <th className="teacher-earning-center-column">{t('Yapılan Ders')}</th>
+              <th className="teacher-earning-money-column">{t('Ders Bedeli')}</th>
+              <th className="teacher-earning-money-column">{t('Toplam Hakediş')}</th>
+              <th className="teacher-earning-money-column">{t('Ödenen')}</th>
+              <th className="teacher-earning-money-column">{t('Kalan')}</th>
+              <th className="teacher-earning-center-column">{t('Durum')}</th>
+              <th className="teacher-earning-center-column">{t('Detay')}</th>
             </tr>
           </thead>
 
@@ -5207,7 +5206,7 @@ function TeacherEarningsReport() {
                   colSpan="10"
                   className="empty-table"
                 >
-                  Öğretmen hakediş raporu yükleniyor...
+                  {t('Öğretmen hakediş raporu yükleniyor...')}
                 </td>
               </tr>
             ) : error ? (
@@ -5225,7 +5224,7 @@ function TeacherEarningsReport() {
                   colSpan="10"
                   className="empty-table"
                 >
-                  Filtrelere uygun hakediş kaydı bulunamadı.
+                  {t('Filtrelere uygun hakediş kaydı bulunamadı.')}
                 </td>
               </tr>
             ) : (
@@ -5316,7 +5315,7 @@ function TeacherEarningsReport() {
                             row.earningStatusClass
                           )}`}
                         >
-                          {row.earningStatus}
+                          {t(row.earningStatus)}
                         </span>
                       </td>
 
@@ -5331,8 +5330,8 @@ function TeacherEarningsReport() {
                           }
                         >
                           {isExpanded
-                            ? 'Kapat'
-                            : 'Göster'}
+                            ? t('Kapat')
+                            : t('Göster')}
                         </button>
                       </td>
                     </tr>
@@ -5348,7 +5347,7 @@ function TeacherEarningsReport() {
                                 </strong>
 
                                 <span>
-                                  Hakedişi oluşturan dersler
+                                  {t('Hakedişi oluşturan dersler')}
                                 </span>
                               </div>
 
@@ -5359,24 +5358,22 @@ function TeacherEarningsReport() {
                                 </span>
 
                                 <span>
-                                  {formatCurrency(
+                                  {t('{0} hakediş', formatCurrency(
                                     row.totalEarning
-                                  )}{' '}
-                                  hakediş
+                                  ))}
                                 </span>
 
                                 <span>
-                                  {formatCurrency(
+                                  {t('{0} ödendi', formatCurrency(
                                     row.totalPaid
-                                  )}{' '}
-                                  ödendi
+                                  ))}
                                 </span>
 
                                 <span>
                                   {row.remainingPayment < 0
-                                    ? `${formatCurrency(
+                                    ? t('{0} fazla ödendi', formatCurrency(
                                         Math.abs(row.remainingPayment)
-                                      )} fazla ödendi`
+                                      ))
                                     : `${formatCurrency(
                                         row.remainingPayment
                                       )} kalan`}
@@ -5386,7 +5383,7 @@ function TeacherEarningsReport() {
 
                             {isDetailLoading ? (
                               <div className="teacher-detail-state">
-                                Ders detayları yükleniyor...
+                                {t('Ders detayları yükleniyor...')}
                               </div>
                             ) : detailError ? (
                               <div className="teacher-detail-state error">
@@ -5395,7 +5392,7 @@ function TeacherEarningsReport() {
                             ) : details.length ===
                               0 ? (
                               <div className="teacher-detail-state">
-                                Bu öğretmene ait hakediş oluşturan ders bulunmamaktadır.
+                                {t('Bu öğretmene ait hakediş oluşturan ders bulunmamaktadır.')}
                               </div>
                             ) : (
                               <div className="teacher-detail-table-wrapper">
@@ -5403,31 +5400,31 @@ function TeacherEarningsReport() {
                                   <thead>
                                     <tr>
                                       <th>
-                                        Ders Tarihi
+                                        {t('Ders Tarihi')}
                                       </th>
 
                                       <th>
-                                        Ders Durumu
+                                        {t('Ders Durumu')}
                                       </th>
 
                                       <th>
-                                        Öğrenci / Grup
+                                        {t('Öğrenci / Grup')}
                                       </th>
 
                                       <th>
-                                        Paket
+                                        {t('Paket')}
                                       </th>
 
                                       <th>
-                                        Birim Bedel
+                                        {t('Birim Bedel')}
                                       </th>
 
                                       <th>
-                                        Komisyon
+                                        {t('Komisyon')}
                                       </th>
 
                                       <th>
-                                        Ders Hakedişi
+                                        {t('Ders Hakedişi')}
                                       </th>
                                     </tr>
                                   </thead>
@@ -5576,7 +5573,7 @@ function TeacherPaymentsReport() {
       getTeacherPaymentsReportPage,
     setPage,
     errorMessage:
-      'Öğretmen ödemeleri raporu yüklenemedi.',
+      t('Öğretmen ödemeleri raporu yüklenemedi.'),
     debounce:
       Boolean(
         searchText.trim()
@@ -5617,7 +5614,7 @@ function TeacherPaymentsReport() {
           exportRows.length === 0
         ) {
           notify(
-            'Excel’e aktarılacak öğretmen ödeme kaydı bulunmamaktadır.'
+            t('Excel’e aktarılacak öğretmen ödeme kaydı bulunmamaktadır.')
           )
 
           return
@@ -5635,42 +5632,42 @@ function TeacherPaymentsReport() {
 
         const worksheet =
           workbook.addWorksheet(
-            'Öğretmen Ödemeleri'
+            t('Öğretmen Ödemeleri')
           )
 
         worksheet.columns = [
           {
-            header: 'Öğretmen',
+            header: t('Öğretmen'),
             key: 'teacherName',
             width: 28
           },
           {
-            header: 'Ödeme Tarihi',
+            header: t('Ödeme Tarihi'),
             key: 'paymentDate',
             width: 18
           },
           {
-            header: 'Tutar',
+            header: t('Tutar'),
             key: 'amount',
             width: 18
           },
           {
-            header: 'Ödeme Yöntemi',
+            header: t('Ödeme Yöntemi'),
             key: 'paymentMethod',
             width: 20
           },
           {
-            header: 'Referans No',
+            header: t('Referans No'),
             key: 'referenceNumber',
             width: 24
           },
           {
-            header: 'Not',
+            header: t('Not'),
             key: 'note',
             width: 38
           },
           {
-            header: 'Durum',
+            header: t('Durum'),
             key: 'status',
             width: 14
           }
@@ -5694,7 +5691,7 @@ function TeacherPaymentsReport() {
                 row.amount,
 
               paymentMethod:
-                row.paymentMethod ||
+                t(row.paymentMethod) ||
                 '-',
 
               referenceNumber:
@@ -5706,7 +5703,7 @@ function TeacherPaymentsReport() {
                 '-',
 
               status:
-                row.status ||
+                t(row.status) ||
                 '-'
             })
           }
@@ -5777,7 +5774,7 @@ function TeacherPaymentsReport() {
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'Excel dosyası oluşturulamadı.'
+            : t('Excel dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -5802,7 +5799,7 @@ function TeacherPaymentsReport() {
           exportRows.length === 0
         ) {
           notify(
-            'PDF’e aktarılacak öğretmen ödeme kaydı bulunmamaktadır.'
+            t('PDF’e aktarılacak öğretmen ödeme kaydı bulunmamaktadır.')
           )
 
           return
@@ -5924,7 +5921,7 @@ function TeacherPaymentsReport() {
               [
                 {
                   text:
-                    `ÖĞRETMEN — ${teacherName}`,
+                    t('ÖĞRETMEN — {0}', teacherName),
 
                   colSpan: 6,
 
@@ -5948,37 +5945,37 @@ function TeacherPaymentsReport() {
               [
                 {
                   text:
-                    'Ödeme Tarihi',
+                    t('Ödeme Tarihi'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Tutar',
+                    t('Tutar'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Ödeme Yöntemi',
+                    t('Ödeme Yöntemi'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Referans No',
+                    t('Referans No'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Not',
+                    t('Not'),
 
                   bold: true
                 },
                 {
                   text:
-                    'Durum',
+                    t('Durum'),
 
                   bold: true
                 }
@@ -6060,7 +6057,7 @@ function TeacherPaymentsReport() {
               columns: [
                 {
                   text:
-                    'ARTI AKADEMİ',
+                    t('ARTI AKADEMİ'),
 
                   bold: true,
 
@@ -6070,7 +6067,7 @@ function TeacherPaymentsReport() {
 
                 {
                   text:
-                    'ÖĞRETMEN ÖDEMELERİ RAPORU',
+                    t('ÖĞRETMEN ÖDEMELERİ RAPORU'),
 
                   alignment:
                     'right',
@@ -6105,7 +6102,7 @@ function TeacherPaymentsReport() {
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'PDF dosyası oluşturulamadı.'
+            : t('PDF dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -6125,7 +6122,7 @@ function TeacherPaymentsReport() {
         <div className="report-filter-grid">
           <div className="form-group">
             <label>
-              Ödeme Ara
+              {t('Ödeme Ara')}
             </label>
 
             <input
@@ -6137,13 +6134,13 @@ function TeacherPaymentsReport() {
 
                 setPage(1)
               }}
-              placeholder="Öğretmen, referans no veya not"
+              placeholder={t('Öğretmen, referans no veya not')}
             />
           </div>
 
           <div className="form-group">
             <label>
-              Ödeme Yöntemi
+              {t('Ödeme Yöntemi')}
             </label>
 
             <select
@@ -6157,34 +6154,34 @@ function TeacherPaymentsReport() {
               }}
             >
               <option value="">
-                Tüm yöntemler
+                {t('Tüm yöntemler')}
               </option>
 
               <option value="Nakit">
-                Nakit
+                {t('Nakit')}
               </option>
 
               <option value="Havale/EFT">
-                Havale/EFT
+                {t('Havale/EFT')}
               </option>
 
               <option value="Kredi Kartı">
-                Kredi Kartı
+                {t('Kredi Kartı')}
               </option>
 
               <option value="Banka Kartı">
-                Banka Kartı
+                {t('Banka Kartı')}
               </option>
 
               <option value="Diğer">
-                Diğer
+                {t('Diğer')}
               </option>
             </select>
           </div>
 
           <div className="form-group">
             <label>
-              Başlangıç Tarihi
+              {t('Başlangıç Tarihi')}
             </label>
 
             <input
@@ -6202,7 +6199,7 @@ function TeacherPaymentsReport() {
 
           <div className="form-group">
             <label>
-              Bitiş Tarihi
+              {t('Bitiş Tarihi')}
             </label>
 
             <input
@@ -6229,7 +6226,7 @@ function TeacherPaymentsReport() {
             className="cancel-button"
             onClick={clearFilters}
           >
-            Filtreleri Temizle
+            {t('Filtreleri Temizle')}
           </button>
 
           <div className="report-toolbar-actions">
@@ -6244,27 +6241,27 @@ function TeacherPaymentsReport() {
               }}
             >
               <option value="newest">
-                En yeni ödeme
+                {t('En yeni ödeme')}
               </option>
 
               <option value="oldest">
-                En eski ödeme
+                {t('En eski ödeme')}
               </option>
 
               <option value="amountDesc">
-                Tutar yüksek-düşük
+                {t('Tutar yüksek-düşük')}
               </option>
 
               <option value="amountAsc">
-                Tutar düşük-yüksek
+                {t('Tutar düşük-yüksek')}
               </option>
 
               <option value="teacherAsc">
-                Öğretmen A-Z
+                {t('Öğretmen A-Z')}
               </option>
 
               <option value="teacherDesc">
-                Öğretmen Z-A
+                {t('Öğretmen Z-A')}
               </option>
             </select>
 
@@ -6281,15 +6278,15 @@ function TeacherPaymentsReport() {
               }}
             >
               <option value="10">
-                10 kayıt
+                {t('10 kayıt')}
               </option>
 
               <option value="25">
-                25 kayıt
+                {t('25 kayıt')}
               </option>
 
               <option value="50">
-                50 kayıt
+                {t('50 kayıt')}
               </option>
             </select>
           </div>
@@ -6300,13 +6297,13 @@ function TeacherPaymentsReport() {
         <table className="report-table teacher-payments-report-table">
           <thead>
             <tr>
-              <th>Öğretmen</th>
-              <th>Ödeme Tarihi</th>
-              <th>Tutar</th>
-              <th>Ödeme Yöntemi</th>
-              <th>Referans No</th>
-              <th>Not</th>
-              <th>Durum</th>
+              <th>{t('Öğretmen')}</th>
+              <th>{t('Ödeme Tarihi')}</th>
+              <th>{t('Tutar')}</th>
+              <th>{t('Ödeme Yöntemi')}</th>
+              <th>{t('Referans No')}</th>
+              <th>{t('Not')}</th>
+              <th>{t('Durum')}</th>
             </tr>
           </thead>
 
@@ -6317,7 +6314,7 @@ function TeacherPaymentsReport() {
                   colSpan="7"
                   className="empty-table"
                 >
-                  Öğretmen ödemeleri yükleniyor...
+                  {t('Öğretmen ödemeleri yükleniyor...')}
                 </td>
               </tr>
             ) : error ? (
@@ -6335,7 +6332,7 @@ function TeacherPaymentsReport() {
                   colSpan="7"
                   className="empty-table"
                 >
-                  Filtrelere uygun öğretmen ödeme kaydı bulunamadı.
+                  {t('Filtrelere uygun öğretmen ödeme kaydı bulunamadı.')}
                 </td>
               </tr>
             ) : (
@@ -6370,7 +6367,7 @@ function TeacherPaymentsReport() {
                     </td>
 
                     <td>
-                      {row.paymentMethod ||
+                      {t(row.paymentMethod) ||
                         '-'}
                     </td>
 
@@ -6400,7 +6397,7 @@ function TeacherPaymentsReport() {
                             : 'passive'
                         }`}
                       >
-                        {row.status ||
+                        {t(row.status) ||
                           '-'}
                       </span>
                     </td>
@@ -6486,7 +6483,7 @@ function StaffPaymentsReport() {
       getStaffPaymentsReportPage,
     setPage,
     errorMessage:
-      'Personel ödemeleri raporu yüklenemedi.',
+      t('Personel ödemeleri raporu yüklenemedi.'),
     debounce:
       Boolean(
         searchText.trim()
@@ -6529,7 +6526,7 @@ function StaffPaymentsReport() {
           exportRows.length === 0
         ) {
           notify(
-            'Excel’e aktarılacak personel ödeme kaydı bulunmamaktadır.'
+            t('Excel’e aktarılacak personel ödeme kaydı bulunmamaktadır.')
           )
 
           return
@@ -6547,52 +6544,52 @@ function StaffPaymentsReport() {
 
         const worksheet =
           workbook.addWorksheet(
-            'Personel Ödemeleri'
+            t('Personel Ödemeleri')
           )
 
         worksheet.columns = [
           {
-            header: 'Personel',
+            header: t('Personel'),
             key: 'staffName',
             width: 26
           },
           {
-            header: 'Görev / Unvan',
+            header: t('Görev / Unvan'),
             key: 'roleTitle',
             width: 23
           },
           {
-            header: 'Ödeme Türü',
+            header: t('Ödeme Türü'),
             key: 'paymentType',
             width: 18
           },
           {
-            header: 'Ödeme Dönemi',
+            header: t('Ödeme Dönemi'),
             key: 'paymentPeriod',
             width: 19
           },
           {
-            header: 'Ödeme Tarihi',
+            header: t('Ödeme Tarihi'),
             key: 'paymentDate',
             width: 18
           },
           {
-            header: 'Tutar',
+            header: t('Tutar'),
             key: 'amount',
             width: 18
           },
           {
-            header: 'Ödeme Yöntemi',
+            header: t('Ödeme Yöntemi'),
             key: 'paymentMethod',
             width: 20
           },
           {
-            header: 'Referans No',
+            header: t('Referans No'),
             key: 'referenceNumber',
             width: 23
           },
           {
-            header: 'Not',
+            header: t('Not'),
             key: 'note',
             width: 36
           }
@@ -6610,7 +6607,7 @@ function StaffPaymentsReport() {
                 '-',
 
               paymentType:
-                row.paymentType ||
+                t(row.paymentType) ||
                 '-',
 
               paymentPeriod:
@@ -6628,7 +6625,7 @@ function StaffPaymentsReport() {
                 row.amount,
 
               paymentMethod:
-                row.paymentMethod ||
+                t(row.paymentMethod) ||
                 '-',
 
               referenceNumber:
@@ -6707,7 +6704,7 @@ function StaffPaymentsReport() {
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'Excel dosyası oluşturulamadı.'
+            : t('Excel dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -6732,7 +6729,7 @@ function StaffPaymentsReport() {
           exportRows.length === 0
         ) {
           notify(
-            'PDF’e aktarılacak personel ödeme kaydı bulunmamaktadır.'
+            t('PDF’e aktarılacak personel ödeme kaydı bulunmamaktadır.')
           )
 
           return
@@ -6745,63 +6742,63 @@ function StaffPaymentsReport() {
           [
             {
               text:
-                'Personel',
+                t('Personel'),
 
               bold:
                 true
             },
             {
               text:
-                'Görev / Unvan',
+                t('Görev / Unvan'),
 
               bold:
                 true
             },
             {
               text:
-                'Ödeme Türü',
+                t('Ödeme Türü'),
 
               bold:
                 true
             },
             {
               text:
-                'Ödeme Dönemi',
+                t('Ödeme Dönemi'),
 
               bold:
                 true
             },
             {
               text:
-                'Ödeme Tarihi',
+                t('Ödeme Tarihi'),
 
               bold:
                 true
             },
             {
               text:
-                'Tutar',
+                t('Tutar'),
 
               bold:
                 true
             },
             {
               text:
-                'Ödeme Yöntemi',
+                t('Ödeme Yöntemi'),
 
               bold:
                 true
             },
             {
               text:
-                'Referans No',
+                t('Referans No'),
 
               bold:
                 true
             },
             {
               text:
-                'Not',
+                t('Not'),
 
               bold:
                 true
@@ -6816,7 +6813,7 @@ function StaffPaymentsReport() {
               row.roleTitle ||
                 '-',
 
-              row.paymentType ||
+              t(row.paymentType) ||
                 '-',
 
               row.paymentPeriod ||
@@ -6832,7 +6829,7 @@ function StaffPaymentsReport() {
                 row.amount
               ),
 
-              row.paymentMethod ||
+              t(row.paymentMethod) ||
                 '-',
 
               row.referenceNumber ||
@@ -6862,7 +6859,7 @@ function StaffPaymentsReport() {
               columns: [
                 {
                   text:
-                    'ARTI AKADEMİ',
+                    t('ARTI AKADEMİ'),
 
                   bold:
                     true,
@@ -6873,7 +6870,7 @@ function StaffPaymentsReport() {
 
                 {
                   text:
-                    'PERSONEL ÖDEMELERİ RAPORU',
+                    t('PERSONEL ÖDEMELERİ RAPORU'),
 
                   alignment:
                     'right',
@@ -6961,7 +6958,7 @@ function StaffPaymentsReport() {
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'PDF dosyası oluşturulamadı.'
+            : t('PDF dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -6989,7 +6986,7 @@ function StaffPaymentsReport() {
         <div className="report-filter-grid">
           <div className="form-group">
             <label>
-              Personel Ara
+              {t('Personel Ara')}
             </label>
 
             <input
@@ -7003,13 +7000,13 @@ function StaffPaymentsReport() {
 
                 setPage(1)
               }}
-              placeholder="Personel, görev, dönem, referans veya not"
+              placeholder={t('Personel, görev, dönem, referans veya not')}
             />
           </div>
 
           <div className="form-group">
             <label>
-              Ödeme Türü
+              {t('Ödeme Türü')}
             </label>
 
             <select
@@ -7025,38 +7022,38 @@ function StaffPaymentsReport() {
               }}
             >
               <option value="">
-                Tüm ödeme türleri
+                {t('Tüm ödeme türleri')}
               </option>
 
               <option value="Maaş">
-                Maaş
+                {t('Maaş')}
               </option>
 
               <option value="Avans">
-                Avans
+                {t('Avans')}
               </option>
 
               <option value="Prim">
-                Prim
+                {t('Prim')}
               </option>
 
               <option value="Fazla Mesai">
-                Fazla Mesai
+                {t('Fazla Mesai')}
               </option>
 
               <option value="Yol / Yemek">
-                Yol / Yemek
+                {t('Yol / Yemek')}
               </option>
 
               <option value="Diğer">
-                Diğer
+                {t('Diğer')}
               </option>
             </select>
           </div>
 
           <div className="form-group">
             <label>
-              Ödeme Yöntemi
+              {t('Ödeme Yöntemi')}
             </label>
 
             <select
@@ -7072,23 +7069,23 @@ function StaffPaymentsReport() {
               }}
             >
               <option value="">
-                Tüm yöntemler
+                {t('Tüm yöntemler')}
               </option>
 
               <option value="Nakit">
-                Nakit
+                {t('Nakit')}
               </option>
 
               <option value="Havale / EFT">
-                Havale / EFT
+                {t('Havale / EFT')}
               </option>
 
               <option value="Kredi Kartı">
-                Kredi Kartı
+                {t('Kredi Kartı')}
               </option>
 
               <option value="Banka Kartı">
-                Banka Kartı
+                {t('Banka Kartı')}
               </option>
             </select>
           </div>
@@ -7110,7 +7107,7 @@ function StaffPaymentsReport() {
           >
             <div className="form-group">
               <label>
-                Başlangıç Tarihi
+                {t('Başlangıç Tarihi')}
               </label>
 
               <input
@@ -7130,7 +7127,7 @@ function StaffPaymentsReport() {
 
             <div className="form-group">
               <label>
-                Bitiş Tarihi
+                {t('Bitiş Tarihi')}
               </label>
 
               <input
@@ -7162,7 +7159,7 @@ function StaffPaymentsReport() {
               clearFilters
             }
           >
-            Filtreleri Temizle
+            {t('Filtreleri Temizle')}
           </button>
 
           <div className="report-toolbar-actions">
@@ -7179,27 +7176,27 @@ function StaffPaymentsReport() {
               }}
             >
               <option value="newest">
-                En yeni ödeme
+                {t('En yeni ödeme')}
               </option>
 
               <option value="oldest">
-                En eski ödeme
+                {t('En eski ödeme')}
               </option>
 
               <option value="amountDesc">
-                Tutar yüksek-düşük
+                {t('Tutar yüksek-düşük')}
               </option>
 
               <option value="amountAsc">
-                Tutar düşük-yüksek
+                {t('Tutar düşük-yüksek')}
               </option>
 
               <option value="staffAsc">
-                Personel A-Z
+                {t('Personel A-Z')}
               </option>
 
               <option value="staffDesc">
-                Personel Z-A
+                {t('Personel Z-A')}
               </option>
             </select>
 
@@ -7218,15 +7215,15 @@ function StaffPaymentsReport() {
               }}
             >
               <option value="10">
-                10 kayıt
+                {t('10 kayıt')}
               </option>
 
               <option value="25">
-                25 kayıt
+                {t('25 kayıt')}
               </option>
 
               <option value="50">
-                50 kayıt
+                {t('50 kayıt')}
               </option>
             </select>
           </div>
@@ -7304,15 +7301,15 @@ function StaffPaymentsReport() {
           <thead>
             <tr>
               {[
-                'Personel',
-                'Görev / Unvan',
-                'Ödeme Türü',
-                'Ödeme Dönemi',
-                'Ödeme Tarihi',
-                'Tutar',
-                'Ödeme Yöntemi',
-                'Referans No',
-                'Not'
+                t('Personel'),
+                t('Görev / Unvan'),
+                t('Ödeme Türü'),
+                t('Ödeme Dönemi'),
+                t('Ödeme Tarihi'),
+                t('Tutar'),
+                t('Ödeme Yöntemi'),
+                t('Referans No'),
+                t('Not')
               ].map(
                 (header) => (
                   <th
@@ -7338,7 +7335,7 @@ function StaffPaymentsReport() {
                   colSpan="9"
                   className="empty-table"
                 >
-                  Personel ödemeleri yükleniyor...
+                  {t('Personel ödemeleri yükleniyor...')}
                 </td>
               </tr>
             ) : error ? (
@@ -7356,7 +7353,7 @@ function StaffPaymentsReport() {
                   colSpan="9"
                   className="empty-table"
                 >
-                  Filtrelere uygun personel ödeme kaydı bulunamadı.
+                  {t('Filtrelere uygun personel ödeme kaydı bulunamadı.')}
                 </td>
               </tr>
             ) : (
@@ -7395,7 +7392,7 @@ function StaffPaymentsReport() {
                           'center'
                       }}
                     >
-                      {row.paymentType ||
+                      {t(row.paymentType) ||
                         '-'}
                     </td>
 
@@ -7441,7 +7438,7 @@ function StaffPaymentsReport() {
                           'center'
                       }}
                     >
-                      {row.paymentMethod ||
+                      {t(row.paymentMethod) ||
                         '-'}
                     </td>
 
@@ -7557,7 +7554,7 @@ function PaymentMovementsReport() {
       getPaymentMovementsReportPage,
     setPage,
     errorMessage:
-      'Tahsilat hareketleri raporu yüklenemedi.',
+      t('Tahsilat hareketleri raporu yüklenemedi.'),
     debounce:
       Boolean(
         searchText.trim()
@@ -7601,7 +7598,7 @@ function PaymentMovementsReport() {
           exportRows.length === 0
         ) {
           alert(
-            'Excel’e aktarılacak tahsilat hareketi bulunmamaktadır.'
+            t('Excel’e aktarılacak tahsilat hareketi bulunmamaktadır.')
           )
 
           return
@@ -7619,67 +7616,67 @@ function PaymentMovementsReport() {
 
         const worksheet =
           workbook.addWorksheet(
-            'Tahsilat Hareketleri'
+            t('Tahsilat Hareketleri')
           )
 
         worksheet.columns = [
           {
-            header: 'Tahsilat Tarihi',
+            header: t('Tahsilat Tarihi'),
             key: 'paymentDate',
             width: 17
           },
           {
-            header: 'Öğrenci',
+            header: t('Öğrenci'),
             key: 'studentName',
             width: 26
           },
           {
-            header: 'Paket',
+            header: t('Paket'),
             key: 'packageName',
             width: 24
           },
           {
-            header: 'Öğretmen',
+            header: t('Öğretmen'),
             key: 'teacherName',
             width: 24
           },
           {
-            header: 'Dönem',
+            header: t('Dönem'),
             key: 'paymentPeriod',
             width: 16
           },
           {
-            header: 'Paket Ücreti',
+            header: t('Paket Ücreti'),
             key: 'packagePrice',
             width: 17
           },
           {
-            header: 'Alınan Tutar',
+            header: t('Alınan Tutar'),
             key: 'amount',
             width: 17
           },
           {
-            header: 'Güncel Kalan',
+            header: t('Güncel Kalan'),
             key: 'remainingAmount',
             width: 17
           },
           {
-            header: 'Ödeme Yöntemi',
+            header: t('Ödeme Yöntemi'),
             key: 'paymentMethod',
             width: 18
           },
           {
-            header: 'Durum',
+            header: t('Durum'),
             key: 'collectionStatus',
             width: 16
           },
           {
-            header: 'Dekont / İşlem No',
+            header: t('Dekont / İşlem No'),
             key: 'referenceNumber',
             width: 22
           },
           {
-            header: 'Not',
+            header: t('Not'),
             key: 'note',
             width: 34
           }
@@ -7721,11 +7718,11 @@ function PaymentMovementsReport() {
                 row.remainingAmount,
 
               paymentMethod:
-                row.paymentMethod ||
+                t(row.paymentMethod) ||
                 '-',
 
               collectionStatus:
-                row.collectionStatus ||
+                t(row.collectionStatus) ||
                 '-',
 
               referenceNumber:
@@ -7804,7 +7801,7 @@ function PaymentMovementsReport() {
         alert(
           exportError instanceof Error
             ? exportError.message
-            : 'Excel dosyası oluşturulamadı.'
+            : t('Excel dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -7829,7 +7826,7 @@ function PaymentMovementsReport() {
           exportRows.length === 0
         ) {
           alert(
-            'PDF’e aktarılacak tahsilat hareketi bulunmamaktadır.'
+            t('PDF’e aktarılacak tahsilat hareketi bulunmamaktadır.')
           )
 
           return
@@ -7839,16 +7836,16 @@ function PaymentMovementsReport() {
           await getPdfMake()
 
         const headers = [
-          'Tarih',
-          'Öğrenci',
-          'Paket',
-          'Öğretmen',
-          'Dönem',
-          'Alınan',
-          'Kalan',
-          'Yöntem',
-          'Durum',
-          'Dekont No'
+          t('Tarih'),
+          t('Öğrenci'),
+          t('Paket'),
+          t('Öğretmen'),
+          t('Dönem'),
+          t('Alınan'),
+          t('Kalan'),
+          t('Yöntem'),
+          t('Durum'),
+          t('Dekont No')
         ]
 
         const tableBody = [
@@ -7890,10 +7887,10 @@ function PaymentMovementsReport() {
                 row.remainingAmount
               ),
 
-              row.paymentMethod ||
+              t(row.paymentMethod) ||
                 '-',
 
-              row.collectionStatus ||
+              t(row.collectionStatus) ||
                 '-',
 
               row.referenceNumber ||
@@ -7920,7 +7917,7 @@ function PaymentMovementsReport() {
               columns: [
                 {
                   text:
-                    'ARTI AKADEMİ',
+                    t('ARTI AKADEMİ'),
 
                   bold:
                     true,
@@ -7931,7 +7928,7 @@ function PaymentMovementsReport() {
 
                 {
                   text:
-                    'TAHSİLAT HAREKETLERİ RAPORU',
+                    t('TAHSİLAT HAREKETLERİ RAPORU'),
 
                   alignment:
                     'right',
@@ -8020,7 +8017,7 @@ function PaymentMovementsReport() {
         alert(
           exportError instanceof Error
             ? exportError.message
-            : 'PDF dosyası oluşturulamadı.'
+            : t('PDF dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -8048,7 +8045,7 @@ function PaymentMovementsReport() {
         <div className="report-filter-grid">
           <div className="form-group">
             <label>
-              Tahsilat Ara
+              {t('Tahsilat Ara')}
             </label>
 
             <input
@@ -8062,13 +8059,13 @@ function PaymentMovementsReport() {
 
                 setPage(1)
               }}
-              placeholder="Öğrenci, paket, öğretmen, dönem veya dekont"
+              placeholder={t('Öğrenci, paket, öğretmen, dönem veya dekont')}
             />
           </div>
 
           <div className="form-group">
             <label>
-              Durum
+              {t('Durum')}
             </label>
 
             <select
@@ -8084,22 +8081,22 @@ function PaymentMovementsReport() {
               }}
             >
               <option value="">
-                Tüm durumlar
+                {t('Tüm durumlar')}
               </option>
 
               <option value="Kısmi Ödeme">
-                Kısmi Ödeme
+                {t('Kısmi Ödeme')}
               </option>
 
               <option value="Tamamlandı">
-                Tamamlandı
+                {t('Tamamlandı')}
               </option>
             </select>
           </div>
 
           <div className="form-group">
             <label>
-              Ödeme Yöntemi
+              {t('Ödeme Yöntemi')}
             </label>
 
             <select
@@ -8115,23 +8112,23 @@ function PaymentMovementsReport() {
               }}
             >
               <option value="">
-                Tüm yöntemler
+                {t('Tüm yöntemler')}
               </option>
 
               <option value="Nakit">
-                Nakit
+                {t('Nakit')}
               </option>
 
               <option value="Havale / EFT">
-                Havale / EFT
+                {t('Havale / EFT')}
               </option>
 
               <option value="Kredi Kartı">
-                Kredi Kartı
+                {t('Kredi Kartı')}
               </option>
 
               <option value="Banka Kartı">
-                Banka Kartı
+                {t('Banka Kartı')}
               </option>
             </select>
           </div>
@@ -8153,7 +8150,7 @@ function PaymentMovementsReport() {
           >
             <div className="form-group">
               <label>
-                Başlangıç Tarihi
+                {t('Başlangıç Tarihi')}
               </label>
 
               <input
@@ -8177,7 +8174,7 @@ function PaymentMovementsReport() {
 
             <div className="form-group">
               <label>
-                Bitiş Tarihi
+                {t('Bitiş Tarihi')}
               </label>
 
               <input
@@ -8209,7 +8206,7 @@ function PaymentMovementsReport() {
               clearFilters
             }
           >
-            Filtreleri Temizle
+            {t('Filtreleri Temizle')}
           </button>
 
           <div className="report-toolbar-actions">
@@ -8226,27 +8223,27 @@ function PaymentMovementsReport() {
               }}
             >
               <option value="newest">
-                En yeni tahsilat
+                {t('En yeni tahsilat')}
               </option>
 
               <option value="oldest">
-                En eski tahsilat
+                {t('En eski tahsilat')}
               </option>
 
               <option value="amountDesc">
-                Tutar yüksek-düşük
+                {t('Tutar yüksek-düşük')}
               </option>
 
               <option value="amountAsc">
-                Tutar düşük-yüksek
+                {t('Tutar düşük-yüksek')}
               </option>
 
               <option value="studentAsc">
-                Öğrenci A-Z
+                {t('Öğrenci A-Z')}
               </option>
 
               <option value="studentDesc">
-                Öğrenci Z-A
+                {t('Öğrenci Z-A')}
               </option>
             </select>
 
@@ -8265,15 +8262,15 @@ function PaymentMovementsReport() {
               }}
             >
               <option value="10">
-                10 kayıt
+                {t('10 kayıt')}
               </option>
 
               <option value="25">
-                25 kayıt
+                {t('25 kayıt')}
               </option>
 
               <option value="50">
-                50 kayıt
+                {t('50 kayıt')}
               </option>
             </select>
           </div>
@@ -8285,15 +8282,15 @@ function PaymentMovementsReport() {
           <thead>
             <tr>
               {[
-                'Tahsilat Tarihi',
-                'Öğrenci',
-                'Paket / Dönem',
-                'Öğretmen',
-                'Alınan Tutar',
-                'Güncel Kalan',
-                'Ödeme Yöntemi',
-                'Durum',
-                'Dekont / Not'
+                t('Tahsilat Tarihi'),
+                t('Öğrenci'),
+                t('Paket / Dönem'),
+                t('Öğretmen'),
+                t('Alınan Tutar'),
+                t('Güncel Kalan'),
+                t('Ödeme Yöntemi'),
+                t('Durum'),
+                t('Dekont / Not')
               ].map(
                 (header) => (
                   <th
@@ -8315,7 +8312,7 @@ function PaymentMovementsReport() {
                   colSpan="9"
                   className="empty-table"
                 >
-                  Tahsilat hareketleri yükleniyor...
+                  {t('Tahsilat hareketleri yükleniyor...')}
                 </td>
               </tr>
             ) : error ? (
@@ -8333,7 +8330,7 @@ function PaymentMovementsReport() {
                   colSpan="9"
                   className="empty-table"
                 >
-                  Filtrelere uygun tahsilat hareketi bulunamadı.
+                  {t('Filtrelere uygun tahsilat hareketi bulunamadı.')}
                 </td>
               </tr>
             ) : (
@@ -8392,7 +8389,7 @@ function PaymentMovementsReport() {
                     </td>
 
                     <td>
-                      {row.paymentMethod ||
+                      {t(row.paymentMethod) ||
                         '-'}
                     </td>
 
@@ -8405,7 +8402,7 @@ function PaymentMovementsReport() {
                             : 'passive'
                         }`}
                       >
-                        {row.collectionStatus ||
+                        {t(row.collectionStatus) ||
                           '-'}
                       </span>
                     </td>
@@ -8540,7 +8537,7 @@ function LessonHistoryReport() {
       getLessonHistoryReportPage,
     setPage,
     errorMessage:
-      'Ders geçmişi raporu yüklenemedi.'
+      t('Ders geçmişi raporu yüklenemedi.')
   })
 
   const exportFilters = {
@@ -8591,7 +8588,7 @@ function LessonHistoryReport() {
           exportRows.length === 0
         ) {
           alert(
-            'Excel’e aktarılacak ders kaydı bulunmamaktadır.'
+            t('Excel’e aktarılacak ders kaydı bulunmamaktadır.')
           )
 
           return
@@ -8609,52 +8606,52 @@ function LessonHistoryReport() {
 
         const worksheet =
           workbook.addWorksheet(
-            'Ders Geçmişi'
+            t('Ders Geçmişi')
           )
 
         worksheet.columns = [
           {
-            header: 'Tarih',
+            header: t('Tarih'),
             key: 'lessonDate',
             width: 14
           },
           {
-            header: 'Gün',
+            header: t('Gün'),
             key: 'day',
             width: 13
           },
           {
-            header: 'Saat',
+            header: t('Saat'),
             key: 'time',
             width: 10
           },
           {
-            header: 'Öğretmen',
+            header: t('Öğretmen'),
             key: 'teacherName',
             width: 24
           },
           {
-            header: 'Öğrenci / Grup',
+            header: t('Öğrenci / Grup'),
             key: 'studentOrGroupName',
             width: 26
           },
           {
-            header: 'Ders',
+            header: t('Ders'),
             key: 'lessonName',
             width: 28
           },
           {
-            header: 'Ders Türü',
+            header: t('Ders Türü'),
             key: 'lessonType',
             width: 13
           },
           {
-            header: 'Durum',
+            header: t('Durum'),
             key: 'status',
             width: 16
           },
           {
-            header: 'Not',
+            header: t('Not'),
             key: 'note',
             width: 36
           }
@@ -8671,7 +8668,7 @@ function LessonHistoryReport() {
                   : '-',
 
               day:
-                row.day ||
+                t(row.day) ||
                 '-',
 
               time:
@@ -8693,8 +8690,8 @@ function LessonHistoryReport() {
 
               lessonType:
                 row.isMakeup
-                  ? 'Telafi'
-                  : 'Normal',
+                  ? t('Telafi')
+                  : t('Normal'),
 
               status:
                 getReadableLessonStatus(
@@ -8760,7 +8757,7 @@ function LessonHistoryReport() {
         alert(
           exportError instanceof Error
             ? exportError.message
-            : 'Excel dosyası oluşturulamadı.'
+            : t('Excel dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -8785,7 +8782,7 @@ function LessonHistoryReport() {
           exportRows.length === 0
         ) {
           alert(
-            'PDF’e aktarılacak ders kaydı bulunmamaktadır.'
+            t('PDF’e aktarılacak ders kaydı bulunmamaktadır.')
           )
 
           return
@@ -8795,15 +8792,15 @@ function LessonHistoryReport() {
           await getPdfMake()
 
         const headers = [
-          'Tarih',
-          'Gün',
-          'Saat',
-          'Öğretmen',
-          'Öğrenci / Grup',
-          'Ders',
-          'Tür',
-          'Durum',
-          'Not'
+          t('Tarih'),
+          t('Gün'),
+          t('Saat'),
+          t('Öğretmen'),
+          t('Öğrenci / Grup'),
+          t('Ders'),
+          t('Tür'),
+          t('Durum'),
+          t('Not')
         ]
 
         const tableBody = [
@@ -8825,7 +8822,7 @@ function LessonHistoryReport() {
                   )
                 : '-',
 
-              row.day ||
+              t(row.day) ||
                 '-',
 
               row.time ||
@@ -8873,7 +8870,7 @@ function LessonHistoryReport() {
               columns: [
                 {
                   text:
-                    'ARTI AKADEMİ',
+                    t('ARTI AKADEMİ'),
 
                   bold:
                     true,
@@ -8884,7 +8881,7 @@ function LessonHistoryReport() {
 
                 {
                   text:
-                    'DERS GEÇMİŞİ RAPORU',
+                    t('DERS GEÇMİŞİ RAPORU'),
 
                   alignment:
                     'right',
@@ -8972,7 +8969,7 @@ function LessonHistoryReport() {
         alert(
           exportError instanceof Error
             ? exportError.message
-            : 'PDF dosyası oluşturulamadı.'
+            : t('PDF dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -9000,7 +8997,7 @@ function LessonHistoryReport() {
         <div className="report-filter-grid">
           <div className="form-group">
             <label>
-              Öğretmen
+              {t('Öğretmen')}
             </label>
 
             <select
@@ -9017,8 +9014,8 @@ function LessonHistoryReport() {
             >
               <option value="">
                 {filterOptionsQuery.isPending
-                  ? 'Yükleniyor...'
-                  : 'Tüm öğretmenler'}
+                  ? t('Yükleniyor...')
+                  : t('Tüm öğretmenler')}
               </option>
 
               {teacherOptions.map(
@@ -9040,7 +9037,7 @@ function LessonHistoryReport() {
 
           <div className="form-group">
             <label>
-              Öğrenci
+              {t('Öğrenci')}
             </label>
 
             <select
@@ -9057,8 +9054,8 @@ function LessonHistoryReport() {
             >
               <option value="">
                 {filterOptionsQuery.isPending
-                  ? 'Yükleniyor...'
-                  : 'Tüm öğrenciler'}
+                  ? t('Yükleniyor...')
+                  : t('Tüm öğrenciler')}
               </option>
 
               {studentOptions.map(
@@ -9080,7 +9077,7 @@ function LessonHistoryReport() {
 
           <div className="form-group">
             <label>
-              Durum
+              {t('Durum')}
             </label>
 
             <select
@@ -9096,26 +9093,26 @@ function LessonHistoryReport() {
               }}
             >
               <option value="">
-                Tüm durumlar
+                {t('Tüm durumlar')}
               </option>
 
               <option value="Yapıldı">
-                Yapıldı
+                {t('Yapıldı')}
               </option>
 
               <option value="Telafi yapıldı">
-                Telafi yapıldı
+                {t('Telafi yapıldı')}
               </option>
 
               <option value="İptal edildi">
-                İptal edildi
+                {t('İptal edildi')}
               </option>
             </select>
           </div>
 
           <div className="form-group">
             <label>
-              Ders Türü
+              {t('Ders Türü')}
             </label>
 
             <select
@@ -9131,22 +9128,22 @@ function LessonHistoryReport() {
               }}
             >
               <option value="">
-                Tüm dersler
+                {t('Tüm dersler')}
               </option>
 
               <option value="regular">
-                Normal ders
+                {t('Normal ders')}
               </option>
 
               <option value="makeup">
-                Telafi dersi
+                {t('Telafi dersi')}
               </option>
             </select>
           </div>
 
           <div className="form-group">
             <label>
-              Başlangıç Tarihi
+              {t('Başlangıç Tarihi')}
             </label>
 
             <input
@@ -9170,7 +9167,7 @@ function LessonHistoryReport() {
 
           <div className="form-group">
             <label>
-              Bitiş Tarihi
+              {t('Bitiş Tarihi')}
             </label>
 
             <input
@@ -9201,7 +9198,7 @@ function LessonHistoryReport() {
               clearFilters
             }
           >
-            Filtreleri Temizle
+            {t('Filtreleri Temizle')}
           </button>
 
           <div className="report-toolbar-actions">
@@ -9218,11 +9215,11 @@ function LessonHistoryReport() {
               }}
             >
               <option value="newest">
-                En yeni ders
+                {t('En yeni ders')}
               </option>
 
               <option value="oldest">
-                En eski ders
+                {t('En eski ders')}
               </option>
             </select>
 
@@ -9241,15 +9238,15 @@ function LessonHistoryReport() {
               }}
             >
               <option value="10">
-                10 kayıt
+                {t('10 kayıt')}
               </option>
 
               <option value="25">
-                25 kayıt
+                {t('25 kayıt')}
               </option>
 
               <option value="50">
-                50 kayıt
+                {t('50 kayıt')}
               </option>
             </select>
           </div>
@@ -9261,15 +9258,15 @@ function LessonHistoryReport() {
           <thead>
             <tr>
               {[
-                'Tarih',
-                'Gün',
-                'Saat',
-                'Öğretmen',
-                'Öğrenci / Grup',
-                'Ders',
-                'Ders Türü',
-                'Durum',
-                'Not'
+                t('Tarih'),
+                t('Gün'),
+                t('Saat'),
+                t('Öğretmen'),
+                t('Öğrenci / Grup'),
+                t('Ders'),
+                t('Ders Türü'),
+                t('Durum'),
+                t('Not')
               ].map(
                 (header) => (
                   <th
@@ -9291,7 +9288,7 @@ function LessonHistoryReport() {
                   colSpan="9"
                   className="empty-table"
                 >
-                  Ders geçmişi yükleniyor...
+                  {t('Ders geçmişi yükleniyor...')}
                 </td>
               </tr>
             ) : error ? (
@@ -9309,7 +9306,7 @@ function LessonHistoryReport() {
                   colSpan="9"
                   className="empty-table"
                 >
-                  Filtrelere uygun ders kaydı bulunamadı.
+                  {t('Filtrelere uygun ders kaydı bulunamadı.')}
                 </td>
               </tr>
             ) : (
@@ -9329,7 +9326,7 @@ function LessonHistoryReport() {
                     </td>
 
                     <td>
-                      {row.day ||
+                      {t(row.day) ||
                         '-'}
                     </td>
 
@@ -9360,8 +9357,8 @@ function LessonHistoryReport() {
 
                     <td>
                       {row.isMakeup
-                        ? 'Telafi'
-                        : 'Normal'}
+                        ? t('Telafi')
+                        : t('Normal')}
                     </td>
 
                     <td>
@@ -9486,7 +9483,7 @@ function IncomeExpenseReport() {
       getFinanceIncomeExpenseReportPage,
     setPage,
     errorMessage:
-      'Gelir-gider raporu yüklenemedi.',
+      t('Gelir-gider raporu yüklenemedi.'),
     debounce:
       Boolean(
         searchText.trim()
@@ -9564,7 +9561,7 @@ function IncomeExpenseReport() {
           exportRows.length === 0
         ) {
           notify(
-            'Excel’e aktarılacak gelir-gider kaydı bulunmamaktadır.'
+            t('Excel’e aktarılacak gelir-gider kaydı bulunmamaktadır.')
           )
 
           return
@@ -9670,7 +9667,7 @@ function IncomeExpenseReport() {
 
         const worksheet =
           workbook.addWorksheet(
-            'Gelir-Gider'
+            t('Gelir-Gider')
           )
 
         /*
@@ -9750,17 +9747,17 @@ function IncomeExpenseReport() {
         worksheet.getCell(
           'A1'
         ).value =
-          'Gösterge'
+          t('Gösterge')
 
         worksheet.getCell(
           'B1'
         ).value =
-          'Tutar'
+          t('Tutar')
 
         worksheet.getCell(
           'A2'
         ).value =
-          'Toplam Gelir'
+          t('Toplam Gelir')
 
         worksheet.getCell(
           'B2'
@@ -9770,7 +9767,7 @@ function IncomeExpenseReport() {
         worksheet.getCell(
           'A3'
         ).value =
-          'Toplam Gider'
+          t('Toplam Gider')
 
         worksheet.getCell(
           'B3'
@@ -9780,7 +9777,7 @@ function IncomeExpenseReport() {
         worksheet.getCell(
           'A4'
         ).value =
-          'Net Bakiye'
+          t('Net Bakiye')
 
         worksheet.getCell(
           'B4'
@@ -9831,17 +9828,17 @@ function IncomeExpenseReport() {
           7
 
         const detailHeaders = [
-          'Tür',
-          'Tarih',
-          'Kaynak',
-          'Başlık',
-          'Kategori',
-          'Açıklama',
-          'İlgili Kişi / Kurum',
-          'Tutar',
-          'Ödeme Yöntemi',
-          'Belge / Referans No',
-          'Not'
+          t('Tür'),
+          t('Tarih'),
+          t('Kaynak'),
+          t('Başlık'),
+          t('Kategori'),
+          t('Açıklama'),
+          t('İlgili Kişi / Kurum'),
+          t('Tutar'),
+          t('Ödeme Yöntemi'),
+          t('Belge / Referans No'),
+          t('Not')
         ]
 
         const detailHeaderRow =
@@ -9882,7 +9879,7 @@ function IncomeExpenseReport() {
             const excelRow =
               worksheet.addRow({
                 direction:
-                  row.directionLabel,
+                  t(row.directionLabel),
 
                 date:
                   row.transactionDate
@@ -9892,7 +9889,7 @@ function IncomeExpenseReport() {
                     : '-',
 
                 source:
-                  row.sourceLabel ||
+                  t(row.sourceLabel) ||
                   '-',
 
                 title:
@@ -9900,7 +9897,7 @@ function IncomeExpenseReport() {
                   '-',
 
                 category:
-                  row.category ||
+                  t(row.category) ||
                   '-',
 
                 description:
@@ -9917,7 +9914,7 @@ function IncomeExpenseReport() {
                   ),
 
                 paymentMethod:
-                  row.paymentMethod ||
+                  t(row.paymentMethod) ||
                   '-',
 
                 documentNumber:
@@ -10004,7 +10001,7 @@ function IncomeExpenseReport() {
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'Excel dosyası oluşturulamadı.'
+            : t('Excel dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -10032,7 +10029,7 @@ function IncomeExpenseReport() {
           exportRows.length === 0
         ) {
           notify(
-            'PDF’e aktarılacak gelir-gider kaydı bulunmamaktadır.'
+            t('PDF’e aktarılacak gelir-gider kaydı bulunmamaktadır.')
           )
 
           return
@@ -10169,7 +10166,7 @@ function IncomeExpenseReport() {
                     )
                   : '-',
 
-                row.sourceLabel ||
+                t(row.sourceLabel) ||
                   '-',
 
                 row.description
@@ -10182,7 +10179,7 @@ function IncomeExpenseReport() {
                   : row.title ||
                     '-',
 
-                row.category ||
+                t(row.category) ||
                   '-',
 
                 row.relatedParty ||
@@ -10192,7 +10189,7 @@ function IncomeExpenseReport() {
                   row.amount
                 ),
 
-                row.paymentMethod ||
+                t(row.paymentMethod) ||
                   '-',
 
                 row.documentNumber ||
@@ -10217,21 +10214,21 @@ function IncomeExpenseReport() {
                 [
                   {
                     text:
-                      'Toplam Gelir',
+                      t('Toplam Gelir'),
 
                     bold:
                       true
                   },
                   {
                     text:
-                      'Toplam Gider',
+                      t('Toplam Gider'),
 
                     bold:
                       true
                   },
                   {
                     text:
-                      'Net Bakiye',
+                      t('Net Bakiye'),
 
                     bold:
                       true
@@ -10264,7 +10261,7 @@ function IncomeExpenseReport() {
 
         content.push({
           text:
-            'GELİRLER',
+            t('GELİRLER'),
 
           bold:
             true,
@@ -10284,7 +10281,7 @@ function IncomeExpenseReport() {
         ) {
           content.push({
             text:
-              'Filtrelere uygun gelir kaydı bulunmamaktadır.',
+              t('Filtrelere uygun gelir kaydı bulunmamaktadır.'),
 
             alignment:
               'left',
@@ -10329,7 +10326,7 @@ function IncomeExpenseReport() {
 
         content.push({
           text:
-            'GİDERLER',
+            t('GİDERLER'),
 
           bold:
             true,
@@ -10349,7 +10346,7 @@ function IncomeExpenseReport() {
         ) {
           content.push({
             text:
-              'Filtrelere uygun gider kaydı bulunmamaktadır.',
+              t('Filtrelere uygun gider kaydı bulunmamaktadır.'),
 
             alignment:
               'left'
@@ -10404,7 +10401,7 @@ function IncomeExpenseReport() {
               columns: [
                 {
                   text:
-                    'ARTI AKADEMİ',
+                    t('ARTI AKADEMİ'),
 
                   bold:
                     true,
@@ -10415,7 +10412,7 @@ function IncomeExpenseReport() {
 
                 {
                   text:
-                    'GELİR-GİDER RAPORU',
+                    t('GELİR-GİDER RAPORU'),
 
                   alignment:
                     'right',
@@ -10451,7 +10448,7 @@ function IncomeExpenseReport() {
         notify(
           exportError instanceof Error
             ? exportError.message
-            : 'PDF dosyası oluşturulamadı.'
+            : t('PDF dosyası oluşturulamadı.')
         )
       } finally {
         setExporting('')
@@ -10493,21 +10490,21 @@ function IncomeExpenseReport() {
         {[
           {
             label:
-              'Toplam Gelir',
+              t('Toplam Gelir'),
 
             value:
               summary.totalIncome
           },
           {
             label:
-              'Toplam Gider',
+              t('Toplam Gider'),
 
             value:
               summary.totalExpense
           },
           {
             label:
-              'Net Bakiye',
+              t('Net Bakiye'),
 
             value:
               summary.netBalance
@@ -10575,7 +10572,7 @@ function IncomeExpenseReport() {
         <div className="report-filter-grid">
           <div className="form-group">
             <label>
-              Hareket Ara
+              {t('Hareket Ara')}
             </label>
 
             <input
@@ -10589,13 +10586,13 @@ function IncomeExpenseReport() {
 
                 setPage(1)
               }}
-              placeholder="Başlık, kişi, kategori, belge veya not"
+              placeholder={t('Başlık, kişi, kategori, belge veya not')}
             />
           </div>
 
           <div className="form-group">
             <label>
-              Hareket Türü
+              {t('Hareket Türü')}
             </label>
 
             <select
@@ -10611,22 +10608,22 @@ function IncomeExpenseReport() {
               }}
             >
               <option value="all">
-                Tüm hareketler
+                {t('Tüm hareketler')}
               </option>
 
               <option value="income">
-                Gelir
+                {t('Gelir')}
               </option>
 
               <option value="expense">
-                Gider
+                {t('Gider')}
               </option>
             </select>
           </div>
 
           <div className="form-group">
             <label>
-              Kaynak
+              {t('Kaynak')}
             </label>
 
             <select
@@ -10642,34 +10639,34 @@ function IncomeExpenseReport() {
               }}
             >
               <option value="">
-                Tüm kaynaklar
+                {t('Tüm kaynaklar')}
               </option>
 
               <option value="student-payment">
-                Öğrenci Tahsilatı
+                {t('Öğrenci Tahsilatı')}
               </option>
 
               <option value="other-income">
-                Ek Gelir
+                {t('Ek Gelir')}
               </option>
 
               <option value="institution-expense">
-                Kurum Gideri
+                {t('Kurum Gideri')}
               </option>
 
               <option value="teacher-payment">
-                Öğretmen Ödemesi
+                {t('Öğretmen Ödemesi')}
               </option>
 
               <option value="staff-payment">
-                Personel Ödemesi
+                {t('Personel Ödemesi')}
               </option>
             </select>
           </div>
 
           <div className="form-group">
             <label>
-              Ödeme Yöntemi
+              {t('Ödeme Yöntemi')}
             </label>
 
             <select
@@ -10685,23 +10682,23 @@ function IncomeExpenseReport() {
               }}
             >
               <option value="">
-                Tüm yöntemler
+                {t('Tüm yöntemler')}
               </option>
 
               <option value="Nakit">
-                Nakit
+                {t('Nakit')}
               </option>
 
               <option value="Havale">
-                Havale / EFT
+                {t('Havale / EFT')}
               </option>
 
               <option value="Kredi Kartı">
-                Kredi Kartı
+                {t('Kredi Kartı')}
               </option>
 
               <option value="Banka Kartı">
-                Banka Kartı
+                {t('Banka Kartı')}
               </option>
             </select>
           </div>
@@ -10723,7 +10720,7 @@ function IncomeExpenseReport() {
           >
             <div className="form-group">
               <label>
-                Başlangıç Tarihi
+                {t('Başlangıç Tarihi')}
               </label>
 
               <input
@@ -10743,7 +10740,7 @@ function IncomeExpenseReport() {
 
             <div className="form-group">
               <label>
-                Bitiş Tarihi
+                {t('Bitiş Tarihi')}
               </label>
 
               <input
@@ -10775,7 +10772,7 @@ function IncomeExpenseReport() {
               clearFilters
             }
           >
-            Filtreleri Temizle
+            {t('Filtreleri Temizle')}
           </button>
 
           <div className="report-toolbar-actions">
@@ -10792,27 +10789,27 @@ function IncomeExpenseReport() {
               }}
             >
               <option value="newest">
-                En yeni hareket
+                {t('En yeni hareket')}
               </option>
 
               <option value="oldest">
-                En eski hareket
+                {t('En eski hareket')}
               </option>
 
               <option value="amountDesc">
-                Tutar yüksek-düşük
+                {t('Tutar yüksek-düşük')}
               </option>
 
               <option value="amountAsc">
-                Tutar düşük-yüksek
+                {t('Tutar düşük-yüksek')}
               </option>
 
               <option value="titleAsc">
-                Başlık A-Z
+                {t('Başlık A-Z')}
               </option>
 
               <option value="titleDesc">
-                Başlık Z-A
+                {t('Başlık Z-A')}
               </option>
             </select>
 
@@ -10831,15 +10828,15 @@ function IncomeExpenseReport() {
               }}
             >
               <option value="10">
-                10 kayıt
+                {t('10 kayıt')}
               </option>
 
               <option value="25">
-                25 kayıt
+                {t('25 kayıt')}
               </option>
 
               <option value="50">
-                50 kayıt
+                {t('50 kayıt')}
               </option>
             </select>
           </div>
@@ -10872,15 +10869,15 @@ function IncomeExpenseReport() {
           <thead>
             <tr>
               {[
-                'Tür',
-                'Tarih',
-                'Kaynak',
-                'Başlık',
-                'Kategori',
-                'İlgili Kişi / Kurum',
-                'Tutar',
-                'Ödeme Yöntemi',
-                'Belge No'
+                t('Tür'),
+                t('Tarih'),
+                t('Kaynak'),
+                t('Başlık'),
+                t('Kategori'),
+                t('İlgili Kişi / Kurum'),
+                t('Tutar'),
+                t('Ödeme Yöntemi'),
+                t('Belge No')
               ].map(
                 (header) => (
                   <th
@@ -10906,7 +10903,7 @@ function IncomeExpenseReport() {
                   colSpan="9"
                   className="empty-table"
                 >
-                  Gelir-gider raporu yükleniyor...
+                  {t('Gelir-gider raporu yükleniyor...')}
                 </td>
               </tr>
             ) : error ? (
@@ -10924,7 +10921,7 @@ function IncomeExpenseReport() {
                   colSpan="9"
                   className="empty-table"
                 >
-                  Filtrelere uygun gelir-gider hareketi bulunamadı.
+                  {t('Filtrelere uygun gelir-gider hareketi bulunamadı.')}
                 </td>
               </tr>
             ) : (
@@ -10942,7 +10939,7 @@ function IncomeExpenseReport() {
                       }}
                     >
                       <strong>
-                        {row.directionLabel}
+                        {t(row.directionLabel)}
                       </strong>
                     </td>
 
@@ -10965,7 +10962,7 @@ function IncomeExpenseReport() {
                           'center'
                       }}
                     >
-                      {row.sourceLabel ||
+                      {t(row.sourceLabel) ||
                         '-'}
                     </td>
 
@@ -10987,7 +10984,7 @@ function IncomeExpenseReport() {
                           'center'
                       }}
                     >
-                      {row.category ||
+                      {t(row.category) ||
                         '-'}
                     </td>
 
@@ -11027,7 +11024,7 @@ function IncomeExpenseReport() {
                           'center'
                       }}
                     >
-                      {row.paymentMethod ||
+                      {t(row.paymentMethod) ||
                         '-'}
                     </td>
 
@@ -11185,7 +11182,7 @@ function Reports({
         </strong>
 
         <p>
-          Bu rapor sonraki adımda gerçek verilerle eklenecek.
+          {t('Bu rapor sonraki adımda gerçek verilerle eklenecek.')}
         </p>
       </div>
     )
@@ -11196,17 +11193,15 @@ function Reports({
       <section className="page-card reports-page-heading">
         <div>
           <span className="page-badge">
-            Raporlama Merkezi
+            {t('Raporlama Merkezi')}
           </span>
 
           <h1>
-            Raporlar
+            {t('Raporlar')}
           </h1>
 
           <p>
-            Öğrenci, ders, öğretmen ve finans bilgilerini
-            tarih aralığı ve filtrelerle ayrı raporlar
-            üzerinden görüntüleyin.
+            {t('Öğrenci, ders, öğretmen ve finans bilgilerini tarih aralığı ve filtrelerle ayrı raporlar üzerinden görüntüleyin.')}
           </p>
         </div>
       </section>
@@ -11254,7 +11249,7 @@ function Reports({
         <div className="reports-content-heading">
           <div>
             <span>
-              Seçili Rapor
+              {t('Seçili Rapor')}
             </span>
 
             <h2>

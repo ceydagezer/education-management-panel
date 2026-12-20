@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { fetchAllRows } from '../lib/supabasePaging'
+import { t } from '../i18n'
 
 const FINANCE_OVERVIEW_CACHE_MAX_AGE_MS = 30_000
 
@@ -424,7 +425,7 @@ function validatePositiveAmount(value, label) {
     amount <= 0
   ) {
     throw new Error(
-      `${label} 0’dan büyük olmalıdır.`
+      t('{0} 0’dan büyük olmalıdır.', label)
     )
   }
 
@@ -596,7 +597,7 @@ export async function getFinanceIncomePage({
   if (error) {
     throw new Error(getFinanceErrorMessage(
         error,
-        'Gelir kayıtları şu anda alınamadı.'
+        t('Gelir kayıtları şu anda alınamadı.')
       ))
   }
 
@@ -616,7 +617,7 @@ export async function getFinanceIncomeSummary() {
   if (error) {
     throw new Error(getFinanceErrorMessage(
         error,
-        'Gelir özeti şu anda alınamadı.'
+        t('Gelir özeti şu anda alınamadı.')
       ))
   }
 
@@ -648,7 +649,7 @@ export async function getOtherIncomes() {
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Ek gelirler şu anda alınamadı.'
+        t('Ek gelirler şu anda alınamadı.')
       )
     )
   }
@@ -673,25 +674,25 @@ export async function createOtherIncome(form) {
 
   if (!title) {
     throw new Error(
-      'Gelir başlığı zorunludur.'
+      t('Gelir başlığı zorunludur.')
     )
   }
 
   if (!category) {
     throw new Error(
-      'Gelir kategorisi seçilmelidir.'
+      t('Gelir kategorisi seçilmelidir.')
     )
   }
 
   if (!date) {
     throw new Error(
-      'Gelir tarihi seçilmelidir.'
+      t('Gelir tarihi seçilmelidir.')
     )
   }
 
   const amount = validatePositiveAmount(
     form.amount,
-    'Gelir tutarı'
+    t('Gelir tutarı')
   )
 
   const { data, error } = await supabase
@@ -726,7 +727,7 @@ export async function createOtherIncome(form) {
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Ek gelir kaydedilemedi.'
+        t('Ek gelir kaydedilemedi.')
       )
     )
   }
@@ -744,7 +745,7 @@ export async function cancelOtherIncome(
 
   if (!cleanIncomeId) {
     throw new Error(
-      'Ek gelir kimliği bulunamadı.'
+      t('Ek gelir kimliği bulunamadı.')
     )
   }
 
@@ -763,7 +764,7 @@ export async function cancelOtherIncome(
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Ek gelir iptal edilemedi.'
+        t('Ek gelir iptal edilemedi.')
       )
     )
   }
@@ -905,7 +906,7 @@ export async function getExpensesPage({
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Gider kayıtları şu anda alınamadı.'
+        t('Gider kayıtları şu anda alınamadı.')
       )
     )
   }
@@ -934,7 +935,7 @@ export async function getFinanceExpenseSummary() {
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Gider özeti şu anda alınamadı.'
+        t('Gider özeti şu anda alınamadı.')
       )
     )
   }
@@ -969,7 +970,7 @@ export async function getExpenses() {
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Giderler şu anda alınamadı.'
+        t('Giderler şu anda alınamadı.')
       )
     )
   }
@@ -994,25 +995,25 @@ export async function createExpense(form) {
 
   if (!title) {
     throw new Error(
-      'Gider başlığı zorunludur.'
+      t('Gider başlığı zorunludur.')
     )
   }
 
   if (!category) {
     throw new Error(
-      'Gider kategorisi seçilmelidir.'
+      t('Gider kategorisi seçilmelidir.')
     )
   }
 
   if (!date) {
     throw new Error(
-      'Gider tarihi seçilmelidir.'
+      t('Gider tarihi seçilmelidir.')
     )
   }
 
   const amount = validatePositiveAmount(
     form.amount,
-    'Gider tutarı'
+    t('Gider tutarı')
   )
 
   const { data, error } = await supabase
@@ -1047,7 +1048,7 @@ export async function createExpense(form) {
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Gider kaydedilemedi.'
+        t('Gider kaydedilemedi.')
       )
     )
   }
@@ -1065,7 +1066,7 @@ export async function cancelExpense(
 
   if (!cleanExpenseId) {
     throw new Error(
-      'Gider kimliği bulunamadı.'
+      t('Gider kimliği bulunamadı.')
     )
   }
 
@@ -1084,7 +1085,7 @@ export async function cancelExpense(
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Gider iptal edilemedi.'
+        t('Gider iptal edilemedi.')
       )
     )
   }
@@ -1114,7 +1115,7 @@ export async function getTeacherEarningsSummary() {
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Öğretmen hakediş özeti şu anda alınamadı.'
+        t('Öğretmen hakediş özeti şu anda alınamadı.')
       )
     )
   }
@@ -1170,7 +1171,7 @@ export async function getTeacherEarningLessons(
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Öğretmen hakediş dersleri şu anda alınamadı.'
+        t('Öğretmen hakediş dersleri şu anda alınamadı.')
       )
     )
   }
@@ -1292,7 +1293,7 @@ export async function getTeacherPaymentsPage({
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Öğretmen ödeme geçmişi şu anda alınamadı.'
+        t('Öğretmen ödeme geçmişi şu anda alınamadı.')
       )
     )
   }
@@ -1322,7 +1323,7 @@ export async function getTeacherPayments() {
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Öğretmen ödemeleri şu anda alınamadı.'
+        t('Öğretmen ödemeleri şu anda alınamadı.')
       )
     )
   }
@@ -1349,25 +1350,25 @@ export async function createTeacherPayment(
 
   if (!teacherId) {
     throw new Error(
-      'Öğretmen seçilmelidir.'
+      t('Öğretmen seçilmelidir.')
     )
   }
 
   if (!paymentDate) {
     throw new Error(
-      'Ödeme tarihi seçilmelidir.'
+      t('Ödeme tarihi seçilmelidir.')
     )
   }
 
   if (!paymentMethod) {
     throw new Error(
-      'Ödeme yöntemi seçilmelidir.'
+      t('Ödeme yöntemi seçilmelidir.')
     )
   }
 
   const amount = validatePositiveAmount(
     form.amount,
-    'Ödeme tutarı'
+    t('Ödeme tutarı')
   )
 
   const { data, error } = await supabase
@@ -1396,7 +1397,7 @@ export async function createTeacherPayment(
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Öğretmen ödemesi kaydedilemedi.'
+        t('Öğretmen ödemesi kaydedilemedi.')
       )
     )
   }
@@ -1414,7 +1415,7 @@ export async function cancelTeacherPayment(
 
   if (!cleanPaymentId) {
     throw new Error(
-      'Öğretmen ödemesi kimliği bulunamadı.'
+      t('Öğretmen ödemesi kimliği bulunamadı.')
     )
   }
 
@@ -1433,7 +1434,7 @@ export async function cancelTeacherPayment(
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Öğretmen ödemesi iptal edilemedi.'
+        t('Öğretmen ödemesi iptal edilemedi.')
       )
     )
   }
@@ -1610,7 +1611,7 @@ export async function getStaffPaymentsPage({
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Personel ödemeleri şu anda alınamadı.'
+        t('Personel ödemeleri şu anda alınamadı.')
       )
     )
   }
@@ -1641,7 +1642,7 @@ export async function getStaffPaymentSummary() {
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Personel ödeme özeti şu anda alınamadı.'
+        t('Personel ödeme özeti şu anda alınamadı.')
       )
     )
   }
@@ -1688,37 +1689,37 @@ export async function createStaffPayment(
 
   if (!staffName) {
     throw new Error(
-      'Personel adı zorunludur.'
+      t('Personel adı zorunludur.')
     )
   }
 
   if (!roleTitle) {
     throw new Error(
-      'Personelin görevi zorunludur.'
+      t('Personelin görevi zorunludur.')
     )
   }
 
   if (!paymentType) {
     throw new Error(
-      'Ödeme türü seçilmelidir.'
+      t('Ödeme türü seçilmelidir.')
     )
   }
 
   if (!paymentDate) {
     throw new Error(
-      'Ödeme tarihi seçilmelidir.'
+      t('Ödeme tarihi seçilmelidir.')
     )
   }
 
   if (!paymentMethod) {
     throw new Error(
-      'Ödeme yöntemi seçilmelidir.'
+      t('Ödeme yöntemi seçilmelidir.')
     )
   }
 
   const amount = validatePositiveAmount(
     form.amount,
-    'Personel ödeme tutarı'
+    t('Personel ödeme tutarı')
   )
 
   const {
@@ -1756,7 +1757,7 @@ export async function createStaffPayment(
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Personel ödemesi kaydedilemedi.'
+        t('Personel ödemesi kaydedilemedi.')
       )
     )
   }
@@ -1774,7 +1775,7 @@ export async function cancelStaffPayment(
 
   if (!cleanPaymentId) {
     throw new Error(
-      'Personel ödemesi kimliği bulunamadı.'
+      t('Personel ödemesi kimliği bulunamadı.')
     )
   }
 
@@ -1796,7 +1797,7 @@ export async function cancelStaffPayment(
     throw new Error(
       getFinanceErrorMessage(
         error,
-        'Personel ödemesi iptal edilemedi.'
+        t('Personel ödemesi iptal edilemedi.')
       )
     )
   }

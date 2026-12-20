@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 /*
  * ORTAK DERS DURUMU YARDIMCI FONKSİYONLARI
  *
@@ -100,11 +102,12 @@ export const getLessonStatusLabel = (
   const normalized =
     normalizeLessonStatus(status)
 
+  // Yalnız ekranda gösterilir; karşılaştırmalarda normalizeLessonStatus kullanılır
   if (normalized === 'Planlandı') {
-    return 'Düzenli Ders'
+    return t('Düzenli Ders')
   }
 
-  return normalized
+  return t(normalized)
 }
 
 /*
@@ -119,16 +122,16 @@ export const getCompactLessonStatusLabel = (
 
   switch (normalized) {
     case 'Yapıldı':
-      return 'Yapıldı'
+      return t('Yapıldı')
 
     case 'İptal edildi':
-      return 'İptal'
+      return t('İptal')
 
     case 'Telafi yapılacak':
-      return 'Telafi'
+      return t('Telafi')
 
     case 'Telafi yapıldı':
-      return 'Telafi yapıldı'
+      return t('Telafi yapıldı')
 
     default:
       return ''

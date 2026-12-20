@@ -16,6 +16,7 @@ import {
   getDateKey,
   getDayDifference
 } from './dateHelpers'
+import { t } from '../i18n'
 
 const UPCOMING_DAYS = 7
 const GRACE_DAYS = 3
@@ -517,7 +518,7 @@ export const getDueStatus = ({
     remaining <= 0
   ) {
     return {
-      label: 'Ödendi',
+      label: t('Ödendi'),
       className: 'paid',
       filterValue: 'Ödendi',
 
@@ -533,8 +534,8 @@ export const getDueStatus = ({
     return {
       label:
         safeCollected > 0
-          ? 'Kısmi Ödendi'
-          : 'Tarih Eksik',
+          ? t('Kısmi Ödendi')
+          : t('Tarih Eksik'),
 
       className:
         safeCollected > 0
@@ -556,7 +557,7 @@ export const getDueStatus = ({
 
   if (!cleanTodayKey) {
     return {
-      label: 'Tarih Eksik',
+      label: t('Tarih Eksik'),
       className: 'pending',
       filterValue: 'Tarih Eksik',
 
@@ -578,7 +579,7 @@ export const getDueStatus = ({
     daysUntilDue === null
   ) {
     return {
-      label: 'Tarih Eksik',
+      label: t('Tarih Eksik'),
       className: 'pending',
       filterValue: 'Tarih Eksik',
 
@@ -597,8 +598,8 @@ export const getDueStatus = ({
     return {
       label:
         safeCollected > 0
-          ? 'Kısmi Ödendi'
-          : 'Bekliyor',
+          ? t('Kısmi Ödendi')
+          : t('Bekliyor'),
 
       className:
         safeCollected > 0
@@ -622,8 +623,8 @@ export const getDueStatus = ({
     return {
       label:
         safeCollected > 0
-          ? 'Kısmi · Yaklaşıyor'
-          : 'Yaklaşıyor',
+          ? t('Kısmi · Yaklaşıyor')
+          : t('Yaklaşıyor'),
 
       className: 'upcoming',
       filterValue: 'Yaklaşıyor',
@@ -640,8 +641,8 @@ export const getDueStatus = ({
     return {
       label:
         safeCollected > 0
-          ? 'Kısmi · Bugün'
-          : 'Bugün',
+          ? t('Kısmi · Bugün')
+          : t('Bugün'),
 
       className: 'today',
       filterValue: 'Bugün',
@@ -665,7 +666,7 @@ export const getDueStatus = ({
   ) {
     return {
       label:
-        `${daysLate} Gün Gecikti`,
+        t('{0} Gün Gecikti', daysLate),
 
       className: 'grace',
 
@@ -686,8 +687,8 @@ export const getDueStatus = ({
   return {
     label:
       safeCollected > 0
-        ? 'Kısmi · Gecikti'
-        : 'Gecikti',
+        ? t('Kısmi · Gecikti')
+        : t('Gecikti'),
 
     className: 'overdue',
     filterValue: 'Gecikti',
