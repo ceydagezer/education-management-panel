@@ -20,6 +20,7 @@ import {
 } from '../services/financeService'
 
 import {
+  matchesSearchQuery,
   normalizeSearchText
 } from '../utils/textHelpers'
 
@@ -48,6 +49,7 @@ import {
   promptDialog
 } from '../lib/feedback'
 import FormModal from '../components/FormModal'
+import ListSearch from '../components/ListSearch'
 import { t, getLocale, tc } from '../i18n'
 const PAYMENT_QUERY_STALE_TIME = 30_000
 
@@ -196,6 +198,7 @@ const moneyToCents = (value) =>
   Math.round(roundMoney(value) * 100)
 
 function Payments({
+  paymentRequest = null,
   students = [],
   setStudents = () => {},
   unsavedChanges,
@@ -427,8 +430,17 @@ function Payments({
       [today]
     )
 
+  // Ana Sayfa'dan "Tahsilat Al" ile gelindiyse öğrenci ve paket seçili
   const [paymentForm, setPaymentForm] =
-    useState(emptyPaymentForm)
+    useState(() =>
+      paymentRequest
+        ? {
+            ...emptyPaymentForm,
+            studentId: paymentRequest.studentId,
+            studentPackageId: paymentRequest.studentPackageId
+          }
+        : emptyPaymentForm
+    )
 
   /*
    * Öğrenci seçimi: uzun açılır liste yerine ad veya TC ile arama.
@@ -499,6 +511,18 @@ function Payments({
   const [movementReloadKey, setMovementReloadKey] =
     useState(0)
 
+  // Bu ayın tahsilatlarında öğrenci (veya paket) adıyla arama
+  const [movementSearch, setMovementSearch] =
+    useState('')
+
+  const visibleMovementPayments = movementPayments.filter(
+    (payment) =>
+      matchesSearchQuery(
+        [payment.studentName, payment.packageName],
+        movementSearch
+      )
+  )
+
   const [editingPaymentId, setEditingPaymentId] =
     useState(null)
   const [editForm, setEditForm] = useState(null)
@@ -510,7 +534,7 @@ function Payments({
 
   // Yeni tahsilat formu açılır pencerede gösterilir
   const [isPaymentModalOpen, setIsPaymentModalOpen] =
-    useState(false)
+    useState(() => Boolean(paymentRequest))
 
   const [isSavingPayment, setIsSavingPayment] =
     useState(false)
@@ -2090,6 +2114,18 @@ function Payments({
               </div>
             </div>
 
+            <ListSearch
+              label={t('Öğrenci Ara')}
+              value={movementSearch}
+              onChange={setMovementSearch}
+              placeholder={t('Öğrenci veya paket adı')}
+              resultText={
+                movementSearch.trim()
+                  ? t('{0} sonuç', visibleMovementPayments.length)
+                  : ''
+              }
+            />
+
             <div className="payment-table-wrapper">
               <table className="lesson-table payment-table payment-movements-table">
                 <thead>
@@ -2123,17 +2159,19 @@ function Payments({
                         {movementError}
                       </td>
                     </tr>
-                  ) : movementPayments.length === 0 ? (
+                  ) : visibleMovementPayments.length === 0 ? (
                     <tr>
                       <td
                         colSpan="7"
                         className="empty-table"
                       >
-                        {t('Bu ay alınan tahsilat bulunmamaktadır.')}
+                        {movementPayments.length > 0
+                          ? t('Aramaya uyan tahsilat bulunamadı.')
+                          : t('Bu ay alınan tahsilat bulunmamaktadır.')}
                       </td>
                     </tr>
                   ) : (
-                    movementPayments.map((payment) => {
+                    visibleMovementPayments.map((payment) => {
                       const status =
                         payment.collectionStatus ===
                         'Tamamlandı'

@@ -1787,6 +1787,13 @@ function App() {
    * =========================================================
    */
 
+  /*
+   * Ana Sayfa'daki "Tahsilat Al": Öğrenci Tahsilatları sayfası,
+   * tahsilat formu bu öğrenci ve paket seçili olarak açılır.
+   */
+  const [paymentRequest, setPaymentRequest] =
+    useState(null)
+
   const handleMenuClick = (
     page
   ) => {
@@ -1805,7 +1812,23 @@ function App() {
 
     requestUnsavedAction(
       () => {
+        setPaymentRequest(null)
         setActivePage(page)
+      }
+    )
+  }
+
+  const openPaymentFor = ({
+    studentId,
+    studentPackageId
+  }) => {
+    requestUnsavedAction(
+      () => {
+        setPaymentRequest({
+          studentId: String(studentId),
+          studentPackageId: String(studentPackageId)
+        })
+        setActivePage('payments')
       }
     )
   }
@@ -2076,6 +2099,9 @@ function App() {
             onNavigate={
               handleMenuClick
             }
+            onCollectPayment={
+              openPaymentFor
+            }
           />
         )}
 
@@ -2299,6 +2325,9 @@ function App() {
             />
           ) : (
             <Payments
+              paymentRequest={
+                paymentRequest
+              }
               students={
                 paymentStudents
               }

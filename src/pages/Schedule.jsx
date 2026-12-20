@@ -122,6 +122,19 @@ function Schedule({
   const [lessonStudentSearch, setLessonStudentSearch] = useState('')
   const [showLessonStudentSuggestions, setShowLessonStudentSuggestions] = useState(false)
   const [openMenuId, setOpenMenuId] = useState(null)
+
+  /*
+   * Program gün gün gösterilir (çok derste okunaklı kalsın diye);
+   * açılışta bugünün günü seçilidir. "week": eski 7 sütunlu görünüm.
+   */
+  const todayDayName = days[(new Date().getDay() + 6) % 7]
+  const [scheduleView, setScheduleView] =
+    useState(todayDayName)
+
+  const changeScheduleView = (view) => {
+    setScheduleView(view)
+    setOpenMenuId(null)
+  }
   const [isSavingLesson, setIsSavingLesson] = useState(false)
   const [deletingLessonId, setDeletingLessonId] = useState(null)
 
@@ -1052,6 +1065,159 @@ function Schedule({
           )
       )
 
+  const lessonCountByDay = days.reduce(
+    (counts, day) => ({
+      ...counts,
+      [day]: filteredLessonPlans.filter(
+        (lesson) => lesson.day === day
+      ).length
+    }),
+    {}
+  )
+
+  // Ders kartı / satırındaki ⋯ menüsü (iki görünümde ortak)
+  const renderLessonActions = (lesson) => (
+    <div className="schedule-lesson-action-wrapper">
+      <button
+        type="button"
+        className="schedule-lesson-menu-button"
+        onClick={(event) => {
+          event.stopPropagation()
+          setOpenMenuId(
+            areIdsEqual(openMenuId, lesson.id)
+              ? null
+              : lesson.id
+          )
+        }}
+        aria-label={t('Ders işlemleri')}
+      >
+        ⋯
+      </button>
+
+      {areIdsEqual(openMenuId, lesson.id) && (
+        <div className="schedule-lesson-action-menu">
+          <button
+            type="button"
+            className="danger"
+            onClick={() => deleteLesson(lesson.id)}
+            disabled={
+              areIdsEqual(
+                deletingLessonId,
+                lesson.id
+              )
+            }
+          >
+            {areIdsEqual(
+              deletingLessonId,
+              lesson.id
+            )
+              ? t('Siliniyor...')
+              : t('Dersi Sil')}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+
+  // Seçili günün dersleri: saat grupları, her ders geniş bir satır
+  const renderDayList = (day) => {
+    const dayLessons = getLessonsForCell(day)
+
+    return (
+      <div className="schedule-day-list">
+        <div className="schedule-day-list-head">
+          <h3>
+            {t(day)}
+            {day === todayDayName && (
+              <small>{t('Bugün')}</small>
+            )}
+          </h3>
+
+          <span>
+            {scheduleLoading || groupLinksLoading
+              ? t('— ders')
+              : t('{0} ders', dayLessons.length)}
+          </span>
+        </div>
+
+        {scheduleLoading ? (
+          <p className="schedule-day-empty">
+            {t('Ders programı yükleniyor...')}
+          </p>
+        ) : dayLessons.length === 0 ? (
+          <p className="schedule-day-empty">
+            {t('Bu gün için ders yok.')}
+          </p>
+        ) : (
+          groupLessonsByStartTime(dayLessons).map((timeGroup) => (
+            <div
+              key={`${day}-${timeGroup.time}`}
+              className="schedule-day-slot"
+            >
+              <div className="schedule-day-slot-time">
+                <strong>{timeGroup.time}</strong>
+                {timeGroup.lessons.length > 1 && (
+                  <small>
+                    {t('{0} ders', timeGroup.lessons.length)}
+                  </small>
+                )}
+              </div>
+
+              <div className="schedule-day-slot-lessons">
+                {timeGroup.lessons.map((lesson) => {
+                  const compactStatus =
+                    getCompactLessonStatusLabel(lesson.status)
+
+                  return (
+                    <div
+                      key={lesson.id}
+                      className={`${getLessonStatusClass(
+                        lesson.status,
+                        'schedule-day-row'
+                      )} ${
+                        areIdsEqual(openMenuId, lesson.id)
+                          ? 'menu-open'
+                          : ''
+                      }`}
+                    >
+                      <span className="schedule-day-row-time">
+                        {getLessonTimeRange(lesson)}
+                      </span>
+
+                      <strong
+                        className="schedule-day-row-teacher"
+                        title={getLessonTeacherName(lesson)}
+                      >
+                        {getLessonTeacherName(lesson)}
+                      </strong>
+
+                      <span
+                        className="schedule-day-row-student"
+                        title={`${getLessonDisplayStudent(
+                          lesson
+                        )} • ${getLessonInstrument(lesson)}`}
+                      >
+                        {getLessonDisplayStudent(lesson)}
+                        <b>•</b>
+                        {getLessonInstrument(lesson)}
+                      </span>
+
+                      <span className="schedule-day-row-status">
+                        {compactStatus && <em>{compactStatus}</em>}
+                      </span>
+
+                      {renderLessonActions(lesson)}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    )
+  }
+
   const clearFilters = () => {
     setTeacherFilter('all')
     setSelectedStudentFilter('all')
@@ -1868,7 +2034,7 @@ function Schedule({
           <div>
             <h2>{t('Haftalık Ders Programı')}</h2>
             <p>
-              {t('Tüm dersleri haftalık tablo olarak görüntüleyin. Öğretmen veya öğrenciye göre filtreleyebilirsiniz.')}
+              {t('Bir gün seçerek o günün derslerini saat sırasıyla görün; "Tüm Hafta" ile haftalık tabloya geçin. Öğretmen veya öğrenciye göre filtreleyebilirsiniz.')}
             </p>
           </div>
 
@@ -2004,6 +2170,47 @@ function Schedule({
           </div>
         </div>
 
+        <div
+          className="schedule-day-tabs"
+          role="tablist"
+          aria-label={t('Gün seçimi')}
+        >
+          {days.map((day) => (
+            <button
+              key={day}
+              type="button"
+              role="tab"
+              aria-selected={scheduleView === day}
+              className={`schedule-day-tab ${
+                scheduleView === day ? 'active' : ''
+              } ${day === todayDayName ? 'is-today' : ''}`}
+              onClick={() => changeScheduleView(day)}
+            >
+              <span>{t(day)}</span>
+              <b>
+                {scheduleLoading || groupLinksLoading
+                  ? '—'
+                  : lessonCountByDay[day]}
+              </b>
+            </button>
+          ))}
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={scheduleView === 'week'}
+            className={`schedule-day-tab schedule-week-tab ${
+              scheduleView === 'week' ? 'active' : ''
+            }`}
+            onClick={() => changeScheduleView('week')}
+          >
+            <span>{t('Tüm Hafta')}</span>
+          </button>
+        </div>
+
+        {scheduleView !== 'week' ? (
+          renderDayList(scheduleView)
+        ) : (
         <div className="weekly-table-wrapper schedule-weekly-wrapper">
           <table className="weekly-schedule-table schedule-weekly-table day-column-table">
             <thead>
@@ -2104,46 +2311,7 @@ function Schedule({
                                       {compactStatus && <em>{compactStatus}</em>}
                                     </div>
 
-                                    <div className="schedule-lesson-action-wrapper">
-                                      <button
-                                        type="button"
-                                        className="schedule-lesson-menu-button"
-                                        onClick={(event) => {
-                                          event.stopPropagation()
-                                          setOpenMenuId(
-                                            areIdsEqual(openMenuId, lesson.id)
-                                              ? null
-                                              : lesson.id
-                                          )
-                                        }}
-                                        aria-label={t('Ders işlemleri')}
-                                      >
-                                        ⋯
-                                      </button>
-
-                                      {areIdsEqual(openMenuId, lesson.id) && (
-                                        <div className="schedule-lesson-action-menu">
-                                          <button
-                                            type="button"
-                                            className="danger"
-                                            onClick={() => deleteLesson(lesson.id)}
-                                            disabled={
-                                              areIdsEqual(
-                                                deletingLessonId,
-                                                lesson.id
-                                              )
-                                            }
-                                          >
-                                            {areIdsEqual(
-                                              deletingLessonId,
-                                              lesson.id
-                                            )
-                                              ? t('Siliniyor...')
-                                              : t('Dersi Sil')}
-                                          </button>
-                                        </div>
-                                      )}
-                                    </div>
+                                    {renderLessonActions(lesson)}
                                   </div>
                                 </div>
                               )
@@ -2166,6 +2334,7 @@ function Schedule({
             </tbody>
           </table>
         </div>
+        )}
       </section>
     </div>
   )

@@ -890,3 +890,34 @@
   color: #a16207;
   font-weight: 800;
 }
+/* Kritik gecikmiş tahsilatlar penceresi */
+.dashboard-overdue-table-wrap {
+  overflow-x: auto;
+}
+
+.dashboard-overdue-table td small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-muted, #5d6672);
+  font-size: 12px;
+}
+
+.dashboard-overdue-late {
+  color: #9b2c2c;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+:root[data-theme='dark'] .dashboard-overdue-late {
+  color: #e7a3a0;
+}
+
+.dashboard-overdue-collect {
+  padding: 8px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.dashboard-overdue-actions {
+  margin-top: 20px;
+}

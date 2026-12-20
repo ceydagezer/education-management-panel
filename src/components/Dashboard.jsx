@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import '../styles/dashboard.css'
+import FormModal from './FormModal'
 
 import {
   getDashboardSummary,
@@ -95,8 +96,13 @@ function setDashboardViewCache(cacheKey, data) {
 function Dashboard({
   students = [],
   teachers = [],
-  onNavigate = () => {}
+  onNavigate = () => {},
+  onCollectPayment = () => {}
 }) {
+  // "Kritik gecikmiş tahsilat" uyarısına tıklayınca açılan liste
+  const [showOverdueList, setShowOverdueList] =
+    useState(false)
+
   const initialDashboardCache =
     getDashboardViewCache(
       getCurrentDashboardCacheKey()
@@ -561,7 +567,9 @@ function Dashboard({
       description: t('3 günlük toleransı geçen toplam ₺{0} tutarında alacak bulunuyor.', formatPrice(
         overdueTotal
       )),
-      page: 'payments'
+      page: 'payments',
+      // Sayfaya gitmek yerine kimlerin geciktiğini listeler
+      opensOverdueList: true
     })
   }
 
@@ -1226,9 +1234,11 @@ function Dashboard({
                       alertItem.id
                     }
                     onClick={() =>
-                      onNavigate(
-                        alertItem.page
-                      )
+                      alertItem.opensOverdueList
+                        ? setShowOverdueList(true)
+                        : onNavigate(
+                            alertItem.page
+                          )
                     }
                   >
                     <span
@@ -1267,6 +1277,101 @@ function Dashboard({
           </div>
         </div>
       </section>
+
+      {showOverdueList && (
+        <FormModal
+          eyebrow={t('Önemli Uyarılar')}
+          title={t('Kritik Gecikmiş Tahsilatlar')}
+          description={t('Son ödeme tarihinden itibaren 3 günlük toleransı geçen alacaklar; en eski tarihli üstte.')}
+          onClose={() => setShowOverdueList(false)}
+          size="large"
+        >
+          <div className="dashboard-overdue-table-wrap">
+            <table className="lesson-table dashboard-overdue-table">
+              <thead>
+                <tr>
+                  <th>{t('Öğrenci')}</th>
+                  <th>{t('Paket')}</th>
+                  <th>{t('Vade Tarihi')}</th>
+                  <th>{t('Gecikme')}</th>
+                  <th>{t('Kalan Borç')}</th>
+                  <th>{t('İşlem')}</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {criticalOverdueRecords.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" className="empty-table">
+                      {t('Gecikmiş tahsilat kalmadı.')}
+                    </td>
+                  </tr>
+                ) : (
+                  criticalOverdueRecords.map((record) => (
+                    <tr key={record.studentPackageId}>
+                      <td>
+                        <strong>{record.studentName}</strong>
+                      </td>
+                      <td>
+                        {record.packageName}
+                        {record.teacherName && (
+                          <small>{record.teacherName}</small>
+                        )}
+                      </td>
+                      <td>
+                        {record.dueDate
+                          ? formatDate(record.dueDate)
+                          : '—'}
+                      </td>
+                      <td className="dashboard-overdue-late">
+                        {t('{0} gün', record.daysLate)}
+                      </td>
+                      <td>
+                        <strong>
+                          ₺{formatPrice(record.remainingDebt)}
+                        </strong>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="save-button dashboard-overdue-collect"
+                          onClick={() => {
+                            setShowOverdueList(false)
+                            onCollectPayment(record)
+                          }}
+                        >
+                          {t('Tahsilat Al')}
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="form-actions dashboard-overdue-actions">
+            <button
+              type="button"
+              className="cancel-button"
+              onClick={() => setShowOverdueList(false)}
+            >
+              {t('Kapat')}
+            </button>
+
+            <button
+              type="button"
+              className="save-button"
+              onClick={() => {
+                setShowOverdueList(false)
+                onNavigate('payments')
+              }}
+            >
+              {t('Tahsilat Sayfasına Git')}
+            </button>
+          </div>
+        </FormModal>
+      )}
     </div>
   )
 }

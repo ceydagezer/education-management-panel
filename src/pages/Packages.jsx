@@ -22,6 +22,7 @@ import {
 
 import {
   areIdsEqual,
+  matchesSearchQuery,
   normalizeSearchText,
   normalizeStatusText
 } from '../utils/textHelpers'
@@ -32,6 +33,7 @@ import {
   notify
 } from '../lib/feedback'
 import FormModal from '../components/FormModal'
+import ListSearch from '../components/ListSearch'
 import { t, tc } from '../i18n'
 const PACKAGE_DRAFT_KEY =
   'arti-akademi-package-draft'
@@ -806,6 +808,18 @@ function Packages({
       ) !== 'pasif'
   )
 
+  // Paket adı (ve branş) ile arama
+  const [packageSearch, setPackageSearch] =
+    useState('')
+
+  const visiblePackages = activePackages.filter(
+    (item) =>
+      matchesSearchQuery(
+        [item.name, item.instrument],
+        packageSearch
+      )
+  )
+
   const unitPrice =
     calculateUnitPrice(
       packageForm.totalPrice,
@@ -1168,6 +1182,18 @@ function Packages({
           </button>
         </div>
 
+        <ListSearch
+          label={t('Paket Ara')}
+          value={packageSearch}
+          onChange={setPackageSearch}
+          placeholder={t('Paket adı veya branş')}
+          resultText={
+            packageSearch.trim()
+              ? t('{0} sonuç', visiblePackages.length)
+              : ''
+          }
+        />
+
         <table className="lesson-table package-list-table">
           <thead>
             <tr>
@@ -1192,8 +1218,8 @@ function Packages({
                   {t('Paketler yükleniyor...')}
                 </td>
               </tr>
-            ) : activePackages.length > 0 ? (
-              activePackages.map((item) => {
+            ) : visiblePackages.length > 0 ? (
+              visiblePackages.map((item) => {
                 const isDeleting =
                   areIdsEqual(
                     deletingPackageId,
@@ -1275,7 +1301,9 @@ function Packages({
                   colSpan="8"
                   className="empty-table"
                 >
-                  {t('Henüz paket tanımlanmadı.')}
+                  {activePackages.length > 0
+                    ? t('Aramaya uyan paket bulunamadı.')
+                    : t('Henüz paket tanımlanmadı.')}
                 </td>
               </tr>
             )}

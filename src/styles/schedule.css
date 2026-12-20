@@ -1543,3 +1543,268 @@
     padding: 14px 16px 16px;
   }
 }
+
+/* ---------- Gün sekmeleri ve gün listesi ---------- */
+
+.schedule-day-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 18px;
+  padding: 0 26px 2px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--rule, #e2ddd1);
+}
+
+.schedule-day-tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -3px;
+  padding: 10px 14px;
+  color: var(--ink-muted, #5d6672);
+  font-size: 14px;
+  font-weight: 700;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+
+.schedule-day-tab b {
+  min-width: 22px;
+  padding: 2px 7px;
+  color: var(--ink-muted, #5d6672);
+  font-size: 12px;
+  text-align: center;
+  background: var(--accent-soft, #e8ecf1);
+  border-radius: 999px;
+}
+
+.schedule-day-tab:hover {
+  color: var(--ink, #1d2733);
+}
+
+.schedule-day-tab.is-today span::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: var(--gold, #a07a2c);
+  border-radius: 50%;
+}
+
+.schedule-day-tab.active {
+  color: var(--accent, #26456b);
+  border-bottom-color: var(--accent, #26456b);
+}
+
+.schedule-day-tab.active b {
+  color: var(--surface, #fbfaf6);
+  background: var(--accent, #26456b);
+}
+
+.schedule-week-tab {
+  margin-left: auto;
+}
+
+.schedule-day-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0 26px 24px;
+}
+
+.schedule-day-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.schedule-day-list-head h3 {
+  margin: 0;
+  color: var(--ink, #1d2733);
+  font-family: var(--font-serif, serif);
+  font-size: 20px;
+}
+
+.schedule-day-list-head h3 small {
+  margin-left: 10px;
+  color: var(--gold, #a07a2c);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.schedule-day-list-head > span {
+  color: var(--ink-muted, #5d6672);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.schedule-day-empty {
+  margin: 0;
+  padding: 28px 0;
+  color: var(--ink-muted, #5d6672);
+  text-align: center;
+}
+
+.schedule-day-slot {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule, #e2ddd1);
+}
+
+.schedule-day-slot-time {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 8px;
+}
+
+.schedule-day-slot-time strong {
+  color: var(--ink, #1d2733);
+  font-family: var(--font-serif, serif);
+  font-size: 18px;
+}
+
+.schedule-day-slot-time small {
+  color: var(--ink-muted, #5d6672);
+  font-size: 12px;
+}
+
+.schedule-day-slot-lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Satır: saat aralığı | öğretmen | öğrenci • branş | durum | ⋯ */
+.schedule-day-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 110px minmax(140px, 1fr) minmax(180px, 2fr) 90px 28px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px 9px 14px;
+  background: var(--surface, #fbfaf6);
+  border: 1px solid var(--rule, #e2ddd1);
+  border-left: 3px solid var(--accent, #26456b);
+  border-radius: 6px;
+}
+
+.schedule-day-row.menu-open {
+  z-index: 999;
+}
+
+.schedule-day-row.completed,
+.schedule-day-row.makeup-completed {
+  border-left-color: #5b8a66;
+}
+
+.schedule-day-row.cancelled {
+  border-left-color: #a8483c;
+}
+
+.schedule-day-row.makeup-waiting {
+  border-left-color: #b8892f;
+}
+
+.schedule-day-row-time {
+  color: var(--ink-muted, #5d6672);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-day-row-teacher,
+.schedule-day-row-student {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.schedule-day-row-teacher {
+  color: var(--ink, #1d2733);
+  font-size: 14px;
+}
+
+.schedule-day-row-student {
+  color: var(--ink, #1d2733);
+  font-size: 14px;
+}
+
+.schedule-day-row-student b {
+  margin: 0 6px;
+  color: var(--ink-muted, #5d6672);
+  font-weight: 400;
+}
+
+.schedule-day-row-status em {
+  color: var(--ink-muted, #5d6672);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.schedule-day-row.completed .schedule-day-row-status em,
+.schedule-day-row.makeup-completed .schedule-day-row-status em {
+  color: #4a7755;
+}
+
+.schedule-day-row.cancelled .schedule-day-row-status em {
+  color: #a8483c;
+}
+
+.schedule-day-row.makeup-waiting .schedule-day-row-status em {
+  color: #9a7224;
+}
+
+@media (max-width: 760px) {
+  .schedule-day-slot {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .schedule-day-slot-time {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    padding-top: 0;
+  }
+
+  .schedule-day-row {
+    grid-template-columns: minmax(0, 1fr) 28px;
+    gap: 2px 8px;
+  }
+
+  .schedule-day-row-time,
+  .schedule-day-row-teacher,
+  .schedule-day-row-student,
+  .schedule-day-row-status {
+    grid-column: 1;
+  }
+
+  .schedule-day-row .schedule-lesson-action-wrapper {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .schedule-week-tab {
+    margin-left: 0;
+  }
+
+  .schedule-day-tabs {
+    padding: 0 16px 2px;
+  }
+
+  .schedule-day-list {
+    padding: 0 16px 20px;
+  }
+}

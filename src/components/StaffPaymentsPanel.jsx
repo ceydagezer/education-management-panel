@@ -11,6 +11,10 @@ import { formatPeriodLabel } from '../services/staffService'
 import RecentRecordsReportLink
   from './RecentRecordsReportLink'
 
+import ListSearch from './ListSearch'
+
+import { matchesSearchQuery } from '../utils/textHelpers'
+
 import {
   cancelStaffPayment,
   getPeriodRows,
@@ -61,6 +65,10 @@ function StaffPaymentsPanel({
   const [reloadKey, setReloadKey] =
     useState(0)
 
+  // Personel adı, görev veya ödeme türüyle arama
+  const [search, setSearch] =
+    useState('')
+
   useEffect(() => {
     let mounted = true
 
@@ -109,6 +117,18 @@ function StaffPaymentsPanel({
     reloadKey,
     periodRange
   ])
+
+  const visibleRows = rows.filter(
+    (payment) =>
+      matchesSearchQuery(
+        [
+          payment.staffName,
+          payment.roleTitle,
+          payment.paymentType
+        ],
+        search
+      )
+  )
 
   // Seçili ayda iptal edilmemiş ödemelerin toplamı
   const periodTotal = rows.reduce(
@@ -232,6 +252,24 @@ function StaffPaymentsPanel({
             />
           </div>
 
+          <ListSearch
+            label={t('Personel Ara')}
+            value={search}
+            onChange={setSearch}
+            placeholder={t('Personel adı, görev veya ödeme türü')}
+            resultText={
+              search.trim()
+                ? t('{0} sonuç · ₺{1}', visibleRows.length, formatPrice(
+                    visibleRows.reduce(
+                      (total, payment) =>
+                        total + Number(payment.amount || 0),
+                      0
+                    )
+                  ))
+                : ''
+            }
+          />
+
           <div className="payment-table-wrapper">
             <table className="lesson-table finance-data-table">
               <thead>
@@ -266,17 +304,19 @@ function StaffPaymentsPanel({
                       {error}
                     </td>
                   </tr>
-                ) : rows.length === 0 ? (
+                ) : visibleRows.length === 0 ? (
                   <tr>
                     <td
                       colSpan="8"
                       className="empty-table"
                     >
-                      {t('Bu dönemde personel ödemesi bulunmamaktadır.')}
+                      {rows.length > 0
+                        ? t('Aramaya uyan personel ödemesi bulunamadı.')
+                        : t('Bu dönemde personel ödemesi bulunmamaktadır.')}
                     </td>
                   </tr>
                 ) : (
-                  rows.map(
+                  visibleRows.map(
                     (payment) => (
                       <tr key={payment.id}>
                         <td>

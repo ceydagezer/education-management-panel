@@ -10,6 +10,8 @@ import {
 } from '@tanstack/react-query'
 
 import FormModal from '../components/FormModal'
+import ListSearch from '../components/ListSearch'
+import { matchesSearchQuery } from '../utils/textHelpers'
 
 import {
   addStudentToLessonGroup,
@@ -198,6 +200,22 @@ function LessonGroups({
 
   const groups =
     lessonGroupsQuery.data ?? []
+
+  // Grup adı, branş veya öğretmenle arama
+  const [groupSearch, setGroupSearch] =
+    useState('')
+
+  const visibleGroups = groups.filter(
+    (group) =>
+      matchesSearchQuery(
+        [
+          group.name,
+          group.specialtyName,
+          group.defaultTeacherName
+        ],
+        groupSearch
+      )
+  )
 
   const loading =
     lessonGroupsQuery.isPending &&
@@ -1013,6 +1031,20 @@ function LessonGroups({
           </div>
         </div>
 
+        {!loading && !error && groups.length > 0 && (
+          <ListSearch
+            label={t('Grup Ara')}
+            value={groupSearch}
+            onChange={setGroupSearch}
+            placeholder={t('Grup adı, branş veya öğretmen')}
+            resultText={
+              groupSearch.trim()
+                ? t('{0} sonuç', visibleGroups.length)
+                : ''
+            }
+          />
+        )}
+
         {loading ? (
           <div className="lesson-group-empty">
             {t('Gruplar yükleniyor...')}
@@ -1024,6 +1056,10 @@ function LessonGroups({
         ) : groups.length === 0 ? (
           <div className="lesson-group-empty">
             {t('Henüz ders grubu oluşturulmadı.')}
+          </div>
+        ) : visibleGroups.length === 0 ? (
+          <div className="lesson-group-empty">
+            {t('Aramaya uyan grup bulunamadı.')}
           </div>
         ) : (
           <div className="lesson-group-table-wrap">
@@ -1055,7 +1091,7 @@ function LessonGroups({
               </thead>
 
               <tbody>
-                {groups.map((group) => (
+                {visibleGroups.map((group) => (
                   <tr
                     key={group.id}
                     className={
