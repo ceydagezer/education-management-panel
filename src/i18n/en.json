@@ -1141,6 +1141,7 @@
   "Silinmiş Öğrenci Kaydı": "Deleted Student Record",
   "Silme sonucu alınamadı.": "The deletion result could not be retrieved.",
   "Silme özelliği veritabanında henüz kurulu değil. 20261003_simplify_student_lifecycle_delete.sql dosyası Supabase SQL Editor üzerinden çalıştırılmalıdır.": "The delete feature is not installed in the database yet. Run the 20261003_simplify_student_lifecycle_delete.sql file in the Supabase SQL Editor.",
+  "Siz": "You",
   "Son Dersler": "Recent Lessons",
   "Son Güncelleme": "Last Updated",
   "Son Tahsilatlar": "Recent Collections",

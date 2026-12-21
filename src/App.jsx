@@ -2387,7 +2387,9 @@ function App() {
       {activePage ===
         'user-management' &&
         isAdmin && (
-        <UserManagement />
+        <UserManagement
+          currentUserId={session?.user?.id}
+        />
       )}
           </>
         )}

@@ -365,10 +365,31 @@
   color: #0e7490;
 }
 
+/*
+ * Üç sabit yuva: Yeni Şifre | rol değiştir | Sil. Düğme olmayan yuva
+ * boş kalır; böylece her düğme türü kendi sütununda hizalı durur.
+ */
 .user-row-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, 118px);
+  justify-content: center;
   align-items: center;
   gap: 8px;
+}
+
+.user-row-actions > button {
+  width: 100%;
+}
+
+.user-self-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  color: var(--accent, #26456b);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--accent-soft, #e8ecf1);
+  border-radius: 999px;
 }
 
 .user-row-actions .user-secondary-button {
@@ -509,8 +530,11 @@
   }
 
   .user-row-actions {
-    flex-direction: column;
-    align-items: stretch;
+    grid-template-columns: 1fr;
+  }
+
+  .user-action-slot {
+    display: none;
   }
 }
 

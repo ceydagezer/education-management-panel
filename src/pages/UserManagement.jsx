@@ -90,7 +90,9 @@ const formatDateTime = (value) => {
   ).format(date)
 }
 
-function UserManagement() {
+function UserManagement({
+  currentUserId = ''
+}) {
   const [users, setUsers] =
     useState([])
   const [loading, setLoading] =
@@ -662,10 +664,21 @@ function UserManagement() {
               </thead>
 
               <tbody>
-                {users.map((user) => (
+                {users.map((user) => {
+                  // Admin kendi rolünü değiştiremez (veritabanı da reddeder)
+                  const isSelf =
+                    Boolean(currentUserId) &&
+                    String(user.id) === String(currentUserId)
+
+                  return (
                   <tr key={user.id}>
                     <td>
                       {user.fullName || '-'}
+                      {isSelf && (
+                        <span className="user-self-badge">
+                          {t('Siz')}
+                        </span>
+                      )}
                     </td>
                     <td>
                       {user.email || '-'}
@@ -698,6 +711,9 @@ function UserManagement() {
                           {t('Yeni Şifre')}
                         </button>
 
+                        {isSelf ? (
+                          <span className="user-action-slot" />
+                        ) : (
                         <button
                           type="button"
                           className="user-secondary-button"
@@ -714,8 +730,9 @@ function UserManagement() {
                               ? t('Personel Yap')
                               : t('Admin Yap')}
                         </button>
+                        )}
 
-                        {user.role !== 'admin' && (
+                        {user.role !== 'admin' ? (
                           <button
                             type="button"
                             className="user-danger-button"
@@ -730,11 +747,14 @@ function UserManagement() {
                               ? t('Siliniyor...')
                               : t('Kullanıcıyı Sil')}
                           </button>
+                        ) : (
+                          <span className="user-action-slot" />
                         )}
                       </div>
                     </td>
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           </div>
