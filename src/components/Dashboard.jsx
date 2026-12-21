@@ -103,6 +103,13 @@ function Dashboard({
   const [showOverdueList, setShowOverdueList] =
     useState(false)
 
+  /*
+   * Alacak listesi hızlı açılış için ilk 30 kayıtla gelir. Gecikmiş
+   * kayıt daha fazlaysa tam liste arka planda bir kez daha istenir.
+   */
+  const [fullOverdueRecords, setFullOverdueRecords] =
+    useState(null)
+
   const initialDashboardCache =
     getDashboardViewCache(
       getCurrentDashboardCacheKey()
@@ -409,12 +416,79 @@ function Dashboard({
       )
       .slice(0, 4)
 
-  const criticalOverdueRecords =
+  const loadedOverdueRecords =
     packageFinancialRecords.filter(
       (record) =>
         record.receivableStatus ===
         'Gecikmiş'
     )
+
+  /*
+   * Gecikmiş sayısı özetten gelir: özet tüm paketleri vade tarihine
+   * göre sayar, 30 sınırı yoktur.
+   */
+  const overdueCount = Math.max(
+    Number(dashboardSummary.overdueCount || 0),
+    loadedOverdueRecords.length
+  )
+
+  const overdueListIsPartial =
+    overdueCount > loadedOverdueRecords.length
+
+  const criticalOverdueRecords =
+    overdueListIsPartial
+      ? fullOverdueRecords || []
+      : loadedOverdueRecords
+
+  const overdueRecordsLoading =
+    overdueListIsPartial && !fullOverdueRecords
+
+  useEffect(() => {
+    if (
+      dashboardLoading ||
+      !overdueListIsPartial ||
+      fullOverdueRecords
+    ) {
+      return undefined
+    }
+
+    let isMounted = true
+
+    // Gecikmişler listede en başta gelir: ilk overdueCount satır yeter
+    getDashboardReceivables({
+      todayKey,
+      upcomingDays: UPCOMING_DAYS,
+      graceDays: GRACE_DAYS,
+      limit: overdueCount
+    })
+      .then((records) => {
+        if (isMounted) {
+          setFullOverdueRecords(
+            records.filter(
+              (record) =>
+                record.receivableStatus ===
+                'Gecikmiş'
+            )
+          )
+        }
+      })
+      .catch((error) => {
+        console.error(
+          'Gecikmiş tahsilat listesi alınamadı:',
+          error
+        )
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [
+    dashboardLoading,
+    overdueListIsPartial,
+    fullOverdueRecords,
+    overdueCount,
+    todayKey
+  ])
 
   const missingPaymentDates =
     packageFinancialRecords.filter(
@@ -542,10 +616,7 @@ function Dashboard({
     }
   )
 
-  if (
-    criticalOverdueRecords.length >
-    0
-  ) {
+  if (overdueCount > 0) {
     const overdueTotal =
       criticalOverdueRecords.reduce(
         (
@@ -563,10 +634,13 @@ function Dashboard({
     alerts.push({
       id: 'overdue-payments',
       type: 'danger',
-      title: t('{0} kritik gecikmiş tahsilat', criticalOverdueRecords.length),
-      description: t('3 günlük toleransı geçen toplam ₺{0} tutarında alacak bulunuyor.', formatPrice(
-        overdueTotal
-      )),
+      title: t('{0} kritik gecikmiş tahsilat', overdueCount),
+      // Tam liste gelmeden eksik toplam gösterilmez
+      description: overdueRecordsLoading
+        ? t('3 günlük toleransı geçen alacaklar; toplam tutar hesaplanıyor...')
+        : t('3 günlük toleransı geçen toplam ₺{0} tutarında alacak bulunuyor.', formatPrice(
+            overdueTotal
+          )),
       page: 'payments',
       // Sayfaya gitmek yerine kimlerin geciktiğini listeler
       opensOverdueList: true
@@ -1300,7 +1374,13 @@ function Dashboard({
               </thead>
 
               <tbody>
-                {criticalOverdueRecords.length === 0 ? (
+                {overdueRecordsLoading ? (
+                  <tr>
+                    <td colSpan="6" className="empty-table">
+                      {t('Gecikmiş tahsilatlar yükleniyor...')}
+                    </td>
+                  </tr>
+                ) : criticalOverdueRecords.length === 0 ? (
                   <tr>
                     <td colSpan="6" className="empty-table">
                       {t('Gecikmiş tahsilat kalmadı.')}

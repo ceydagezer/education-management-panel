@@ -180,3 +180,60 @@
   border: 1px solid var(--rule);
   box-shadow: none;
 }
+
+/* ---------- Raporlar: rapor seçimi ----------
+   Gruplar ayrı kutular yerine satır: solda grup adı, sağda raporları.
+   Tek raporlu grup (Ders Raporları) boş bir kutu bırakmaz. */
+:root[data-theme] .reports-navigation-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 4px 24px;
+}
+
+:root[data-theme] .reports-navigation-group {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+}
+
+:root[data-theme] .reports-navigation-group:first-child {
+  border-top: none;
+}
+
+:root[data-theme] .reports-navigation-label {
+  margin: 0;
+}
+
+:root[data-theme] .reports-navigation-buttons {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+/* Seçili rapor açıkça belli olsun */
+:root[data-theme] .reports-navigation-buttons button.active {
+  color: var(--surface);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  :root[data-theme] .reports-navigation-card {
+    padding: 4px 16px;
+  }
+
+  :root[data-theme] .reports-navigation-group {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  :root[data-theme] .reports-navigation-buttons button {
+    width: auto;
+  }
+}
