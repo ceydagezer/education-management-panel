@@ -77,3 +77,19 @@
   font-size: 13px;
   font-weight: 700;
 }
+
+/*
+ * Kenar boşluğu olmayan liste kartlarında (tablo kenardan kenara,
+ * başlık kendi iç boşluğuyla) arama kutusu başlıkla hizalanır.
+ */
+.lesson-table-card > .list-search {
+  margin: 0;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--rule, #e2ddd1);
+}
+
+@media (max-width: 760px) {
+  .lesson-table-card > .list-search {
+    padding: 14px 16px;
+  }
+}

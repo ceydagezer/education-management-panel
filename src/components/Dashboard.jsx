@@ -21,7 +21,9 @@ import {
 
 import {
   getLessonStatusClass,
-  normalizeLessonStatus
+  normalizeLessonStatus,
+  parseDurationMinutes,
+  timeToMinutes
 } from '../utils/lessonHelpers'
 
 import {
@@ -30,6 +32,7 @@ import {
 } from '../services/lessonService'
 
 import {
+  getTeacherEarningsSummary,
   prefetchFinanceOverview
 } from '../services/financeService'
 
@@ -98,12 +101,81 @@ function Dashboard({
   teachers = [],
   onNavigate = () => {},
   onCollectPayment = () => {},
+  onPayTeacher = () => {},
   // Personel finans rakamlarını görmez (Bu Ay Gelir, öğretmen hakedişi)
   isAdmin = false
 }) {
+  /*
+   * Bugünkü ders programı: çok derste kart uzamasın diye yalnız şu an
+   * süren ve sıradaki dersler (en fazla 6) gösterilir. Liste her
+   * dakika güncellenir.
+   */
+  const [nowMinutes, setNowMinutes] = useState(() => {
+    const now = new Date()
+    return now.getHours() * 60 + now.getMinutes()
+  })
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      const now = new Date()
+      setNowMinutes(now.getHours() * 60 + now.getMinutes())
+    }, 60_000)
+
+    return () => window.clearInterval(intervalId)
+  }, [])
+
   // "Kritik gecikmiş tahsilat" uyarısına tıklayınca açılan liste
   const [showOverdueList, setShowOverdueList] =
     useState(false)
+
+  // "Bekleyen öğretmen hakedişi" uyarısı: öğretmen bazında liste
+  const [showTeacherDebtList, setShowTeacherDebtList] =
+    useState(false)
+  const [teacherDebtRows, setTeacherDebtRows] =
+    useState(null)
+  const [teacherDebtError, setTeacherDebtError] =
+    useState('')
+
+  useEffect(() => {
+    if (!showTeacherDebtList) {
+      return undefined
+    }
+
+    let isMounted = true
+
+    setTeacherDebtError('')
+
+    getTeacherEarningsSummary()
+      .then((summaries) => {
+        if (!isMounted) return
+
+        setTeacherDebtRows(
+          summaries
+            .filter(
+              (summary) =>
+                Number(summary.remainingPayment || 0) > 0
+            )
+            .sort(
+              (a, b) =>
+                Number(b.remainingPayment || 0) -
+                Number(a.remainingPayment || 0)
+            )
+        )
+      })
+      .catch((error) => {
+        if (!isMounted) return
+
+        setTeacherDebtError(
+          error instanceof Error
+            ? error.message
+            : t('Öğretmen hakedişleri alınamadı.')
+        )
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [showTeacherDebtList])
 
   /*
    * Alacak listesi hızlı açılış için ilk 30 kayıtla gelir. Gecikmiş
@@ -413,6 +485,40 @@ function Dashboard({
 
   const todayLessons =
     dashboardLessonSnapshot.todayLessons
+
+  const TODAY_VISIBLE_LESSON_LIMIT = 6
+
+  const todayLessonRows = todayLessons
+    .map((lesson) => {
+      const start = timeToMinutes(lesson.time)
+      const end =
+        start === null
+          ? null
+          : start + parseDurationMinutes(lesson.duration)
+
+      return {
+        lesson,
+        start,
+        isOngoing:
+          start !== null &&
+          start <= nowMinutes &&
+          nowMinutes < end,
+        isPast: end !== null && end <= nowMinutes
+      }
+    })
+    .sort((a, b) => (a.start ?? 0) - (b.start ?? 0))
+
+  const pastTodayLessonCount =
+    todayLessonRows.filter((row) => row.isPast).length
+
+  const remainingTodayLessons =
+    todayLessonRows.filter((row) => !row.isPast)
+
+  const visibleTodayLessons =
+    remainingTodayLessons.slice(0, TODAY_VISIBLE_LESSON_LIMIT)
+
+  const hiddenTodayLessonCount =
+    remainingTodayLessons.length - visibleTodayLessons.length
 
   const upcomingReceivables =
     packageFinancialRecords
@@ -745,7 +851,9 @@ function Dashboard({
       description: t('{0} tamamlanan dersten oluşan, ödenmesi beklenen toplam tutar ₺{1}.', totalCompletedEarningLessonCount, formatPrice(
         totalTeacherRemaining
       )),
-      page: 'finance'
+      page: 'finance',
+      // Sayfaya gitmek yerine öğretmen bazında listeler
+      opensTeacherDebtList: true
     })
   }
 
@@ -1080,7 +1188,7 @@ function Dashboard({
             </h2>
 
             <p>
-              {t('Gün içinde planlanan derslerin kısa özeti')}
+              {t('Şu an süren ve sıradaki dersler')}
             </p>
           </div>
 
@@ -1095,7 +1203,9 @@ function Dashboard({
           >
             {dashboardLoading
               ? renderValueSkeleton('4.5rem')
-              : t('{0} ders', todayLessons.length)}
+              : pastTodayLessonCount > 0
+                ? t('{0} ders · {1} bitti', todayLessons.length, pastTodayLessonCount)
+                : t('{0} ders', todayLessons.length)}
           </button>
         </div>
 
@@ -1125,16 +1235,26 @@ function Dashboard({
                     {t('Dashboard verileri yükleniyor...')}
                   </td>
                 </tr>
-              ) : todayLessons.length >
+              ) : visibleTodayLessons.length >
                 0 ? (
-                todayLessons.map(
-                  (lesson) => (
+                visibleTodayLessons.map(
+                  ({ lesson, isOngoing }) => (
                     <tr
                       key={
                         lesson.id
                       }
+                      className={
+                        isOngoing
+                          ? 'dashboard-home-lesson-now'
+                          : ''
+                      }
                     >
                       <td className="dashboard-home-time-cell">
+                        {isOngoing && (
+                          <span className="dashboard-home-now-badge">
+                            {t('Şimdi')}
+                          </span>
+                        )}
                         {lesson.time ||
                           '-'}
                       </td>
@@ -1192,13 +1312,33 @@ function Dashboard({
                     colSpan="7"
                     className="dashboard-home-empty-table"
                   >
-                    {t('Bugün için kayıtlı ders bulunmamaktadır.')}
+                    {todayLessons.length > 0
+                      ? t('Bugünkü derslerin hepsi tamamlandı.')
+                      : t('Bugün için kayıtlı ders bulunmamaktadır.')}
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
+
+        {!dashboardLoading && todayLessons.length > 0 && (
+          <div className="dashboard-home-lessons-footer">
+            <span>
+              {hiddenTodayLessonCount > 0
+                ? t('Bugün {0} ders daha var.', hiddenTodayLessonCount)
+                : ''}
+            </span>
+
+            <button
+              type="button"
+              className="recent-report-link"
+              onClick={() => onNavigate('schedule')}
+            >
+              {t('Tümünü Ders Programı\'nda gör →')}
+            </button>
+          </div>
+        )}
       </section>
 
       <section className="dashboard-home-bottom-grid">
@@ -1324,9 +1464,11 @@ function Dashboard({
                     onClick={() =>
                       alertItem.opensOverdueList
                         ? setShowOverdueList(true)
-                        : onNavigate(
-                            alertItem.page
-                          )
+                        : alertItem.opensTeacherDebtList
+                          ? setShowTeacherDebtList(true)
+                          : onNavigate(
+                              alertItem.page
+                            )
                     }
                   >
                     <span
@@ -1365,6 +1507,97 @@ function Dashboard({
           </div>
         </div>
       </section>
+
+      {showTeacherDebtList && (
+        <FormModal
+          eyebrow={t('Önemli Uyarılar')}
+          title={t('Bekleyen Öğretmen Hakedişleri')}
+          description={t('Yapılan derslerden oluşan ve henüz ödenmemiş tutarlar; en yüksek bekleyen üstte.')}
+          onClose={() => setShowTeacherDebtList(false)}
+          size="large"
+        >
+          <div className="dashboard-overdue-table-wrap">
+            <table className="lesson-table dashboard-overdue-table">
+              <thead>
+                <tr>
+                  <th>{t('Öğretmen')}</th>
+                  <th>{t('Yapılan Ders')}</th>
+                  <th>{t('Toplam Hakediş')}</th>
+                  <th>{t('Ödenen')}</th>
+                  <th>{t('Bekleyen')}</th>
+                  <th>{t('İşlem')}</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {teacherDebtError ? (
+                  <tr>
+                    <td colSpan="6" className="empty-table">
+                      {teacherDebtError}
+                    </td>
+                  </tr>
+                ) : !teacherDebtRows ? (
+                  <tr>
+                    <td colSpan="6" className="empty-table">
+                      {t('Öğretmen hakedişleri yükleniyor...')}
+                    </td>
+                  </tr>
+                ) : teacherDebtRows.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" className="empty-table">
+                      {t('Bekleyen öğretmen hakedişi kalmadı.')}
+                    </td>
+                  </tr>
+                ) : (
+                  teacherDebtRows.map((summary) => (
+                    <tr key={summary.teacher.id}>
+                      <td>
+                        <strong>
+                          {summary.teacher.fullName ||
+                            summary.teacher.name}
+                        </strong>
+                        {summary.teacher.branch && (
+                          <small>{summary.teacher.branch}</small>
+                        )}
+                      </td>
+                      <td>{summary.completedLessonCount}</td>
+                      <td>₺{formatPrice(summary.totalEarning)}</td>
+                      <td>₺{formatPrice(summary.totalPaid)}</td>
+                      <td>
+                        <strong className="dashboard-overdue-late">
+                          ₺{formatPrice(summary.remainingPayment)}
+                        </strong>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="save-button dashboard-overdue-collect"
+                          onClick={() => {
+                            setShowTeacherDebtList(false)
+                            onPayTeacher(summary.teacher.id)
+                          }}
+                        >
+                          {t('Ödeme Yap')}
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="form-actions dashboard-overdue-actions">
+            <button
+              type="button"
+              className="cancel-button"
+              onClick={() => setShowTeacherDebtList(false)}
+            >
+              {t('Kapat')}
+            </button>
+          </div>
+        </FormModal>
+      )}
 
       {showOverdueList && (
         <FormModal

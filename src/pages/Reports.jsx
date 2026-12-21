@@ -1,6 +1,7 @@
 import {
   Fragment,
   useEffect,
+  useRef,
   useState
 } from 'react'
 
@@ -221,6 +222,7 @@ const reportGroups = [
   {
     id: 'student',
     label: t('Öğrenci Raporları'),
+    shortLabel: t('Öğrenci'),
     items: [
       {
         id: 'student-tracking',
@@ -248,6 +250,7 @@ const reportGroups = [
   {
     id: 'lesson',
     label: t('Ders Raporları'),
+    shortLabel: t('Ders'),
     items: [
       {
         id: 'lesson-history',
@@ -261,6 +264,7 @@ const reportGroups = [
   {
     id: 'teacher',
     label: t('Öğretmen Raporları'),
+    shortLabel: t('Öğretmen'),
     items: [
       {
         id: 'teacher-tracking',
@@ -288,6 +292,7 @@ const reportGroups = [
   {
     id: 'finance',
     label: t('Finans Raporları'),
+    shortLabel: t('Finans'),
     items: [
       {
         id: 'staff-payments',
@@ -11122,6 +11127,13 @@ function Reports({
       ? 'student-tracking'
       : storedActiveReport
 
+  /*
+   * Rapor seçimi: üstte kategori sekmeleri, altında yalnız seçili
+   * kategorinin raporları. Kategori, açık rapordan belirlenir; başka
+   * kategoriye geçince orada en son açılan (yoksa ilk) rapor seçilir.
+   */
+  const lastReportByGroupRef = useRef({})
+
   const visibleReportGroups = reportGroups
     .map((group) => ({
       ...group,
@@ -11138,6 +11150,13 @@ function Reports({
       (item) =>
         item.id === activeReport
     ) || reportTabs[0]
+
+  const activeReportGroup =
+    visibleReportGroups.find((group) =>
+      group.items.some(
+        (item) => item.id === selectedReport.id
+      )
+    ) || visibleReportGroups[0]
 
   let reportContent
 
@@ -11245,16 +11264,52 @@ function Reports({
       </section>
 
       <section className="reports-navigation-card">
-        {visibleReportGroups.map(
-          (group) => (
+        <div
+          className="reports-category-tabs"
+          role="tablist"
+          aria-label={t('Rapor kategorisi')}
+        >
+          {visibleReportGroups.map((group) => (
+            <button
+              key={group.id}
+              type="button"
+              role="tab"
+              aria-selected={group.id === activeReportGroup?.id}
+              className={
+                group.id === activeReportGroup?.id
+                  ? 'active'
+                  : ''
+              }
+              onClick={() => {
+                if (group.id === activeReportGroup?.id) {
+                  return
+                }
+
+                const remembered =
+                  lastReportByGroupRef.current[group.id]
+
+                setActiveReport(
+                  group.items.some((item) => item.id === remembered)
+                    ? remembered
+                    : group.items[0].id
+                )
+              }}
+            >
+              {group.shortLabel || group.label}
+              <b>{group.items.length}</b>
+            </button>
+          ))}
+        </div>
+
+        {activeReportGroup && (
+          (() => {
+            const group = activeReportGroup
+
+            return (
             <div
               className="reports-navigation-group"
               key={group.id}
             >
-              <span className="reports-navigation-label">
-                {group.label}
-              </span>
-
               <div className="reports-navigation-buttons">
                 {group.items.map(
                   (tab) => (
@@ -11267,11 +11322,13 @@ function Reports({
                           ? 'active'
                           : ''
                       }
-                      onClick={() =>
+                      onClick={() => {
+                        lastReportByGroupRef.current[group.id] =
+                          tab.id
                         setActiveReport(
                           tab.id
                         )
-                      }
+                      }}
                     >
                       {tab.label}
                     </button>
@@ -11279,7 +11336,8 @@ function Reports({
                 )}
               </div>
             </div>
-          )
+            )
+          })()
         )}
       </section>
 

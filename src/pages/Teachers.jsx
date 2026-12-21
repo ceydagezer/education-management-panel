@@ -17,7 +17,8 @@ import '../styles/teachers.css'
 
 import {formatDate,getTodayKey} from '../utils/dateHelpers'
 
-import {areIdsEqual,formatPhoneNumber,isValidMobilePhone,normalizeSearchText,normalizeStatusText,PHONE_INPUT_MAX_LENGTH} from '../utils/textHelpers'
+import {areIdsEqual,formatPhoneNumber,isValidMobilePhone,matchesSearchQuery,normalizeSearchText,normalizeStatusText,PHONE_INPUT_MAX_LENGTH} from '../utils/textHelpers'
+import ListSearch from '../components/ListSearch'
 
 
 import {
@@ -340,6 +341,8 @@ const [teacherForm,setTeacherForm] = useState(() =>teacherFormDraftCache?.teache
 const [newSpecialty,setNewSpecialty] = useState(() =>teacherFormDraftCache?.newSpecialty ??'')
 const [isCvDragActive, setIsCvDragActive] = useState(false)
 const [teacherStatusFilter, setTeacherStatusFilter] = useState('active')
+// Ad, uzmanlık, telefon veya e-postayla arama
+const [teacherSearch, setTeacherSearch] = useState('')
 const [creatingTeacherPdfId, setCreatingTeacherPdfId] = useState(null)
 const [openingTeacherCvId, setOpeningTeacherCvId] = useState(null)
 
@@ -1170,16 +1173,27 @@ const activeTeacherCount = teachers.filter(isTeacherActive).length
 
 const passiveTeacherCount =teachers.length - activeTeacherCount
 
-const filteredTeachers = teachers.filter((teacher) => {if (teacherStatusFilter === 'active') {return isTeacherActive(teacher)}
+const filteredTeachers = teachers.filter((teacher) => {
+  const matchesStatus =
+    teacherStatusFilter === 'active'
+      ? isTeacherActive(teacher)
+      : teacherStatusFilter === 'passive'
+        ? !isTeacherActive(teacher)
+        : true
 
-  if (teacherStatusFilter === 'passive') {
-    return !isTeacherActive(teacher)
-  }
-
-  return true
-}
-
-)
+  return (
+    matchesStatus &&
+    matchesSearchQuery(
+      [
+        teacher.fullName || teacher.name,
+        getSpecialtyText(teacher),
+        teacher.phone,
+        teacher.email
+      ],
+      teacherSearch
+    )
+  )
+})
 
 const createTeacherPdf = async (teacher) => {if (!teacher) {return}
 
@@ -2145,6 +2159,18 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
       </button>
     </div>
 
+    <ListSearch
+      label={t('Öğretmen Ara')}
+      value={teacherSearch}
+      onChange={setTeacherSearch}
+      placeholder={t('Ad, uzmanlık, telefon veya e-posta')}
+      resultText={
+        teacherSearch.trim()
+          ? t('{0} sonuç', filteredTeachers.length)
+          : ''
+      }
+    />
+
     <div className="teacher-status-filter-bar">
       <button
         type="button"
@@ -2432,7 +2458,9 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                 className="empty-table"
                 colSpan={isAdmin ? 9 : 6}
               >
-                {t('Seçili duruma uygun öğretmen kaydı bulunmamaktadır.')}
+                {teacherSearch.trim()
+                  ? t('Aramaya uyan öğretmen bulunamadı.')
+                  : t('Seçili duruma uygun öğretmen kaydı bulunmamaktadır.')}
               </td>
             </tr>
           )}

@@ -182,33 +182,68 @@
 }
 
 /* ---------- Raporlar: rapor seçimi ----------
-   Gruplar ayrı kutular yerine satır: solda grup adı, sağda raporları.
-   Tek raporlu grup (Ders Raporları) boş bir kutu bırakmaz. */
+   Üstte kategori sekmeleri (Öğrenci · Ders · Öğretmen · Finans),
+   altında yalnız seçili kategorinin raporları. */
 :root[data-theme] .reports-navigation-card {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  padding: 4px 24px;
+  gap: 14px;
+  padding: 0 24px 16px;
+}
+
+.reports-category-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--rule);
+}
+
+.reports-category-tabs button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -1px;
+  padding: 14px 16px 12px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 700;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+
+.reports-category-tabs button b {
+  min-width: 20px;
+  padding: 1px 7px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  text-align: center;
+  background: var(--accent-soft);
+  border-radius: 999px;
+}
+
+.reports-category-tabs button:hover {
+  color: var(--ink);
+}
+
+.reports-category-tabs button.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.reports-category-tabs button.active b {
+  color: var(--surface);
+  background: var(--accent);
 }
 
 :root[data-theme] .reports-navigation-group {
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-  padding: 12px 0;
+  display: block;
+  padding: 0;
   background: transparent;
   border: none;
-  border-top: 1px solid var(--rule);
   border-radius: 0;
-}
-
-:root[data-theme] .reports-navigation-group:first-child {
-  border-top: none;
-}
-
-:root[data-theme] .reports-navigation-label {
-  margin: 0;
 }
 
 :root[data-theme] .reports-navigation-buttons {
@@ -225,12 +260,17 @@
 
 @media (max-width: 760px) {
   :root[data-theme] .reports-navigation-card {
-    padding: 4px 16px;
+    padding: 0 16px 14px;
   }
 
-  :root[data-theme] .reports-navigation-group {
-    grid-template-columns: 1fr;
-    gap: 8px;
+  .reports-category-tabs button {
+    padding: 12px 10px 10px;
+    font-size: 13px;
+  }
+
+  /* Dar ekranda dört sekme sığsın: sayı rozeti gizli */
+  .reports-category-tabs button b {
+    display: none;
   }
 
   :root[data-theme] .reports-navigation-buttons button {

@@ -1808,3 +1808,44 @@
     padding: 0 16px 20px;
   }
 }
+
+/* Tüm Hafta: aynı saatteki dersler açılır-kapanır */
+.day-time-group-toggle {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 8px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.day-time-group-toggle:hover {
+  background: var(--accent-soft, #e8ecf1);
+}
+
+.day-time-group-title {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.day-time-group-title i {
+  margin-left: auto;
+  color: var(--ink-muted, #5d6672);
+  font-style: normal;
+}
+
+.day-time-group-toggle small {
+  overflow: hidden;
+  width: 100%;
+  color: var(--ink-muted, #5d6672);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

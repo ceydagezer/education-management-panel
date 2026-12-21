@@ -99,7 +99,9 @@ function Finance({
   setExpenses = () => {},
   unsavedChanges,
   onOpenReport,
-  isAdmin = false
+  isAdmin = false,
+  // Ana Sayfa'dan "Ödeme Yap": ödeme penceresi bu öğretmen seçili açılır
+  teacherPaymentRequest = null
 }) {
   const today = getTodayKey()
 
@@ -184,7 +186,9 @@ function Finance({
 
   const [showIncomeForm, setShowIncomeForm] = useState(false)
   const [showExpenseForm, setShowExpenseForm] = useState(false)
-  const [showTeacherPaymentForm, setShowTeacherPaymentForm] = useState(false)
+  const [showTeacherPaymentForm, setShowTeacherPaymentForm] = useState(
+    () => Boolean(teacherPaymentRequest)
+  )
   const [showTeacherLessonDetails, setShowTeacherLessonDetails] =
     useState(false)
 
@@ -600,7 +604,7 @@ useEffect(() => {
   })
 
   const [teacherPaymentForm, setTeacherPaymentForm] = useState({
-    teacherId: '',
+    teacherId: teacherPaymentRequest?.teacherId || '',
     amount: '',
     paymentDate: today,
     paymentMethod: '',

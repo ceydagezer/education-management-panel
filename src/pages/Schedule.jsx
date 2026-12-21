@@ -135,6 +135,28 @@ function Schedule({
     setScheduleView(view)
     setOpenMenuId(null)
   }
+
+  /*
+   * "Tüm Hafta": aynı saatte birden fazla ders tek satırda toplanır
+   * ("15:00 · 4 ders ▾"); tıklayınca açılır. Anahtar: "Gün-Saat".
+   */
+  const [openWeekSlots, setOpenWeekSlots] =
+    useState(() => new Set())
+
+  const toggleWeekSlot = (slotKey) => {
+    setOpenMenuId(null)
+    setOpenWeekSlots((current) => {
+      const next = new Set(current)
+
+      if (next.has(slotKey)) {
+        next.delete(slotKey)
+      } else {
+        next.add(slotKey)
+      }
+
+      return next
+    })
+  }
   const [isSavingLesson, setIsSavingLesson] = useState(false)
   const [deletingLessonId, setDeletingLessonId] = useState(null)
 
@@ -2260,16 +2282,52 @@ function Schedule({
                                       : ''
                                   }`}
                                 >
-                                  {timeGroup.lessons.length > 1 && (
-                                    <div className="day-time-group-head">
-                                      <b>{timeGroup.time}</b>
-                                      <span>
-                                        {t('{0} ders aynı saatte', timeGroup.lessons.length)}
-                                      </span>
-                                    </div>
-                                  )}
+                                  {timeGroup.lessons.length > 1 && (() => {
+                                    const slotKey = `${cellKey}-${timeGroup.time}`
+                                    const isOpen = openWeekSlots.has(slotKey)
+                                    const teacherNames = [
+                                      ...new Set(
+                                        timeGroup.lessons.map(
+                                          (lesson) =>
+                                            getLessonTeacherName(lesson).split(' ')[0]
+                                        )
+                                      )
+                                    ]
 
-                                  {timeGroup.lessons.map((lesson) => {
+                                    return (
+                                      <button
+                                        type="button"
+                                        className={`day-time-group-head day-time-group-toggle ${
+                                          isOpen ? 'open' : ''
+                                        }`}
+                                        aria-expanded={isOpen}
+                                        onClick={() => toggleWeekSlot(slotKey)}
+                                      >
+                                        <span className="day-time-group-title">
+                                          <b>{timeGroup.time}</b>
+                                          <span>
+                                            {t('{0} ders', timeGroup.lessons.length)}
+                                          </span>
+                                          <i aria-hidden="true">
+                                            {isOpen ? '▴' : '▾'}
+                                          </i>
+                                        </span>
+
+                                        {!isOpen && (
+                                          <small>
+                                            {teacherNames.slice(0, 3).join(', ')}
+                                            {teacherNames.length > 3
+                                              ? ` +${teacherNames.length - 3}`
+                                              : ''}
+                                          </small>
+                                        )}
+                                      </button>
+                                    )
+                                  })()}
+
+                                  {(timeGroup.lessons.length === 1 ||
+                                    openWeekSlots.has(`${cellKey}-${timeGroup.time}`)) &&
+                                    timeGroup.lessons.map((lesson) => {
                               const compactStatus = getCompactLessonStatusLabel(
                                 lesson.status
                               )

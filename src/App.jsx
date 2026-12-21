@@ -1798,6 +1798,10 @@ function App() {
   const [paymentRequest, setPaymentRequest] =
     useState(null)
 
+  // Ana Sayfa'daki "Ödeme Yap": Finans > Öğretmen Ödemeleri, bu öğretmen seçili
+  const [teacherPaymentRequest, setTeacherPaymentRequest] =
+    useState(null)
+
   const handleMenuClick = (
     page
   ) => {
@@ -1817,7 +1821,27 @@ function App() {
     requestUnsavedAction(
       () => {
         setPaymentRequest(null)
+        setTeacherPaymentRequest(null)
         setActivePage(page)
+      }
+    )
+  }
+
+  const openTeacherPaymentFor = (teacherId) => {
+    if (!isAdmin) {
+      return
+    }
+
+    requestUnsavedAction(
+      () => {
+        localStorage.setItem(
+          'arti-akademi-finance-active-tab',
+          'teacher-payments'
+        )
+        setTeacherPaymentRequest({
+          teacherId: String(teacherId)
+        })
+        setActivePage('finance')
       }
     )
   }
@@ -2106,6 +2130,9 @@ function App() {
             onCollectPayment={
               openPaymentFor
             }
+            onPayTeacher={
+              openTeacherPaymentFor
+            }
             isAdmin={isAdmin}
           />
         )}
@@ -2374,6 +2401,9 @@ function App() {
               openReport
             }
             isAdmin={isAdmin}
+            teacherPaymentRequest={
+              teacherPaymentRequest
+            }
           />
         )}
 
