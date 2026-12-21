@@ -15,6 +15,8 @@
 -- 4) Öğrenci ve öğretmen silme ile ayrılış hesaplaşması yalnız admin
 --    (bu kontroller hakediş kayıtlarına bakar; personel o kayıtları
 --    göremediği için yanlış karar verirdi).
+-- 5) Öğretmen CV'leri yalnız admin; öğretmen fotoğraf / CV yükleme,
+--    değiştirme ve silme yalnız admin. Fotoğraflar personele açık.
 --
 -- Çalıştırma sırası: 01 → 02 → 03 → 04 → 05 → 07 → 08 → 06
 -- 08'den sonra manage-user Edge Function'ını da güncelleyin
@@ -385,6 +387,60 @@ begin
   end loop;
 end;
 $$;
+
+
+-- ---------------------------------------------------------------------
+-- 5) Öğretmen dosyaları (Storage): CV yalnız admin
+-- ---------------------------------------------------------------------
+-- CV dosya yolu veritabanında tutulur; açmak için her seferinde
+-- imzalı adres üretilir. Okuma kuralı admin olmayanı reddettiği için
+-- personel CV'ye bağlantıyla da ulaşamaz.
+
+drop policy if exists "Panel users can read teacher files" on storage.objects;
+drop policy if exists "Panel users can upload teacher files" on storage.objects;
+drop policy if exists "Panel users can update teacher files" on storage.objects;
+drop policy if exists "Panel users can delete teacher files" on storage.objects;
+drop policy if exists teacher_photos_read on storage.objects;
+drop policy if exists teacher_cvs_admin_read on storage.objects;
+drop policy if exists teacher_files_admin_insert on storage.objects;
+drop policy if exists teacher_files_admin_update on storage.objects;
+drop policy if exists teacher_files_admin_delete on storage.objects;
+
+create policy teacher_photos_read
+  on storage.objects for select to authenticated
+  using (bucket_id = 'teacher-photos');
+
+create policy teacher_cvs_admin_read
+  on storage.objects for select to authenticated
+  using (
+    bucket_id = 'teacher-cvs'
+    and (select private.is_current_user_admin())
+  );
+
+create policy teacher_files_admin_insert
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id in ('teacher-photos', 'teacher-cvs')
+    and (select private.is_current_user_admin())
+  );
+
+create policy teacher_files_admin_update
+  on storage.objects for update to authenticated
+  using (
+    bucket_id in ('teacher-photos', 'teacher-cvs')
+    and (select private.is_current_user_admin())
+  )
+  with check (
+    bucket_id in ('teacher-photos', 'teacher-cvs')
+    and (select private.is_current_user_admin())
+  );
+
+create policy teacher_files_admin_delete
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id in ('teacher-photos', 'teacher-cvs')
+    and (select private.is_current_user_admin())
+  );
 
 
 -- ---------------------------------------------------------------------

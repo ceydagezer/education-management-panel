@@ -59,10 +59,16 @@ with checks(sira, kontrol, dosya, ok, detay) as (
         where id in ('teacher-photos', 'teacher-cvs') and public = false) = 2,
       (select string_agg(id, ', ') from storage.buckets)),
 
-    (9, 'Storage politikaları (4)', '03_auth_storage.sql',
+    -- 03'ün 4 kuralı ya da 08'den sonra yerlerine gelen 5 kural
+    (9, 'Storage politikaları', '03_auth_storage.sql',
       (select count(*) from pg_policies
         where schemaname = 'storage' and tablename = 'objects'
-          and policyname like 'Panel users can % teacher files') = 4,
+          and policyname like 'Panel users can % teacher files') = 4
+      or (select count(*) from pg_policies
+        where schemaname = 'storage' and tablename = 'objects'
+          and policyname in ('teacher_photos_read', 'teacher_cvs_admin_read',
+                             'teacher_files_admin_insert', 'teacher_files_admin_update',
+                             'teacher_files_admin_delete')) = 5,
       null),
 
     (10, 'Örnek veriler', '04b_reset_sample_data.sql + 04_seed.sql',
@@ -106,6 +112,9 @@ with checks(sira, kontrol, dosya, ok, detay) as (
                 and policyname in ('other_incomes_admin_all', 'expenses_admin_all',
                                    'teacher_payments_admin_all', 'staff_payments_admin_all',
                                    'packages_admin_insert', 'teachers_admin_update')) = 6
+        and exists (select 1 from pg_policies
+                    where schemaname = 'storage' and tablename = 'objects'
+                      and policyname = 'teacher_cvs_admin_read')
         and (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
               where n.nspname = 'public' and p.prokind = 'f'
                 and p.proname in ('delete_teacher_safely', 'delete_student_safely',

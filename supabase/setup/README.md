@@ -36,7 +36,7 @@ kayıt silinmez, `staff_payments` erişim kuralları değişmez.
 | | Kurucu Admin | Admin | Personel |
 |---|---|---|---|
 | Öğrenci, ders grubu, ders programı, ders durumu | ✓ | ✓ | ✓ (öğrenci pasife alma / silme hariç) |
-| Paketler, öğretmenler | ✓ | ✓ | Yalnız görüntüler; hakediş oranı ve ödeme günü görünmez |
+| Paketler, öğretmenler | ✓ | ✓ | Yalnız görüntüler; hakediş oranı, ödeme günü ve CV görünmez |
 | Öğrenci tahsilatları | ✓ | ✓ | ✓ |
 | Finans, Raporlar, Personeller | ✓ | ✓ | ✗ |
 | Kullanıcı yönetimi | ✓ | Personel ekler, personelin şifresini yeniler | ✗ |
@@ -48,7 +48,9 @@ kayıt silinmez, `staff_payments` erişim kuralları değişmez.
 - Kısıtlamalar veritabanı düzeyindedir: personel finans tablolarını (ek gelir,
   gider, öğretmen ve personel ödemeleri, hakediş kayıtları) okuyamaz; paket,
   branş ve öğretmen kayıtlarını değiştiremez. Öğrenci / öğretmen silme ve
-  ayrılış hesaplaşması fonksiyonları yalnız admin içindir.
+  ayrılış hesaplaşması fonksiyonları yalnız admin içindir. Öğretmen CV'leri
+  (`teacher-cvs`) yalnız admin tarafından açılabilir; öğretmen fotoğraf / CV
+  yükleme ve silme yalnız admindir, fotoğraflar personele açıktır.
 - Bilinen sınır: öğretmenin hakediş oranı personel arayüzünde gizlidir ama
   `teachers` tablosunun bir sütunudur; veritabanı düzeyinde sütun gizleme
   backend aşamasına bırakılmıştır.

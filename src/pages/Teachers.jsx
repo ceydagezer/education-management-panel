@@ -2235,7 +2235,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
             <th>{t('Telefon')}</th>
             <th>{t('E-posta')}</th>
             <th>{t('Uzmanlıklar')}</th>
-            <th>{t('CV / Belge')}</th>
+            {isAdmin && <th>{t('CV / Belge')}</th>}
             {isAdmin && <th>{t('Hakediş')}</th>}
             {isAdmin && <th>{t('Ödeme Günü')}</th>}
             <th>{t('Durum')}</th>
@@ -2248,7 +2248,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
             <tr>
               <td
                 className="empty-table"
-                colSpan={isAdmin ? 9 : 6}
+                colSpan={isAdmin ? 9 : 5}
               >
                 {t('Öğretmenler yükleniyor...')}
               </td>
@@ -2300,6 +2300,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                     {getSpecialtyText(teacher)}
                   </td>
 
+                  {isAdmin && (
                   <td>
                     {teacher.cvUrl ||
                     teacher.cvFile ||
@@ -2326,6 +2327,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                       teacher.cvFileName || '-'
                     )}
                   </td>
+                  )}
 
                   {isAdmin && (
                   <td>
@@ -2456,7 +2458,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
             <tr>
               <td
                 className="empty-table"
-                colSpan={isAdmin ? 9 : 6}
+                colSpan={isAdmin ? 9 : 5}
               >
                 {teacherSearch.trim()
                   ? t('Aramaya uyan öğretmen bulunamadı.')
