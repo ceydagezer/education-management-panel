@@ -921,3 +921,10 @@
 .dashboard-overdue-actions {
   margin-top: 20px;
 }
+
+/* Personel: finans kartı yok, üç kart */
+@media (min-width: 1151px) {
+  .dashboard-home-metrics.staff-view {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

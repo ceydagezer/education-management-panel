@@ -76,7 +76,9 @@ function Packages({
   specialties = [],
   setSpecialties = () => {},
   packagesLoading = false,
-  unsavedChanges
+  unsavedChanges,
+  // Personel paketleri görür, ekleyemez / değiştiremez (veritabanında da)
+  isAdmin = false
 }) {
   const unsavedChangesRef =
     useRef(unsavedChanges)
@@ -841,6 +843,7 @@ function Packages({
           </p>
         </div>
 
+        {isAdmin && (
         <button
           className="manage-button"
           type="button"
@@ -849,6 +852,7 @@ function Packages({
         >
           {t('+ Paket Ekle')}
         </button>
+        )}
       </section>
 
       {actionError && (
@@ -1204,7 +1208,7 @@ function Packages({
               <th>{t('Paket Ücreti')}</th>
               <th>{t('Birim Ders Ücreti')}</th>
               <th>{t('Durum')}</th>
-              <th>{t('İşlem')}</th>
+              {isAdmin && <th>{t('İşlem')}</th>}
             </tr>
           </thead>
 
@@ -1212,7 +1216,7 @@ function Packages({
             {packagesLoading ? (
               <tr>
                 <td
-                  colSpan="8"
+                  colSpan={isAdmin ? 8 : 7}
                   className="empty-table"
                 >
                   {t('Paketler yükleniyor...')}
@@ -1262,6 +1266,7 @@ function Packages({
                         {t('Aktif')}
                       </span>
                     </td>
+                    {isAdmin && (
                     <td>
                       <div className="table-actions">
                         <button
@@ -1292,13 +1297,14 @@ function Packages({
                         </LoadingButton>
                       </div>
                     </td>
+                    )}
                   </tr>
                 )
               })
             ) : (
               <tr>
                 <td
-                  colSpan="8"
+                  colSpan={isAdmin ? 8 : 7}
                   className="empty-table"
                 >
                   {activePackages.length > 0

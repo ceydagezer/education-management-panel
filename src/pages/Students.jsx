@@ -81,7 +81,9 @@ function Students({
   setLessonPlans,
   unsavedChanges,
   onUnsavedChangesChange,
-  requestUnsavedAction
+  requestUnsavedAction,
+  // Pasife alma (ayrılış hesaplaşması), hesap kapatma ve silme yalnız admin
+  isAdmin = false
 }) {
   const queryClient = useQueryClient()
 
@@ -4620,7 +4622,7 @@ function Students({
               {t('Geri Dön')}
             </button>
 
-            {!isStudentAnonymized(selectedStudent) && (
+            {isAdmin && !isStudentAnonymized(selectedStudent) && (
               <button
                 className={`student-status-action-button ${
                   isStudentActive(selectedStudent)
@@ -4640,7 +4642,8 @@ function Students({
               </button>
             )}
 
-            {isStudentPassive(selectedStudent) &&
+            {isAdmin &&
+              isStudentPassive(selectedStudent) &&
               hasOpenStudentPackages(selectedStudent) && (
                 <button
                   className="student-status-action-button archive"
@@ -4656,7 +4659,8 @@ function Students({
                 </button>
               )}
 
-            {isStudentPassive(selectedStudent) &&
+            {isAdmin &&
+              isStudentPassive(selectedStudent) &&
               !hasOpenStudentPackages(selectedStudent) && (
               <button
                 className="student-permanent-delete-button"

@@ -15,11 +15,13 @@ içermez.
 | `05_make_admin.sql` | İlk kullanıcıyı admin yapma |
 | `06_verify_setup.sql` | Kurulum kontrol listesi (hiçbir şeyi değiştirmez) |
 | `07_staff_members.sql` | Personel kartları: personeller bir kez tanımlanır, ödemeler karta bağlanır; maaş bilgileri yalnız admin'e açık |
+| `08_roles_permissions.sql` | Kurucu admin ve personel kısıtlamaları (aşağıda) |
 
 ## Sıfırdan kurulum
 
 SQL Editor'de her dosyayı ayrı sorgu olarak, sırayla çalıştırın:
-`01` → `02` → `03` → `04` → (Auth'ta kullanıcı oluşturun) → `05` → `07` → `06`.
+`01` → `02` → `03` → `04` → (Auth'ta kullanıcı oluşturun) → `05` → `07` → `08` → `06`.
+Ardından `manage-user` Edge Function'ını güncelleyin (aşağıda).
 
 ## Mevcut kuruluma personel kartlarını ekleme
 
@@ -29,6 +31,40 @@ Mevcut personel ödemelerindeki kişiler (ad + görev) personel kartına
 dönüştürülür; maaş ve maaş günü en son "Maaş" ödemesinden alınır. Hiçbir
 kayıt silinmez, `staff_payments` erişim kuralları değişmez.
 
+## Rol ve yetki düzeni (`08_roles_permissions.sql`)
+
+| | Kurucu Admin | Admin | Personel |
+|---|---|---|---|
+| Öğrenci, ders grubu, ders programı, ders durumu | ✓ | ✓ | ✓ (öğrenci pasife alma / silme hariç) |
+| Paketler, öğretmenler | ✓ | ✓ | Yalnız görüntüler; hakediş oranı ve ödeme günü görünmez |
+| Öğrenci tahsilatları | ✓ | ✓ | ✓ |
+| Finans, Raporlar, Personeller | ✓ | ✓ | ✗ |
+| Kullanıcı yönetimi | ✓ | Personel ekler, personelin şifresini yeniler | ✗ |
+| Admin atama / kaldırma, admin hesabı açma, başka adminin şifresi | ✓ | ✗ | ✗ |
+
+- İlk çalıştırmada en eski admin **kurucu** olur. Kurucu yetkisi Kullanıcı
+  Yönetimi'ndeki "Kurucu Yap" ile başka bir admine devredilir. Kimse kendi
+  rolünü ve kurucunun rolünü değiştiremez.
+- Kısıtlamalar veritabanı düzeyindedir: personel finans tablolarını (ek gelir,
+  gider, öğretmen ve personel ödemeleri, hakediş kayıtları) okuyamaz; paket,
+  branş ve öğretmen kayıtlarını değiştiremez. Öğrenci / öğretmen silme ve
+  ayrılış hesaplaşması fonksiyonları yalnız admin içindir.
+- Bilinen sınır: öğretmenin hakediş oranı personel arayüzünde gizlidir ama
+  `teachers` tablosunun bir sütunudur; veritabanı düzeyinde sütun gizleme
+  backend aşamasına bırakılmıştır.
+- Hiçbir kayıt silinmez; dosya tekrar çalıştırılabilir. `06_verify_setup.sql`
+  14. satır `TAMAM` olmalıdır.
+- `05_make_admin.sql` 08'den sonra çalıştırılırsa ve henüz kurucu yoksa 08'i
+  bir kez daha çalıştırın.
+
+### Edge Function güncellemesi
+
+`supabase/functions/manage-user/index.ts` güncellendi: admin hesabı açmak ve
+başka bir adminin şifresini değiştirmek yalnız kurucuya açıktır. 08'den sonra
+Supabase Dashboard → Edge Functions → `manage-user` → kodu bu dosyanın içeriğiyle
+değiştirip Deploy edin (CLI ile: `supabase functions deploy manage-user`).
+Güncellenmezse bu iki işlemde eski davranış sürer.
+
 ## `panel-guncellemeleri` kurulumundan geçiş
 
 O dalın kurulumu (01, 02_frontend_compat, 03, 04) yapılmış bir projede yalnızca
@@ -36,7 +72,8 @@ O dalın kurulumu (01, 02_frontend_compat, 03, 04) yapılmış bir projede yaln�
 
 1. `02_post_dump_migrations.sql`
 2. `07_staff_members.sql`
-3. `06_verify_setup.sql` — 13 satırın hepsi `TAMAM` olmalı
+3. `08_roles_permissions.sql` ve Edge Function güncellemesi
+4. `06_verify_setup.sql` — 14 satırın hepsi `TAMAM` olmalı
 
 Örnek veriler korunur. `02_frontend_compat.sql`'in verdiği tahsilat silme
 yetkisi bu adımda kaldırılır; teslim sürümünde tahsilatlar silinmez, gerekçeyle
@@ -49,7 +86,7 @@ iptal edilir.
 - `06_verify_setup.sql`'deki "Örnek veriler" satırı ilk kurulumdaki kayıt
   sayılarını kontrol eder; panelden kayıt ekledikten sonra `EKSİK` görünmesi
   normaldir.
-- `manage-user` Edge Function'ı diğer dalla aynıdır; ayrıca yüklemek gerekmez.
+- `manage-user` Edge Function'ı 08 ile birlikte güncellenmelidir (yukarıda).
 - Bilinen hata (teslim sürümünde vardı, burada düzeltilmedi): Ders Grupları
   sayfası grup seçilmeden açıldığında tarayıcı konsolunda "Maximum update depth
   exceeded" uyarısı oluşur. Düzeltmesi `panel-guncellemeleri` dalında vardır.

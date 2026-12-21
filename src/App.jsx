@@ -74,9 +74,13 @@ const VALID_PAGES = [
 ]
 
 // Yalnız admin kullanıcıların açabileceği sayfalar
+// Yalnız adminin açabileceği sayfalar (08_roles_permissions.sql ile
+// veritabanında da kilitli): finans, raporlar, maaşlar, kullanıcılar
 const ADMIN_ONLY_PAGES = new Set([
   'user-management',
-  'staff'
+  'staff',
+  'finance',
+  'reports'
 ])
 
 const FULL_STUDENT_DATA_PAGES = new Set([])
@@ -2102,6 +2106,7 @@ function App() {
             onCollectPayment={
               openPaymentFor
             }
+            isAdmin={isAdmin}
           />
         )}
 
@@ -2132,6 +2137,7 @@ function App() {
               'students',
               t('Öğrenci işlemleri')
             )}
+            isAdmin={isAdmin}
           />
         )}
 
@@ -2154,6 +2160,7 @@ function App() {
               'packages',
               t('Paket işlemleri')
             )}
+            isAdmin={isAdmin}
           />
         )}
 
@@ -2179,6 +2186,7 @@ function App() {
               'teachers',
               t('Öğretmen işlemleri')
             )}
+            isAdmin={isAdmin}
           />
         )}
 
@@ -2265,6 +2273,7 @@ function App() {
             />
           ) : (
             <LessonStatusTracking
+              isAdmin={isAdmin}
               lessons={
                 lessonOccurrences
               }
@@ -2339,7 +2348,7 @@ function App() {
                 t('Tahsilat işlemleri')
               )}
               onOpenReport={
-                openReport
+                isAdmin ? openReport : undefined
               }
             />
           )

@@ -18,6 +18,11 @@ const mapProfile = (row) => ({
 const mapRole = (row) => ({
   userId: row.user_id,
   role: row.role || 'staff',
+  // 08_roles_permissions.sql çalıştırılmadıysa sütun yoktur (undefined)
+  isOwner:
+    row.is_owner === undefined
+      ? null
+      : row.is_owner === true,
   createdAt: row.created_at || null,
   updatedAt: row.updated_at || null
 })
@@ -175,14 +180,10 @@ export async function getManagedUsers() {
         updated_at
       `),
 
+    // "*": is_owner sütunu (08) varsa o da gelir
     supabase
       .from('user_roles')
-      .select(`
-        user_id,
-        role,
-        created_at,
-        updated_at
-      `)
+      .select('*')
   ])
 
   if (profileResult.error) {
@@ -223,6 +224,8 @@ export async function getManagedUsers() {
           profile?.fullName || '',
         role:
           roleRow.role,
+        isOwner:
+          roleRow.isOwner,
         createdAt:
           roleRow.createdAt ||
           profile?.createdAt ||
@@ -340,6 +343,35 @@ export async function setPanelUserRole(
   }
 }
 
+
+// Kurucu yetkisini başka bir admine devreder (yalnız kurucu)
+export async function transferPanelOwnership(userId) {
+  const cleanUserId =
+    normalizeText(userId)
+
+  if (!cleanUserId) {
+    throw new Error(
+      t('Kullanıcı kimliği bulunamadı.')
+    )
+  }
+
+  const { error } = await supabase.rpc(
+    'transfer_panel_ownership',
+    { p_user_id: cleanUserId }
+  )
+
+  if (error) {
+    throw new Error(
+      error.message ||
+        t('Kurucu yetkisi devredilemedi.')
+    )
+  }
+
+  return {
+    success: true,
+    message: t('Kurucu yetkisi devredildi.')
+  }
+}
 
 export async function deletePanelUser(
   userId

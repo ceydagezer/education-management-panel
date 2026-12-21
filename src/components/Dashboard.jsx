@@ -97,7 +97,9 @@ function Dashboard({
   students = [],
   teachers = [],
   onNavigate = () => {},
-  onCollectPayment = () => {}
+  onCollectPayment = () => {},
+  // Personel finans rakamlarını görmez (Bu Ay Gelir, öğretmen hakedişi)
+  isAdmin = false
 }) {
   // "Kritik gecikmiş tahsilat" uyarısına tıklayınca açılan liste
   const [showOverdueList, setShowOverdueList] =
@@ -329,6 +331,11 @@ function Dashboard({
    * anında gösterilir; bu prefetch Dashboard'un kendi yüklenmesini bloklamaz.
    */
   useEffect(() => {
+    // Finans yalnız admine açık; personel için önceden alınmaz
+    if (!isAdmin) {
+      return undefined
+    }
+
     let cancelled = false
     let idleId = null
     let timeoutId = null
@@ -377,7 +384,7 @@ function Dashboard({
         window.clearTimeout(timeoutId)
       }
     }
-  }, [])
+  }, [isAdmin])
 
   const getTeacherName = (teacher) =>
     teacher?.fullName ??
@@ -726,6 +733,7 @@ function Dashboard({
   }
 
   if (
+    isAdmin &&
     totalTeacherRemaining >
     0
   ) {
@@ -930,7 +938,11 @@ function Dashboard({
         </div>
       )}
 
-      <section className="dashboard-home-metrics">
+      <section
+        className={`dashboard-home-metrics ${
+          isAdmin ? '' : 'staff-view'
+        }`}
+      >
         <button
           type="button"
           className="dashboard-home-metric green"
@@ -991,6 +1003,7 @@ function Dashboard({
           </div>
         </button>
 
+        {isAdmin && (
         <button
           type="button"
           className="dashboard-home-metric cyan"
@@ -1023,6 +1036,7 @@ function Dashboard({
             ₺
           </div>
         </button>
+        )}
 
         <button
           type="button"

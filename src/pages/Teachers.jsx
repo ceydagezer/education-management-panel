@@ -328,7 +328,8 @@ if (names.length > 0) {return names.join(', ')}
 
 return teacher?.branch || '-'}
 
-function Teachers({teachers = [],setTeachers,specialties = [],setSpecialties,teachersLoading = false,unsavedChanges}) {const createEmptyForm = () => ({fullName: '',phone: '',email: '',birthDate: '',gender: '',specialties: [],isActive: true,photo: '',photoFile: null,photoPath: '',removePhoto: false,cvFile: null,cvFileName: '',cvFilePath: '',cvUrl: '',removeCv: false,commissionRate: 50,paymentDay: '',notes: ''})
+// isAdmin: personel öğretmenleri iletişim bilgileriyle görür; hakediş oranı, ödeme günü ve değişiklik yalnız admin
+function Teachers({teachers = [],setTeachers,specialties = [],setSpecialties,teachersLoading = false,unsavedChanges,isAdmin = false}) {const createEmptyForm = () => ({fullName: '',phone: '',email: '',birthDate: '',gender: '',specialties: [],isActive: true,photo: '',photoFile: null,photoPath: '',removePhoto: false,cvFile: null,cvFileName: '',cvFilePath: '',cvUrl: '',removeCv: false,commissionRate: 50,paymentDay: '',notes: ''})
 
 const [showForm, setShowForm] = useState(() =>Boolean(teacherFormDraftCache?.showForm))
 
@@ -1598,10 +1599,13 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
       <h1>{t('Öğretmenler')}</h1>
 
       <p>
-        {t('Öğretmen bilgilerini, uzmanlıklarını, hakediş yüzdelerini ve ödeme günlerini yönetin.')}
+        {isAdmin
+          ? t('Öğretmen bilgilerini, uzmanlıklarını, hakediş yüzdelerini ve ödeme günlerini yönetin.')
+          : t('Öğretmenlerin iletişim bilgilerini ve uzmanlıklarını görüntüleyin.')}
       </p>
     </div>
 
+    {isAdmin && (
     <div className="teacher-page-actions">
       <button
         className="manage-button"
@@ -1615,6 +1619,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
         {t('+ Öğretmen Ekle')}
       </button>
     </div>
+    )}
   </section>
 
   {actionError && (
@@ -2124,7 +2129,9 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
         <h2>{t('Öğretmen Listesi')}</h2>
 
         <p>
-          {t('Kayıtlı öğretmenler, uzmanlıklar, hakediş oranları ve ödeme günleri')}
+          {isAdmin
+            ? t('Kayıtlı öğretmenler, uzmanlıklar, hakediş oranları ve ödeme günleri')
+            : t('Kayıtlı öğretmenler ve uzmanlıkları')}
         </p>
       </div>
 
@@ -2203,10 +2210,10 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
             <th>{t('E-posta')}</th>
             <th>{t('Uzmanlıklar')}</th>
             <th>{t('CV / Belge')}</th>
-            <th>{t('Hakediş')}</th>
-            <th>{t('Ödeme Günü')}</th>
+            {isAdmin && <th>{t('Hakediş')}</th>}
+            {isAdmin && <th>{t('Ödeme Günü')}</th>}
             <th>{t('Durum')}</th>
-            <th>{t('İşlem')}</th>
+            {isAdmin && <th>{t('İşlem')}</th>}
           </tr>
         </thead>
 
@@ -2215,7 +2222,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
             <tr>
               <td
                 className="empty-table"
-                colSpan="9"
+                colSpan={isAdmin ? 9 : 6}
               >
                 {t('Öğretmenler yükleniyor...')}
               </td>
@@ -2294,15 +2301,19 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                     )}
                   </td>
 
+                  {isAdmin && (
                   <td>
                     %{teacher.commissionRate || 0}
                   </td>
+                  )}
 
+                  {isAdmin && (
                   <td>
                     {paymentDay
                       ? t('Her ayın {0}. günü', paymentDay)
                       : t('Tanımlı değil')}
                   </td>
+                  )}
 
                   <td>
                     <div className="teacher-status-cell">
@@ -2329,6 +2340,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                     </div>
                   </td>
 
+                  {isAdmin && (
                   <td>
                     <div className="table-actions teacher-table-actions">
                       <button
@@ -2410,6 +2422,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                       )}
                     </div>
                   </td>
+                  )}
                 </tr>
               )
             })
@@ -2417,7 +2430,7 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
             <tr>
               <td
                 className="empty-table"
-                colSpan="9"
+                colSpan={isAdmin ? 9 : 6}
               >
                 {t('Seçili duruma uygun öğretmen kaydı bulunmamaktadır.')}
               </td>

@@ -10,7 +10,8 @@ import {
   deletePanelUser,
   getManagedUsers,
   resetPanelUserPassword,
-  setPanelUserRole
+  setPanelUserRole,
+  transferPanelOwnership
 } from '../services/userManagementService'
 
 
@@ -223,6 +224,17 @@ function UserManagement({
   const staffCount =
     users.length - adminCount
 
+  // 08 çalıştırıldıysa her satırda isOwner true/false gelir
+  const hasOwnerModel = users.some(
+    (user) => user.isOwner !== null && user.isOwner !== undefined
+  )
+
+  const currentUserIsOwner = users.some(
+    (user) =>
+      user.isOwner === true &&
+      String(user.id) === String(currentUserId)
+  )
+
   const handleCreateFieldChange =
     (event) => {
       const {
@@ -383,6 +395,40 @@ function UserManagement({
         setActionError(
           roleError?.message ||
             t('Kullanıcı rolü değiştirilemedi.')
+        )
+      } finally {
+        setRoleLoadingUserId('')
+      }
+    }
+
+  const handleTransferOwnership =
+    async (user) => {
+      if (roleLoadingUserId) {
+        return
+      }
+
+      if (
+        !await confirmDialog(
+          t('Kurucu yetkisi {0} kullanıcısına devredilecek. Bundan sonra admin atama ve adminliği kaldırma onda olacak; siz admin olarak kalacaksınız. Devam edilsin mi?', user.fullName || user.email)
+        )
+      ) {
+        return
+      }
+
+      setRoleLoadingUserId(user.id)
+      setActionError('')
+      setActionMessage('')
+
+      try {
+        const result =
+          await transferPanelOwnership(user.id)
+
+        setActionMessage(result.message)
+        await loadUsers()
+      } catch (transferError) {
+        setActionError(
+          transferError?.message ||
+            t('Kurucu yetkisi devredilemedi.')
         )
       } finally {
         setRoleLoadingUserId('')
@@ -670,6 +716,30 @@ function UserManagement({
                     Boolean(currentUserId) &&
                     String(user.id) === String(currentUserId)
 
+                  /*
+                   * Kurucu admin (08): admin atama / kaldırma, admin
+                   * şifresi ve kurucu devri yalnız kurucuda. 08
+                   * çalıştırılmadıysa (hasOwnerModel false) eski davranış.
+                   */
+                  const canManageAdmins =
+                    !hasOwnerModel || currentUserIsOwner
+
+                  const canChangeRole =
+                    !isSelf &&
+                    !user.isOwner &&
+                    canManageAdmins
+
+                  const canResetPassword =
+                    isSelf ||
+                    user.role !== 'admin' ||
+                    canManageAdmins
+
+                  const canTransferOwnership =
+                    hasOwnerModel &&
+                    currentUserIsOwner &&
+                    !isSelf &&
+                    user.role === 'admin'
+
                   return (
                   <tr key={user.id}>
                     <td>
@@ -691,9 +761,11 @@ function UserManagement({
                             : 'staff'
                         }`}
                       >
-                        {user.role === 'admin'
-                          ? t('Admin')
-                          : t('Personel')}
+                        {user.isOwner
+                          ? t('Kurucu Admin')
+                          : user.role === 'admin'
+                            ? t('Admin')
+                            : t('Personel')}
                       </span>
                     </td>
                     <td>
@@ -701,6 +773,7 @@ function UserManagement({
                     </td>
                     <td>
                       <div className="user-row-actions">
+                        {canResetPassword ? (
                         <button
                           type="button"
                           className="user-secondary-button"
@@ -710,8 +783,11 @@ function UserManagement({
                         >
                           {t('Yeni Şifre')}
                         </button>
+                        ) : (
+                          <span className="user-action-slot" />
+                        )}
 
-                        {isSelf ? (
+                        {!canChangeRole ? (
                           <span className="user-action-slot" />
                         ) : (
                         <button
@@ -732,7 +808,20 @@ function UserManagement({
                         </button>
                         )}
 
-                        {user.role !== 'admin' ? (
+                        {canTransferOwnership ? (
+                          <button
+                            type="button"
+                            className="user-secondary-button"
+                            disabled={
+                              roleLoadingUserId === user.id
+                            }
+                            onClick={() =>
+                              handleTransferOwnership(user)
+                            }
+                          >
+                            {t('Kurucu Yap')}
+                          </button>
+                        ) : user.role !== 'admin' ? (
                           <button
                             type="button"
                             className="user-danger-button"
@@ -810,9 +899,11 @@ function UserManagement({
               <option value="staff">
                 {t('Personel')}
               </option>
+              {(!hasOwnerModel || currentUserIsOwner) && (
               <option value="admin">
                 {t('Admin')}
               </option>
+              )}
             </select>
           </label>
 

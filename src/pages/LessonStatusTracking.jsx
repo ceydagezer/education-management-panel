@@ -247,7 +247,9 @@ function LessonStatusTracking({
   teachers = [],
   students = [],
   packages = [],
-  unsavedChanges
+  unsavedChanges,
+  // Tahmini öğretmen hakedişi yalnız admine gösterilir
+  isAdmin = false
 }) {
   const queryClient = useQueryClient()
 
@@ -3550,7 +3552,7 @@ function LessonStatusTracking({
                 </div>
               </div>
 
-              {backdatedEstimate ? (
+              {!isAdmin ? null : backdatedEstimate ? (
                 <div className="backdated-estimate">
                   <div className="backdated-estimate-head">
                     <span>{t('Tahmini öğretmen hakedişi')}</span>

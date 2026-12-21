@@ -255,6 +255,16 @@ Deno.serve(async (req) => {
     )
 
   /*
+   * Kurucu admin (08_roles_permissions.sql). Admin hesabı açmak ve
+   * başka bir adminin şifresini değiştirmek yalnız kurucuya açıktır;
+   * aksi halde bir admin kurucunun şifresini sıfırlayıp hesabını
+   * ele geçirebilirdi.
+   */
+  const isOwner =
+    adminContext.is_owner ===
+    true
+
+  /*
    * Yalnızca bu noktadan sonra yüksek yetkili server client
    * oluşturulur ve Auth Admin API işlemleri yapılır.
    */
@@ -365,6 +375,19 @@ Deno.serve(async (req) => {
             'Geçersiz kullanıcı rolü.'
         },
         400
+      )
+    }
+
+    if (
+      role === 'admin' &&
+      !isOwner
+    ) {
+      return jsonResponse(
+        {
+          error:
+            'Admin hesabı yalnız kurucu admin tarafından oluşturulabilir.'
+        },
+        403
       )
     }
 
@@ -537,6 +560,51 @@ Deno.serve(async (req) => {
         },
         400
       )
+    }
+
+    // Başka bir adminin şifresi yalnız kurucu tarafından değiştirilir
+    if (
+      userId !== currentUserId &&
+      !isOwner
+    ) {
+      const {
+        data: passwordTargetRole,
+        error: passwordTargetError
+      } =
+        await adminClient
+          .from('user_roles')
+          .select('role')
+          .eq(
+            'user_id',
+            userId
+          )
+          .maybeSingle()
+
+      if (
+        passwordTargetError ||
+        !passwordTargetRole
+      ) {
+        return jsonResponse(
+          {
+            error:
+              'Kullanıcı bulunamadı.'
+          },
+          404
+        )
+      }
+
+      if (
+        passwordTargetRole.role ===
+        'admin'
+      ) {
+        return jsonResponse(
+          {
+            error:
+              'Başka bir adminin şifresini yalnız kurucu admin değiştirebilir.'
+          },
+          403
+        )
+      }
     }
 
     const passwordError =

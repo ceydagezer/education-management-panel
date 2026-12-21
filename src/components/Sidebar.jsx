@@ -74,12 +74,14 @@ const menuItems = [
   {
     id: 'finance',
     label: t('Finans'),
-    icon: Wallet
+    icon: Wallet,
+    adminOnly: true
   },
   {
     id: 'reports',
     label: t('Raporlar'),
-    icon: BarChart3
+    icon: BarChart3,
+    adminOnly: true
   }
 ]
 

@@ -95,7 +95,23 @@ with checks(sira, kontrol, dosya, ok, detay) as (
               where schemaname = 'public' and tablename = 'staff_members'
                 and policyname like 'staff_members_admin_%') = 3,
       case when to_regclass('public.staff_members') is not null
-        then (select count(*) from public.staff_members)::text || ' personel' end)
+        then (select count(*) from public.staff_members)::text || ' personel' end),
+
+    (14, 'Kurucu admin ve personel kısıtlamaları', '08_roles_permissions.sql',
+      exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'user_roles'
+                and column_name = 'is_owner')
+        and (select count(*) from pg_policies
+              where schemaname = 'public'
+                and policyname in ('other_incomes_admin_all', 'expenses_admin_all',
+                                   'teacher_payments_admin_all', 'staff_payments_admin_all',
+                                   'packages_admin_insert', 'teachers_admin_update')) = 6
+        and (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+              where n.nspname = 'public' and p.prokind = 'f'
+                and p.proname in ('delete_teacher_safely', 'delete_student_safely',
+                                  'set_student_passive_with_settlement', 'settle_student_packages')
+                and position('/* 08: yalnız admin */' in pg_get_functiondef(p.oid)) > 0) = 4,
+      null)
 )
 select
   sira,
