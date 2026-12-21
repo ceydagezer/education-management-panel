@@ -325,13 +325,20 @@ $$;
 -- ---------------------------------------------------------------------
 -- Fonksiyon gövdeleri değiştirilmeden başlarına admin kontrolü eklenir
 -- (işaretli olanlar atlanır; tekrar çalıştırılabilir).
+--
+-- Kontrol, gövdenin ("AS" satırından sonra) ilk "begin" kelimesinin
+-- hemen ardına eklenir. Satır sonu (CRLF/LF), girinti ve büyük/küçük
+-- harf farkından etkilenmez; PL/pgSQL'de ilk "begin" bloğun başıdır.
 
 do $$
 declare
   v_function record;
   v_definition text;
+  v_split integer;
+  v_head text;
+  v_body text;
   v_guard constant text :=
-    E'begin\n  /* 08: yalnız admin */\n'
+    E'\n  /* 08: yalnız admin */\n'
     || E'  if not (select private.is_current_user_admin()) then\n'
     || E'    raise exception ''Bu işlem için admin yetkisi gereklidir.'' using errcode = ''42501'';\n'
     || E'  end if;\n';
@@ -355,14 +362,26 @@ begin
       continue;
     end if;
 
-    if v_definition !~ E'\nbegin\n' then
-      raise exception '% gövdesinde "begin" satırı bulunamadı; elle kontrol edin.', v_function.proname;
+    -- pg_get_functiondef gövdeyi her zaman yeni bir satırdaki "AS $..." ile başlatır
+    v_split := position(E'\nAS ' in v_definition);
+
+    if v_split = 0 then
+      raise exception '% tanımında gövde başlangıcı bulunamadı; elle kontrol edin.', v_function.proname;
     end if;
 
-    -- Yalnız ilk "begin" satırının ardına eklenir
-    v_definition := regexp_replace(v_definition, E'\nbegin\n', E'\n' || v_guard);
+    v_head := left(v_definition, v_split);
+    v_body := substr(v_definition, v_split + 1);
 
-    execute v_definition;
+    -- PL/pgSQL değilse (begin yok) atlanır; 06'nın 14. satırı EKSİK gösterir
+    if v_body !~* '\mbegin\M' then
+      raise notice '% gövdesinde "begin" yok, admin kontrolü eklenemedi.', v_function.proname;
+      continue;
+    end if;
+
+    -- Bayraksız regexp_replace yalnız ilk eşleşmeyi değiştirir
+    v_body := regexp_replace(v_body, '(\mbegin\M)', '\1' || v_guard, 'i');
+
+    execute v_head || v_body;
   end loop;
 end;
 $$;
