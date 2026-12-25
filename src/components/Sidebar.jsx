@@ -15,6 +15,7 @@ import {
   Wallet,
   BarChart3,
   UserCog,
+  Settings as SettingsIcon,
   LogOut,
   Menu,
   PanelLeftClose,
@@ -22,6 +23,7 @@ import {
   X
 } from 'lucide-react'
 import { t } from '../i18n'
+import { getSettings } from '../services/settingsService'
 
 const menuItems = [
   {
@@ -91,6 +93,12 @@ const adminMenuItem = {
   icon: UserCog
 }
 
+const settingsMenuItem = {
+  id: 'settings',
+  label: t('Ayarlar'),
+  icon: SettingsIcon
+}
+
 const COLLAPSE_STORAGE_KEY =
   'arti-akademi-sidebar-collapsed'
 
@@ -126,8 +134,12 @@ function Sidebar({
     useState(false)
 
   const visibleMenuItems = isAdmin
-    ? [...menuItems, adminMenuItem]
+    ? [...menuItems, adminMenuItem, settingsMenuItem]
     : menuItems.filter((item) => !item.adminOnly)
+
+  // Ayarlar'da kurum adı girildiyse başlıkta o görünür
+  const institutionName =
+    getSettings().institutionName || t('Eğitim Yönetimi')
 
   const activeItem =
     visibleMenuItems.find(
@@ -235,7 +247,7 @@ function Sidebar({
           </div>
 
           <div className="brand-text">
-            <h2>{t('Eğitim Yönetimi')}</h2>
+            <h2 title={institutionName}>{institutionName}</h2>
             <p>{t('Yönetici Paneli')}</p>
           </div>
 

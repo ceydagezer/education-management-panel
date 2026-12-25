@@ -17,9 +17,11 @@ import {
   getDayDifference
 } from './dateHelpers'
 import { t } from '../i18n'
+import { getSettings } from '../services/settingsService'
 
-const UPCOMING_DAYS = 7
-const GRACE_DAYS = 3
+// Ayarlar'dan (varsayılan: 7 gün yaklaşan, 3 gün tolerans)
+const getUpcomingDays = () => getSettings().upcomingDays
+const getGraceDays = () => getSettings().graceDays
 
 /*
  * Ödeme kaydının aktif olup olmadığını kontrol eder.
@@ -593,7 +595,7 @@ export const getDueStatus = ({
 
   if (
     daysUntilDue >
-    UPCOMING_DAYS
+    getUpcomingDays()
   ) {
     return {
       label:
@@ -662,7 +664,7 @@ export const getDueStatus = ({
 
   if (
     daysLate <=
-    GRACE_DAYS
+    getGraceDays()
   ) {
     return {
       label:
@@ -675,7 +677,7 @@ export const getDueStatus = ({
 
       detail:
         `Tolerans süresinde · ${
-          GRACE_DAYS -
+          getGraceDays() -
           daysLate
         } gün kaldı.`,
 

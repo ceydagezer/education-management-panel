@@ -1,13 +1,16 @@
 import { t } from '../i18n'
+import { getSettings } from '../services/settingsService'
 
 /*
  * Kurum bilgileri: makbuz ve belgelerin başlığında kullanılır.
- * Ayarlar sayfası kurulana kadar varsayılanlar döner.
+ * Ayarlar sayfasından gelir; kurum adı boşsa genel ad kullanılır.
  */
 export function getInstitutionInfo() {
+  const settings = getSettings()
+
   return {
-    name: t('Eğitim Yönetimi'),
-    phone: '',
-    address: ''
+    name: settings.institutionName || t('Eğitim Yönetimi'),
+    phone: settings.phone,
+    address: settings.address
   }
 }

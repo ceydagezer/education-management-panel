@@ -54,6 +54,8 @@ import LessonGroups from './pages/LessonGroups'
 import Reports from './pages/Reports'
 import UserManagement from './pages/UserManagement'
 import StaffMembers from './pages/StaffMembers'
+import Settings from './pages/Settings'
+import { loadSettings } from './services/settingsService'
 
 
 import { notify } from './lib/feedback'
@@ -70,7 +72,8 @@ const VALID_PAGES = [
   'finance',
   'reports',
   'user-management',
-  'staff'
+  'staff',
+  'settings'
 ]
 
 // Yalnız admin kullanıcıların açabileceği sayfalar
@@ -79,6 +82,7 @@ const VALID_PAGES = [
 const ADMIN_ONLY_PAGES = new Set([
   'user-management',
   'staff',
+  'settings',
   'finance',
   'reports'
 ])
@@ -144,6 +148,10 @@ function App() {
    * oturum anahtarı yenilendiğinde veriler yeniden çekilmez.
    */
   const sessionUserId = session?.user?.id || ''
+
+  // Ayarlar kaydedilince artar; getSettings() okuyan ekranlar yenilenir
+  const [, setSettingsVersion] =
+    useState(0)
 
   const [authLoading, setAuthLoading] =
     useState(true)
@@ -540,7 +548,9 @@ function App() {
               getSpecialties(),
               getPackages(),
               getTeachers(),
-              getDashboardStudents()
+              getDashboardStudents(),
+              // Kurum ayarları (tolerans süresi, kurum adı vb.)
+              loadSettings()
             ])
 
           const timeoutPromise =
@@ -2423,6 +2433,18 @@ function App() {
         isAdmin && (
         <UserManagement
           currentUserId={session?.user?.id}
+        />
+      )}
+
+      {activePage ===
+        'settings' &&
+        isAdmin && (
+        <Settings
+          onSaved={() =>
+            setSettingsVersion(
+              (current) => current + 1
+            )
+          }
         />
       )}
           </>

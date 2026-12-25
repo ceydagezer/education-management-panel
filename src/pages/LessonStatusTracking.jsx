@@ -8,6 +8,7 @@ import {
   createLessonOccurrence,
   deleteLessonOccurrence,
   getAcademicYearStartDate,
+  getAcademicYearStartLabel,
   getAcademicYearUnmarkedLessonsQuery,
   getLessonCalendar,
   getLessonPlanStudents,
@@ -2976,7 +2977,7 @@ function LessonStatusTracking({
             <h2 id="monthly-check-title">{t('Aylık Ders Kontrolü')}</h2>
 
             <p>
-              {t('Ayın tüm dersleri takvim üzerinde. Turuncu dersler işaretlenmemiş geçmiş derslerdir; derse tıklayarak geçmiş tarihli dersleri de işaretleyebilirsiniz (1 Eylül\'den itibaren). İşaretlenmeyen ders öğretmen hakedişine girmez.')}
+              {t('Ayın tüm dersleri takvim üzerinde. Turuncu dersler işaretlenmemiş geçmiş derslerdir; derse tıklayarak geçmiş tarihli dersleri de işaretleyebilirsiniz ({0} tarihinden itibaren). İşaretlenmeyen ders öğretmen hakedişine girmez.', getAcademicYearStartLabel(unmarkedTodayKey))}
             </p>
           </div>
 

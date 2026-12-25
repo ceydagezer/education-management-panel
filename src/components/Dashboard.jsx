@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import '../styles/dashboard.css'
 import FormModal from './FormModal'
+import { getSettings } from '../services/settingsService'
 
 import {
   getDashboardSummary,
@@ -27,6 +28,7 @@ import {
 } from '../utils/lessonHelpers'
 
 import {
+  getAcademicYearStartLabel,
   getAcademicYearUnmarkedLessonsQuery,
   getDashboardLessonPlanSnapshot
 } from '../services/lessonService'
@@ -41,8 +43,6 @@ import {
 } from '../utils/textHelpers'
 import { t, getLocale } from '../i18n'
 
-const UPCOMING_DAYS = 7
-const GRACE_DAYS = 3
 
 const EMPTY_DASHBOARD_SUMMARY = {
   activeStudentCount: 0,
@@ -307,16 +307,16 @@ function Dashboard({
               todayKey,
               currentDayName,
               upcomingDays:
-                UPCOMING_DAYS,
+                getSettings().upcomingDays,
               graceDays:
-                GRACE_DAYS
+                getSettings().graceDays
             }),
             getDashboardReceivables({
               todayKey,
               upcomingDays:
-                UPCOMING_DAYS,
+                getSettings().upcomingDays,
               graceDays:
-                GRACE_DAYS,
+                getSettings().graceDays,
               limit: 30
             }),
             getStudentPackageLessonUsage(),
@@ -570,8 +570,8 @@ function Dashboard({
     // Gecikmişler listede en başta gelir: ilk overdueCount satır yeter
     getDashboardReceivables({
       todayKey,
-      upcomingDays: UPCOMING_DAYS,
-      graceDays: GRACE_DAYS,
+      upcomingDays: getSettings().upcomingDays,
+      graceDays: getSettings().graceDays,
       limit: overdueCount
     })
       .then((records) => {
@@ -750,8 +750,8 @@ function Dashboard({
       title: t('{0} kritik gecikmiş tahsilat', overdueCount),
       // Tam liste gelmeden eksik toplam gösterilmez
       description: overdueRecordsLoading
-        ? t('3 günlük toleransı geçen alacaklar; toplam tutar hesaplanıyor...')
-        : t('3 günlük toleransı geçen toplam ₺{0} tutarında alacak bulunuyor.', formatPrice(
+        ? t('{0} günlük toleransı geçen alacaklar; toplam tutar hesaplanıyor...', getSettings().graceDays)
+        : t('{0} günlük toleransı geçen toplam ₺{1} tutarında alacak bulunuyor.', getSettings().graceDays, formatPrice(
             overdueTotal
           )),
       page: 'payments',
@@ -780,7 +780,7 @@ function Dashboard({
       type: 'warning',
       title: t('{0} geçmiş ders işaretlenmemiş', unmarkedLessonCount),
       description:
-        t('1 Eylül\'den bu yana "Yapıldı" veya "İptal edildi" olarak işaretlenmemiş dersler var. İşaretlenmeyen dersler öğretmen hakedişine girmez. Ders Durum Takibi > Aylık Kontrol bölümünden işaretleyin.'),
+        t('{0} tarihinden bu yana işaretlenmemiş dersler var. İşaretlenmeyen dersler öğretmen hakedişine girmez. Ders Durum Takibi > Aylık Kontrol bölümünden işaretleyin.', getAcademicYearStartLabel(getTodayKey())),
       page: 'lesson-status'
     })
   }
@@ -1341,7 +1341,7 @@ function Dashboard({
               </h2>
 
               <p>
-                {t('7 gün içindeki ve tolerans süresindeki ödemeler')}
+                {t('{0} gün içindeki ve tolerans süresindeki ödemeler', getSettings().upcomingDays)}
               </p>
             </div>
 
@@ -1593,7 +1593,7 @@ function Dashboard({
         <FormModal
           eyebrow={t('Önemli Uyarılar')}
           title={t('Kritik Gecikmiş Tahsilatlar')}
-          description={t('Son ödeme tarihinden itibaren 3 günlük toleransı geçen alacaklar; en eski tarihli üstte.')}
+          description={t('Son ödeme tarihinden itibaren {0} günlük toleransı geçen alacaklar; en eski tarihli üstte.', getSettings().graceDays)}
           onClose={() => setShowOverdueList(false)}
           size="large"
         >

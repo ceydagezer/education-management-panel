@@ -2,7 +2,8 @@ import { supabase } from '../lib/supabase'
 import { queryClient } from '../lib/queryClient'
 import { fetchAllRows } from '../lib/supabasePaging'
 import { invalidateTeacherEarningsCache } from './financeService'
-import { t } from '../i18n'
+import { t, getLocale } from '../i18n'
+import { getSettings } from './settingsService'
 
 const LESSON_OCCURRENCES_STALE_EVENT =
   'arti-akademi-lesson-occurrences-stale'
@@ -1302,14 +1303,27 @@ export async function getUnmarkedLessons({
 }
 
 /*
- * Eğitim yılı 1 Eylül'de başlar. İşaretlenmemiş ders kontrolü bu
- * tarihten itibaren yapılır (Eylül–Ağustos).
+ * Eğitim yılı, Ayarlar'daki ayın 1'inde başlar (varsayılan Eylül).
+ * İşaretlenmemiş ders kontrolü bu tarihten itibaren yapılır.
  */
 export function getAcademicYearStartDate(todayKey) {
   const year = Number(String(todayKey).slice(0, 4))
   const month = Number(String(todayKey).slice(5, 7))
+  const startMonth = getSettings().academicYearStartMonth || 9
 
-  return `${month >= 9 ? year : year - 1}-09-01`
+  return `${month >= startMonth ? year : year - 1}-${String(startMonth).padStart(2, '0')}-01`
+}
+
+// "1 Eylül" gibi; uyarı metinlerinde kullanılır
+export function getAcademicYearStartLabel(todayKey) {
+  const [year, month] = getAcademicYearStartDate(todayKey)
+    .split('-')
+    .map(Number)
+
+  return new Date(year, month - 1, 1).toLocaleDateString(getLocale(), {
+    day: 'numeric',
+    month: 'long'
+  })
 }
 
 export const UNMARKED_LESSONS_QUERY_ROOT = [

@@ -126,6 +126,13 @@ with checks(sira, kontrol, dosya, ok, detay) as (
       position('''Öğrenci gelmedi''' in pg_get_viewdef('public.teacher_earning_lessons_view'::regclass)) > 0
         and position('''Öğrenci gelmedi''' in pg_get_functiondef('private.refresh_lesson_earning_snapshot'::regproc)) > 0
         and position('''Öğrenci gelmedi''' in pg_get_functiondef('public.get_dashboard_student_package_lesson_usage'::regproc)) > 0,
+      null),
+
+    (16, 'Kurum ayarları (yalnız admin değiştirir)', '10_institution_settings.sql',
+      to_regclass('public.institution_settings') is not null
+        and exists (select 1 from pg_policies
+                    where schemaname = 'public' and tablename = 'institution_settings'
+                      and policyname = 'institution_settings_admin_update'),
       null)
 )
 select
