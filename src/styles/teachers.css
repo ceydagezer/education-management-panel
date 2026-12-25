@@ -1122,3 +1122,10 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+
+/* Durum hücresi hangi sütunda olursa olsun ortalı (personel görünümünde sütun sırası farklı) */
+.teacher-list-table .teacher-status-cell {
+  align-items: center;
+  margin: 0 auto;
+  text-align: center;
+}
