@@ -437,7 +437,8 @@ function Payments({
         ? {
             ...emptyPaymentForm,
             studentId: paymentRequest.studentId,
-            studentPackageId: paymentRequest.studentPackageId
+            studentPackageId: paymentRequest.studentPackageId,
+            amount: paymentRequest.amount || ''
           }
         : emptyPaymentForm
     )

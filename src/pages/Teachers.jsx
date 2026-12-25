@@ -2228,7 +2228,11 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
     </div>
 
     <div className="payment-table-wrapper">
-      <table className="lesson-table teacher-list-table">
+      <table
+        className={`lesson-table teacher-list-table ${
+          isAdmin ? '' : 'staff-view'
+        }`}
+      >
         <thead>
           <tr>
             <th>{t('Öğretmen')}</th>
@@ -2357,12 +2361,22 @@ return (<div className="dashboard-shell"><section className="page-card"><div><sp
                           : t('Pasif')}
                       </span>
 
+                      {/* Tarih ayrı satırda; uzun neden iki satırda kısalır, tamamı ipucunda */}
                       {!isTeacherActive(teacher) && (
-                        <small>
-                          {teacher.passiveDate || t('Tarih yok')}
-                          {teacher.passiveReason
-                            ? ` · ${teacher.passiveReason}`
-                            : ''}
+                        <small className="teacher-passive-note">
+                          <span>
+                            {teacher.passiveDate
+                              ? formatDate(teacher.passiveDate)
+                              : t('Tarih yok')}
+                          </span>
+                          {teacher.passiveReason && (
+                            <span
+                              className="teacher-passive-reason"
+                              title={teacher.passiveReason}
+                            >
+                              {teacher.passiveReason}
+                            </span>
+                          )}
                         </small>
                       )}
                     </div>

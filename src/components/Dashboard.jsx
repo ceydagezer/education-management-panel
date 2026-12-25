@@ -1384,10 +1384,9 @@ function Dashboard({
                     key={
                       record.studentPackageId
                     }
+                    title={t('Tahsilat Al')}
                     onClick={() =>
-                      onNavigate(
-                        'payments'
-                      )
+                      onCollectPayment(record)
                     }
                   >
                     <div>

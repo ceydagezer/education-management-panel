@@ -1848,13 +1848,19 @@ function App() {
 
   const openPaymentFor = ({
     studentId,
-    studentPackageId
+    studentPackageId,
+    remainingDebt
   }) => {
     requestUnsavedAction(
       () => {
         setPaymentRequest({
           studentId: String(studentId),
-          studentPackageId: String(studentPackageId)
+          studentPackageId: String(studentPackageId),
+          // Uyarıdaki kalan tutar önerilir; kullanıcı değiştirebilir
+          amount:
+            Number(remainingDebt) > 0
+              ? String(remainingDebt)
+              : ''
         })
         setActivePage('payments')
       }

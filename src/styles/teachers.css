@@ -1084,10 +1084,11 @@
 .teacher-list-table td:nth-child(6) { width: 6%; }
 .teacher-list-table th:nth-child(7),
 .teacher-list-table td:nth-child(7) { width: 9%; }
+/* Durum: pasif notu (tarih + neden) için geniş */
 .teacher-list-table th:nth-child(8),
-.teacher-list-table td:nth-child(8) { width: 8%; }
+.teacher-list-table td:nth-child(8) { width: 12%; }
 .teacher-list-table th:nth-child(9),
-.teacher-list-table td:nth-child(9) { width: 25%; }
+.teacher-list-table td:nth-child(9) { width: 21%; }
 
 .teacher-list-table .teacher-delete-button {
   padding: 7px 8px;
@@ -1098,4 +1099,26 @@
   .teacher-list-table {
     min-width: 1150px;
   }
+}
+
+/* Personel görünümünde sütunlar farklı: sabit yüzdeler yerine otomatik */
+.teacher-list-table.staff-view th,
+.teacher-list-table.staff-view td {
+  width: auto;
+}
+
+/* Pasif öğretmen notu: tarih + en fazla iki satır neden */
+.teacher-passive-note {
+  display: flex;
+  width: 100%;
+  max-width: 190px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.teacher-passive-reason {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }

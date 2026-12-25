@@ -3092,3 +3092,13 @@
     padding: 14px 16px 16px;
   }
 }
+
+/* Telafi dersi penceresi: kart iç boşlukları pencerede gereksiz */
+.makeup-modal-form .makeup-form-grid {
+  padding: 0;
+}
+
+.makeup-modal-form .form-actions {
+  margin-top: 22px;
+  padding: 0;
+}

@@ -17,6 +17,7 @@ import {
 import '../styles/status.css'
 
 import StudentSearchSelect from '../components/StudentSearchSelect'
+import FormModal from '../components/FormModal'
 
 import {
   doTimeRangesOverlap,
@@ -2191,27 +2192,18 @@ function LessonStatusTracking({
       </section>
 
       {showMakeupForm && (
-        <section className="lesson-table-card slide-down-panel">
-          <div className="section-title-row">
-            <div>
-              <h2>{t('Telafi Dersi Ekle')}</h2>
-
-              <p>
-                {t('Bireysel telafi için öğrenci ve paketini, grup telafisi için grup dersini seçin.')}
-              </p>
-            </div>
-
-            <button
-              className="edit-section-button"
-              type="button"
-              onClick={closeMakeupForm}
-              disabled={isSavingMakeup}
-            >
-              {t('Kapat')}
-            </button>
-          </div>
-
-          <form onSubmit={saveMakeupLesson}>
+        <FormModal
+          eyebrow={t('Ders Durum Takibi')}
+          title={t('Telafi Dersi Ekle')}
+          description={t('Bireysel telafi için öğrenci ve paketini, grup telafisi için grup dersini seçin.')}
+          onClose={closeMakeupForm}
+          closeDisabled={isSavingMakeup}
+          size="large"
+        >
+          <form
+            className="makeup-modal-form"
+            onSubmit={saveMakeupLesson}
+          >
             <div className="makeup-form-grid">
               <div className="form-group">
                 <label>{t('Telafi Türü')}</label>
@@ -2458,7 +2450,7 @@ function LessonStatusTracking({
               </button>
             </div>
           </form>
-        </section>
+        </FormModal>
       )}
 
       <section className="lesson-table-card status-weekly-card">
