@@ -49,6 +49,7 @@ import '../styles/reports.css'
 
 import { notify } from '../lib/feedback'
 import { t, getLocale } from '../i18n'
+import { loadPdfMake } from '../lib/pdfMake'
 import { formatPeriodLabel } from '../services/staffService'
 const LESSON_GROUPS_QUERY_KEY = [
   'lesson-groups',
@@ -493,47 +494,8 @@ function getTeacherEarningStatusClass(
   return 'missing'
 }
 
-async function getPdfMake() {
-  const [
-    pdfMakeModule,
-    pdfFontsModule
-  ] = await Promise.all([
-    import(
-      'pdfmake/build/pdfmake'
-    ),
-    import(
-      'pdfmake/build/vfs_fonts'
-    )
-  ])
-
-  const pdfMake =
-    pdfMakeModule.default ||
-    pdfMakeModule
-
-  const pdfFonts =
-    pdfFontsModule.default ||
-    pdfFontsModule
-
-  const virtualFonts =
-    pdfFonts?.pdfMake?.vfs ||
-    pdfFonts?.vfs ||
-    pdfFonts
-
-  if (
-    typeof pdfMake
-      .addVirtualFileSystem ===
-    'function'
-  ) {
-    pdfMake.addVirtualFileSystem(
-      virtualFonts
-    )
-  } else {
-    pdfMake.vfs =
-      virtualFonts
-  }
-
-  return pdfMake
-}
+// PDF kütüphanesi ortak yükleyiciden (src/lib/pdfMake.js)
+const getPdfMake = loadPdfMake
 
 async function downloadWorkbook(
   workbook,

@@ -56,6 +56,7 @@ import {
   promptDialog
 } from '../lib/feedback'
 import { t, getLocale, tc } from '../i18n'
+import { loadPdfMake } from '../lib/pdfMake'
 const createStudentPackageId = () => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID()
@@ -2698,21 +2699,7 @@ function Students({
        * PDF kütüphanesi yalnızca kullanıcı PDF düğmesine bastığında yüklenir.
        * Bu sayede öğrenci ekranının ilk açılışı gereksiz yere yavaşlamaz.
        */
-      const [pdfMakeModule, pdfFontsModule] = await Promise.all([
-        import('pdfmake/build/pdfmake.js'),
-        import('pdfmake/build/vfs_fonts.js')
-      ])
-
-      const pdfMake = pdfMakeModule.default || pdfMakeModule
-      const pdfFonts = pdfFontsModule.default || pdfFontsModule
-
-      if (typeof pdfMake.addVirtualFileSystem === 'function') {
-        pdfMake.addVirtualFileSystem(pdfFonts)
-      } else if (pdfFonts?.pdfMake?.vfs) {
-        pdfMake.vfs = pdfFonts.pdfMake.vfs
-      } else if (pdfFonts?.vfs) {
-        pdfMake.vfs = pdfFonts.vfs
-      }
+      const pdfMake = await loadPdfMake()
 
       const safeText = (value) => {
         const text = String(value ?? '').trim()

@@ -50,6 +50,7 @@ import {
 } from '../lib/feedback'
 import FormModal from '../components/FormModal'
 import ListSearch from '../components/ListSearch'
+import { downloadPaymentReceipt } from '../lib/paymentReceipt'
 import { t, getLocale, tc } from '../i18n'
 const PAYMENT_QUERY_STALE_TIME = 30_000
 
@@ -536,6 +537,39 @@ function Payments({
 
   const [deletingPaymentId, setDeletingPaymentId] =
     useState(null)
+
+  const [receiptPaymentId, setReceiptPaymentId] =
+    useState(null)
+
+  // Tahsilat makbuzu (PDF) indirilir
+  const printReceipt = async (payment) => {
+    if (receiptPaymentId) {
+      return
+    }
+
+    setReceiptPaymentId(payment.id)
+
+    try {
+      await downloadPaymentReceipt({
+        id: payment.id,
+        studentName: payment.studentName,
+        packageName: payment.packageName,
+        periodText: formatPeriod(getPaymentPeriod(payment)),
+        paymentDate: getPaymentDate(payment),
+        paymentMethod: payment.paymentMethod,
+        referenceNumber: payment.referenceNumber,
+        note: payment.note,
+        amount: getPaymentAmount(payment),
+        packagePrice: payment.packagePrice,
+        remainingAmount: payment.remainingAmount
+      })
+    } catch (error) {
+      console.error('Makbuz oluşturulamadı:', error)
+      notify(t('Makbuz oluşturulamadı.'))
+    } finally {
+      setReceiptPaymentId(null)
+    }
+  }
 
   /*
    * Aynı sayfada iki farklı taslak bulunabilir:
@@ -2254,6 +2288,23 @@ function Payments({
                                 String(payment.id)
                                   ? t('Kapat')
                                   : t('Detay')}
+                              </button>
+
+                              <button
+                                type="button"
+                                className="detail-mini-button"
+                                onClick={() =>
+                                  printReceipt(payment)
+                                }
+                                disabled={
+                                  String(receiptPaymentId) ===
+                                  String(payment.id)
+                                }
+                              >
+                                {String(receiptPaymentId) ===
+                                String(payment.id)
+                                  ? t('Hazırlanıyor...')
+                                  : t('Makbuz')}
                               </button>
 
                               <button
