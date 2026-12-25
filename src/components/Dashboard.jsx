@@ -1217,9 +1217,6 @@ function Dashboard({
                 <th>{t('Ders')}</th>
                 <th>{t('Öğretmen')}</th>
                 <th>{t('Öğrenci')}</th>
-                <th>
-                  {t('Sınıf / Lokasyon')}
-                </th>
                 <th>{t('Süre')}</th>
                 <th>{t('Durum')}</th>
               </tr>
@@ -1229,7 +1226,7 @@ function Dashboard({
               {dashboardLoading ? (
                 <tr>
                   <td
-                    colSpan="7"
+                    colSpan="6"
                     className="dashboard-home-empty-table"
                   >
                     {t('Dashboard verileri yükleniyor...')}
@@ -1281,12 +1278,6 @@ function Dashboard({
                       </td>
 
                       <td>
-                        {lesson.location ||
-                          lesson.classroom ||
-                          '-'}
-                      </td>
-
-                      <td>
                         {lesson.duration ||
                           '-'}
                       </td>
@@ -1309,7 +1300,7 @@ function Dashboard({
               ) : (
                 <tr>
                   <td
-                    colSpan="7"
+                    colSpan="6"
                     className="dashboard-home-empty-table"
                   >
                     {todayLessons.length > 0

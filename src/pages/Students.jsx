@@ -972,17 +972,6 @@ function Students({
     }
   }
 
-  const getPackagesText = (student) => {
-    const activeItems = getActiveStudentPackages(student)
-    const items = activeItems.length
-      ? activeItems
-      : normalizeStudentPackages(student)
-
-    return items.length
-      ? items.map((item) => item.packageName).join(', ')
-      : '-'
-  }
-
   /*
    * Ana öğrenci listesinde uzun paket adları yerine
    * yalnızca öğrencinin eğitim aldığı enstrümanlar gösterilir.
@@ -2594,7 +2583,7 @@ function Students({
       )
 
       activeStudentsForExcel.forEach(
-        (student, index) => {
+        (student) => {
           const row =
             worksheet.addRow({
               fullName:

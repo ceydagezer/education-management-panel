@@ -5,16 +5,11 @@ import { getTodayKey } from '../utils/dateHelpers'
 
 const FINANCE_OVERVIEW_CACHE_MAX_AGE_MS = 30_000
 
+// Finans sayfası açılışında anında gösterilen öğretmen hakediş özeti
 const financeOverviewCache = {
-  incomeSummary: null,
-  expenseSummary: null,
   teacherSummaries: null,
-  staffPaymentSummary: null,
   updatedAt: {
-    incomeSummary: 0,
-    expenseSummary: 0,
-    teacherSummaries: 0,
-    staffPaymentSummary: 0
+    teacherSummaries: 0
   }
 }
 
@@ -42,10 +37,6 @@ function isFinanceOverviewCacheEntryFresh(
   )
 }
 
-export function invalidateFinanceIncomeSummaryCache() {
-  invalidateFinanceOverviewCacheEntry('incomeSummary')
-}
-
 /*
  * Ders yapıldı / iptal / silindi gibi değişikliklerde hakediş
  * özeti eskir; bir sonraki açılışta veritabanından yeniden okunur.
@@ -54,21 +45,10 @@ export function invalidateTeacherEarningsCache() {
   invalidateFinanceOverviewCacheEntry('teacherSummaries')
 }
 
-export async function refreshFinanceIncomeSummaryCache() {
-  invalidateFinanceIncomeSummaryCache()
-  return getFinanceIncomeSummary()
-}
-
 export function getFinanceOverviewCache() {
   return {
-    incomeSummary:
-      financeOverviewCache.incomeSummary,
-    expenseSummary:
-      financeOverviewCache.expenseSummary,
     teacherSummaries:
       financeOverviewCache.teacherSummaries,
-    staffPaymentSummary:
-      financeOverviewCache.staffPaymentSummary,
     updatedAt: {
       ...financeOverviewCache.updatedAt
     }
@@ -139,6 +119,11 @@ export function getMonthDateRange(dateKey) {
     startDate: `${prefix}01`,
     endDate: `${prefix}${String(lastDay).padStart(2, '0')}`
   }
+}
+
+// Tahsilat / gider değişince aylık toplamlar sunucudan yeniden okunur
+export function invalidateFinancePeriodTotalsCache() {
+  periodTotalsCache.clear()
 }
 
 export function getCachedFinancePeriodTotals(range) {
@@ -797,56 +782,6 @@ export async function getFinanceIncomePage({
   }
 }
 
-export async function getFinanceIncomeSummary() {
-  const { data, error } = await supabase
-    .rpc('get_finance_income_summary')
-    .single()
-
-  if (error) {
-    throw new Error(getFinanceErrorMessage(
-        error,
-        t('Gelir özeti şu anda alınamadı.')
-      ))
-  }
-
-  const result = {
-    studentIncome: Number(data?.student_income || 0),
-    otherIncome: Number(data?.other_income || 0),
-    totalIncome: Number(data?.total_income || 0),
-    recordCount: Number(data?.record_count || 0)
-  }
-
-  return setFinanceOverviewCacheEntry(
-    'incomeSummary',
-    result
-  )
-}
-
-export async function getOtherIncomes() {
-  const { data, error } = await supabase
-    .from('other_incomes')
-    .select(otherIncomeSelect)
-    .order('date', {
-      ascending: false
-    })
-    .order('created_at', {
-      ascending: false
-    })
-
-  if (error) {
-    throw new Error(
-      getFinanceErrorMessage(
-        error,
-        t('Ek gelirler şu anda alınamadı.')
-      )
-    )
-  }
-
-  return (data || []).map(
-    mapOtherIncomeFromDb
-  )
-}
-
 export async function createOtherIncome(form) {
   const title = String(
     form.title || ''
@@ -1107,65 +1042,6 @@ export async function getExpensesPage({
     page: safePage,
     pageSize: safePageSize
   }
-}
-
-export async function getFinanceExpenseSummary() {
-  const {
-    data,
-    error
-  } = await supabase
-    .rpc(
-      'get_finance_expense_summary'
-    )
-    .single()
-
-  if (error) {
-    throw new Error(
-      getFinanceErrorMessage(
-        error,
-        t('Gider özeti şu anda alınamadı.')
-      )
-    )
-  }
-
-  const result = {
-    totalExpense: Number(
-      data?.total_expense || 0
-    ),
-    recordCount: Number(
-      data?.record_count || 0
-    )
-  }
-
-  return setFinanceOverviewCacheEntry(
-    'expenseSummary',
-    result
-  )
-}
-
-export async function getExpenses() {
-  const { data, error } = await supabase
-    .from('expenses')
-    .select(expenseSelect)
-    .order('date', {
-      ascending: false
-    })
-    .order('created_at', {
-      ascending: false
-    })
-
-  if (error) {
-    throw new Error(
-      getFinanceErrorMessage(
-        error,
-        t('Giderler şu anda alınamadı.')
-      )
-    )
-  }
-
-  return (data || []).map(
-    mapExpenseFromDb
-  )
 }
 
 export async function createExpense(form) {
@@ -1496,31 +1372,6 @@ export async function getTeacherPaymentsPage({
   }
 }
 
-export async function getTeacherPayments() {
-  const { data, error } = await supabase
-    .from('teacher_payments')
-    .select(teacherPaymentSelect)
-    .order('payment_date', {
-      ascending: false
-    })
-    .order('created_at', {
-      ascending: false
-    })
-
-  if (error) {
-    throw new Error(
-      getFinanceErrorMessage(
-        error,
-        t('Öğretmen ödemeleri şu anda alınamadı.')
-      )
-    )
-  }
-
-  return (data || []).map(
-    mapTeacherPaymentFromDb
-  )
-}
-
 export async function createTeacherPayment(
   form
 ) {
@@ -1594,6 +1445,7 @@ export async function createTeacherPayment(
   return mapTeacherPaymentFromDb(data)
 }
 
+
 export async function cancelTeacherPayment(
   paymentId
 ) {
@@ -1630,7 +1482,6 @@ export async function cancelTeacherPayment(
   invalidateFinanceOverviewCacheEntry('teacherSummaries')
   return mapTeacherPaymentFromDb(data)
 }
-
 
 const staffPaymentSelect = `
   id,
@@ -1814,44 +1665,6 @@ export async function getStaffPaymentsPage({
     page: safePage,
     pageSize: safePageSize
   }
-}
-
-export async function getStaffPaymentSummary() {
-  const {
-    data,
-    error,
-    count
-  } = await supabase
-    .from('staff_payments')
-    .select('amount', {
-      count: 'exact'
-    })
-    .eq('status', 'Aktif')
-
-  if (error) {
-    throw new Error(
-      getFinanceErrorMessage(
-        error,
-        t('Personel ödeme özeti şu anda alınamadı.')
-      )
-    )
-  }
-
-  const result = {
-    totalPaid: (data || []).reduce(
-      (total, row) =>
-        total +
-        Number(row.amount || 0),
-      0
-    ),
-    recordCount:
-      Number(count || 0)
-  }
-
-  return setFinanceOverviewCacheEntry(
-    'staffPaymentSummary',
-    result
-  )
 }
 
 export async function createStaffPayment(

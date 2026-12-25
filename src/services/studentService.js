@@ -1767,7 +1767,7 @@ export async function createStudent(form) {
       .insert(
         guardianRows.map((row) => {
           const {
-            id,
+            id: _id,
             ...guardianRow
           } = row
 
@@ -2307,7 +2307,7 @@ async function syncStudentGuardians(
     .insert(
       guardianRows.map((row) => {
         const {
-          id,
+          id: _id,
           ...guardianRow
         } = row
 

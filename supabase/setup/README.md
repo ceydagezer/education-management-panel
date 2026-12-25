@@ -89,9 +89,8 @@ iptal edilir.
   sayılarını kontrol eder; panelden kayıt ekledikten sonra `EKSİK` görünmesi
   normaldir.
 - `manage-user` Edge Function'ı 08 ile birlikte güncellenmelidir (yukarıda).
-- Bilinen hata (teslim sürümünde vardı, burada düzeltilmedi): Ders Grupları
-  sayfası grup seçilmeden açıldığında tarayıcı konsolunda "Maximum update depth
-  exceeded" uyarısı oluşur. Düzeltmesi `panel-guncellemeleri` dalında vardır.
+- Teslim sürümündeki "Maximum update depth exceeded" hatası (Ders Grupları,
+  grup seçilmeden açılınca) bu dalda düzeltilmiştir.
 
 ## Doğrulama (yerel Supabase, PostgreSQL 17.6)
 

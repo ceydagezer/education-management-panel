@@ -8,6 +8,7 @@ import '../styles/finance.css'
 
 import {
   cancelExpense as cancelExpenseFromDb,
+  cancelTeacherPayment as cancelTeacherPaymentFromDb,
   cancelOtherIncome,
   createExpense,
   createOtherIncome,
@@ -95,8 +96,6 @@ function shiftMonthKey(monthKey, offset) {
 
 function Finance({
   teachers = [],
-  setOtherIncomes = () => {},
-  setExpenses = () => {},
   unsavedChanges,
   onOpenReport,
   isAdmin = false,
@@ -577,6 +576,11 @@ useEffect(() => {
 
   const [cancellingIncomeId, setCancellingIncomeId] =
     useState(null)
+
+  const [
+    cancellingTeacherPaymentId,
+    setCancellingTeacherPaymentId
+  ] = useState(null)
 
   const [cancellingExpenseId, setCancellingExpenseId] =
     useState(null)
@@ -1123,7 +1127,7 @@ useEffect(() => {
     setIsSavingIncome(true)
 
     try {
-      const savedIncome = await createOtherIncome({
+      await createOtherIncome({
         ...incomeForm,
         title: incomeForm.title.trim(),
         amount: incomeAmount,
@@ -1134,10 +1138,6 @@ useEffect(() => {
 
       notify.success(t('Ek gelir kaydedildi.'))
 
-      setOtherIncomes((current) => [
-        ...current,
-        savedIncome
-      ])
 
       setIncomeReloadKey(
         (current) => current + 1
@@ -1206,10 +1206,6 @@ useEffect(() => {
 
       notify.success(t('Gider kaydedildi.'))
 
-      setExpenses((current) => [
-        ...current,
-        savedExpense
-      ])
 
       /*
        * Kaydedilen gider seçili aya aitse listede hemen görünsün;
@@ -1368,18 +1364,10 @@ useEffect(() => {
     setCancellingIncomeId(incomeId)
 
     try {
-      const cancelledIncome =
-        await cancelOtherIncome(incomeId)
+      await cancelOtherIncome(incomeId)
 
       notify.success(t('Ek gelir kaydı iptal edildi.'))
 
-      setOtherIncomes((current) =>
-        current.map((income) =>
-          String(income.id) === String(incomeId)
-            ? cancelledIncome
-            : income
-        )
-      )
 
       setIncomeReloadKey(
         (current) => current + 1
@@ -1415,18 +1403,10 @@ useEffect(() => {
     setCancellingExpenseId(expenseId)
 
     try {
-      const cancelledExpense =
-        await cancelExpenseFromDb(expenseId)
+      await cancelExpenseFromDb(expenseId)
 
       notify.success(t('Gider kaydı iptal edildi.'))
 
-      setExpenses((current) =>
-        current.map((expense) =>
-          String(expense.id) === String(expenseId)
-            ? cancelledExpense
-            : expense
-        )
-      )
 
       setExpenseReloadKey(
         (current) => current + 1
@@ -1444,6 +1424,53 @@ useEffect(() => {
       )
     } finally {
       setCancellingExpenseId(null)
+    }
+  }
+
+  // Yanlış girilen öğretmen ödemesi iptal edilir; hakediş yeniden hesaplanır
+  const cancelTeacherPayment = async (payment) => {
+    if (
+      String(cancellingTeacherPaymentId) ===
+      String(payment.id)
+    ) {
+      return
+    }
+
+    if (
+      !await confirmDialog(
+        t('{0} için girilen ₺{1} tutarındaki öğretmen ödemesi iptal edilecek. Devam edilsin mi?', payment.teacherName, formatPrice(payment.amount))
+      )
+    ) {
+      return
+    }
+
+    setCancellingTeacherPaymentId(payment.id)
+
+    try {
+      await cancelTeacherPaymentFromDb(payment.id)
+
+      notify.success(t('Öğretmen ödemesi iptal edildi.'))
+
+      setTeacherHistoryReloadKey(
+        (current) => current + 1
+      )
+
+      setTeacherEarningsReloadKey(
+        (current) => current + 1
+      )
+    } catch (error) {
+      console.error(
+        'Öğretmen ödemesi iptal hatası:',
+        error
+      )
+
+      notify(
+        error instanceof Error
+          ? error.message
+          : t('Öğretmen ödemesi iptal edilemedi.')
+      )
+    } finally {
+      setCancellingTeacherPaymentId(null)
     }
   }
 
@@ -2748,6 +2775,7 @@ useEffect(() => {
                       <th>{t('Ödeme Yöntemi')}</th>
                       <th>{t('Dekont No')}</th>
                       <th>{t('Tutar')}</th>
+                      <th>{t('İşlem')}</th>
                     </tr>
                   </thead>
 
@@ -2755,7 +2783,7 @@ useEffect(() => {
                     {teacherHistoryLoading ? (
                       <tr>
                         <td
-                          colSpan="5"
+                          colSpan="6"
                           className="empty-table"
                         >
                           {t('Öğretmen ödeme geçmişi yükleniyor...')}
@@ -2764,7 +2792,7 @@ useEffect(() => {
                     ) : teacherHistoryError ? (
                       <tr>
                         <td
-                          colSpan="5"
+                          colSpan="6"
                           className="empty-table"
                         >
                           {teacherHistoryError}
@@ -2774,7 +2802,7 @@ useEffect(() => {
                       0 ? (
                       <tr>
                         <td
-                          colSpan="5"
+                          colSpan="6"
                           className="empty-table"
                         >
                           {t('Bu dönemde öğretmen ödemesi bulunmamaktadır.')}
@@ -2805,6 +2833,24 @@ useEffect(() => {
                               {formatPrice(
                                 payment.amount
                               )}
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="cancel-mini-button"
+                                onClick={() =>
+                                  cancelTeacherPayment(payment)
+                                }
+                                disabled={
+                                  String(cancellingTeacherPaymentId) ===
+                                  String(payment.id)
+                                }
+                              >
+                                {String(cancellingTeacherPaymentId) ===
+                                String(payment.id)
+                                  ? t('İptal Ediliyor...')
+                                  : t('İptal Et')}
+                              </button>
                             </td>
                           </tr>
                         )

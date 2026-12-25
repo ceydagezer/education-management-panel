@@ -16,7 +16,7 @@ import {
 } from '../services/paymentService'
 
 import {
-  refreshFinanceIncomeSummaryCache
+  invalidateFinancePeriodTotalsCache
 } from '../services/financeService'
 
 import {
@@ -53,18 +53,9 @@ import ListSearch from '../components/ListSearch'
 import { t, getLocale, tc } from '../i18n'
 const PAYMENT_QUERY_STALE_TIME = 30_000
 
-async function refreshFinanceAfterPaymentChange() {
-  try {
-    await refreshFinanceIncomeSummaryCache()
-  } catch (error) {
-    // Tahsilat işlemi başarılıysa finans özeti yenileme hatası
-    // işlemi geri almamalı. Cache stale kaldığı için Finans ekranı
-    // açıldığında tekrar sunucudan güncel özeti isteyecektir.
-    console.error(
-      'Tahsilat sonrası finans özeti yenilenemedi:',
-      error
-    )
-  }
+// Finans'taki aylık toplamlar bir sonraki açılışta yeniden okunur
+function refreshFinanceAfterPaymentChange() {
+  invalidateFinancePeriodTotalsCache()
 }
 
 const getPaymentPackageQueryKey = (
@@ -311,7 +302,7 @@ function Payments({
       queryClient.invalidateQueries({
         queryKey: ['payment-movements']
       })
-      await refreshFinanceAfterPaymentChange()
+      refreshFinanceAfterPaymentChange()
     } catch (error) {
       console.error(
         'Ayrılan öğrenci tahsilat hatası:',
@@ -1442,7 +1433,7 @@ function Payments({
         updatedPayments
       )
 
-      await refreshFinanceAfterPaymentChange()
+      refreshFinanceAfterPaymentChange()
 
       setPaymentForm((current) => ({
         ...emptyPaymentForm,
@@ -1662,7 +1653,7 @@ function Payments({
         updatedPayments
       )
 
-      await refreshFinanceAfterPaymentChange()
+      refreshFinanceAfterPaymentChange()
 
       performCancelEditPayment()
     } catch (error) {
@@ -1746,7 +1737,7 @@ function Payments({
         updatedPayments
       )
 
-      await refreshFinanceAfterPaymentChange()
+      refreshFinanceAfterPaymentChange()
     } catch (error) {
       console.error(
         'Tahsilat iptal hatası:',

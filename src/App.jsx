@@ -139,6 +139,12 @@ function App() {
   const [session, setSession] =
     useState(null)
 
+  /*
+   * Veri yükleyen efektler yalnız kullanıcı kimliğine bağlıdır:
+   * oturum anahtarı yenilendiğinde veriler yeniden çekilmez.
+   */
+  const sessionUserId = session?.user?.id || ''
+
   const [authLoading, setAuthLoading] =
     useState(true)
 
@@ -448,15 +454,6 @@ function App() {
   ] = useState(0)
 
 
-  const [
-    otherIncomes,
-    setOtherIncomes
-  ] = useState([])
-
-  const [
-    expenses,
-    setExpenses
-  ] = useState([])
   const clearAppData = () => {
     /*
      * Öğrenciler, Ders Grupları, Tahsilatlar, Raporlar ve Ders
@@ -494,8 +491,6 @@ function App() {
     setLessonOccurrencesLoading(false)
     setLessonOccurrencesError('')
     setLessonOccurrencesReloadKey(0)
-    setOtherIncomes([])
-    setExpenses([])
     setDataError('')
     setDataLoading(false)
   }
@@ -507,7 +502,7 @@ function App() {
    */
 
   useEffect(() => {
-    if (!session) {
+    if (!sessionUserId) {
       return undefined
     }
 
@@ -685,7 +680,7 @@ function App() {
    * veya manuel reload istendiğinde tekrar yükle.
    */
   }, [
-    session?.user?.id,
+    sessionUserId,
     catalogReloadKey
   ])
 
@@ -704,7 +699,7 @@ function App() {
    */
   useEffect(() => {
     if (
-      !session ||
+      !sessionUserId ||
       dataLoading ||
       !needsFullStudentData ||
       studentsLoaded
@@ -754,7 +749,7 @@ function App() {
       isMounted = false
     }
   }, [
-    session?.user?.id,
+    sessionUserId,
     dataLoading,
     needsFullStudentData,
     studentsLoaded,
@@ -776,7 +771,7 @@ function App() {
    */
   useEffect(() => {
     if (
-      !session ||
+      !sessionUserId ||
       dataLoading ||
       !needsLessonPlanData ||
       lessonPlansLoaded
@@ -826,7 +821,7 @@ function App() {
       isMounted = false
     }
   }, [
-    session?.user?.id,
+    sessionUserId,
     dataLoading,
     needsLessonPlanData,
     lessonPlansLoaded,
@@ -843,7 +838,7 @@ function App() {
 
   useEffect(() => {
     if (
-      !session ||
+      !sessionUserId ||
       dataLoading ||
       !needsStudentPackageSummary ||
       scheduleStudentsLoaded
@@ -900,7 +895,7 @@ function App() {
       isMounted = false
     }
   }, [
-    session?.user?.id,
+    sessionUserId,
     dataLoading,
     needsStudentPackageSummary,
     scheduleStudentsLoaded,
@@ -1097,7 +1092,7 @@ function App() {
 
   useEffect(() => {
     if (
-      !session ||
+      !sessionUserId ||
       activePage !== 'lesson-status' ||
       lessonOccurrencesLoaded
     ) {
@@ -1148,7 +1143,7 @@ function App() {
       isMounted = false
     }
   }, [
-    session?.user?.id,
+    sessionUserId,
     activePage,
     lessonOccurrencesLoaded,
     lessonOccurrencesReloadKey
@@ -2392,12 +2387,6 @@ function App() {
           <Finance
             teachers={
               teachers
-            }
-            setOtherIncomes={
-              setOtherIncomes
-            }
-            setExpenses={
-              setExpenses
             }
             unsavedChanges={createUnsavedPageApi(
               'finance',
