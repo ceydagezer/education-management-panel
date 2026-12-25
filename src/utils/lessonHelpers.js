@@ -8,9 +8,15 @@ import { t } from '../i18n'
  * buradan yönetilir.
  */
 
+/*
+ * "Öğrenci gelmedi": öğrenci haber vermeden gelmedi; ders yanar
+ * (paket hakkından düşer) ve öğretmen hakedişine girer
+ * (09_no_show_status.sql).
+ */
 const KNOWN_LESSON_STATUSES = [
   'Planlandı',
   'Yapıldı',
+  'Öğrenci gelmedi',
   'İptal edildi',
   'Telafi yapılacak',
   'Telafi yapıldı'
@@ -71,6 +77,12 @@ export const normalizeLessonStatus = (
     case 'telafi tamamlandı':
     case 'telafi tamamlandi':
       return 'Telafi yapıldı'
+
+    case 'öğrenci gelmedi':
+    case 'ogrenci gelmedi':
+    case 'gelmedi':
+    case 'no-show':
+      return 'Öğrenci gelmedi'
 
     default:
       return (
@@ -133,6 +145,9 @@ export const getCompactLessonStatusLabel = (
     case 'Telafi yapıldı':
       return t('Telafi yapıldı')
 
+    case 'Öğrenci gelmedi':
+      return t('Gelmedi')
+
     default:
       return ''
   }
@@ -164,6 +179,9 @@ export const getLessonStatusClass = (
     case 'Telafi yapıldı':
       return `${prefix} makeup-completed`
 
+    case 'Öğrenci gelmedi':
+      return `${prefix} no-show`
+
     default:
       return `${prefix} planned`
   }
@@ -190,6 +208,9 @@ export const getLessonStatusBadgeClass = (
 
     case 'Telafi yapıldı':
       return 'status-pill makeup-completed'
+
+    case 'Öğrenci gelmedi':
+      return 'status-pill no-show'
 
     default:
       return 'status-pill planned'
@@ -240,7 +261,9 @@ export const isCompletedLesson = (
   return (
     normalized === 'Yapıldı' ||
     normalized ===
-      'Telafi yapıldı'
+      'Telafi yapıldı' ||
+    normalized ===
+      'Öğrenci gelmedi'
   )
 }
 

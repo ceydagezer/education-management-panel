@@ -350,6 +350,7 @@ function LessonStatusTracking({
   const statusOptions = [
     'Planlandı',
     'Yapıldı',
+    'Öğrenci gelmedi',
     'İptal edildi',
     'Telafi yapılacak',
     'Telafi yapıldı'
@@ -1153,13 +1154,18 @@ function LessonStatusTracking({
     if (
       normalizedStatus === 'Yapıldı' ||
       normalizedStatus ===
+        'Öğrenci gelmedi' ||
+      normalizedStatus ===
         'İptal edildi'
     ) {
       return ['Geri al']
     }
 
+    // Öğrenci haber vermeden gelmediyse ders yanar ve öğretmene ödenir;
+    // haber verdiyse "Telafi yapılacak" (Telafi Ekle) kullanılır
     return [
       'Yapıldı',
+      'Öğrenci gelmedi',
       'İptal edildi'
     ]
   }

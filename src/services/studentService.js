@@ -687,7 +687,8 @@ async function addLessonUsageToStudents(
     .select('student_id, package_id')
     .in('student_id', studentIds)
     .eq('is_active', true)
-    .in('status', ['Yapıldı', 'Telafi yapıldı'])
+    // "Öğrenci gelmedi" de paket hakkından düşer
+    .in('status', ['Yapıldı', 'Telafi yapıldı', 'Öğrenci gelmedi'])
 
   if (error) {
     throw new Error(

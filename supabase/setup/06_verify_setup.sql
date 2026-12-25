@@ -120,6 +120,12 @@ with checks(sira, kontrol, dosya, ok, detay) as (
                 and p.proname in ('delete_teacher_safely', 'delete_student_safely',
                                   'set_student_passive_with_settlement', 'settle_student_packages')
                 and position('/* 08: yalnız admin */' in pg_get_functiondef(p.oid)) > 0) = 4,
+      null),
+
+    (15, '"Öğrenci gelmedi" durumu hakediş ve paket hakkında', '09_no_show_status.sql',
+      position('''Öğrenci gelmedi''' in pg_get_viewdef('public.teacher_earning_lessons_view'::regclass)) > 0
+        and position('''Öğrenci gelmedi''' in pg_get_functiondef('private.refresh_lesson_earning_snapshot'::regproc)) > 0
+        and position('''Öğrenci gelmedi''' in pg_get_functiondef('public.get_dashboard_student_package_lesson_usage'::regproc)) > 0,
       null)
 )
 select

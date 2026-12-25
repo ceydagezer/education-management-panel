@@ -3335,6 +3335,7 @@ export async function getAllPaymentMovementsReportRows(
 const LESSON_HISTORY_STATUSES = [
   'Yapıldı',
   'Telafi yapıldı',
+  'Öğrenci gelmedi',
   'İptal edildi'
 ]
 

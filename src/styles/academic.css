@@ -277,3 +277,35 @@
     width: auto;
   }
 }
+
+/* ---------- "Öğrenci gelmedi" ders durumu ----------
+   Ders yapılmış sayılır (hakediş, paket hakkı) ama öğrenci yoktu:
+   kahverengi-kehribar tonu, iptalden (kırmızı) ve yapıldıdan (yeşil)
+   ayrılır. */
+:root[data-theme] .status-lesson-card.no-show,
+:root[data-theme] .schedule-lesson-card.no-show,
+:root[data-theme] .schedule-day-row.no-show {
+  border-left-color: #8a6a3a;
+}
+
+:root[data-theme] .status-lesson-card.no-show em,
+:root[data-theme] .schedule-lesson-card.no-show em,
+:root[data-theme] .schedule-day-row.no-show em {
+  color: #7a5a26;
+  background: #f1e7d6;
+}
+
+:root[data-theme] .status-pill.no-show,
+:root[data-theme] .dashboard-home-status.no-show {
+  color: #7a5a26;
+  background: #f1e7d6;
+}
+
+:root[data-theme='dark'] .status-lesson-card.no-show em,
+:root[data-theme='dark'] .schedule-lesson-card.no-show em,
+:root[data-theme='dark'] .schedule-day-row.no-show em,
+:root[data-theme='dark'] .status-pill.no-show,
+:root[data-theme='dark'] .dashboard-home-status.no-show {
+  color: #e2c48f;
+  background: #3a2f1f;
+}

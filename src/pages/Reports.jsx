@@ -9118,6 +9118,10 @@ function LessonHistoryReport() {
                 {t('Telafi yapıldı')}
               </option>
 
+              <option value="Öğrenci gelmedi">
+                {t('Öğrenci gelmedi')}
+              </option>
+
               <option value="İptal edildi">
                 {t('İptal edildi')}
               </option>

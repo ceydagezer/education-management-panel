@@ -16,11 +16,12 @@ içermez.
 | `06_verify_setup.sql` | Kurulum kontrol listesi (hiçbir şeyi değiştirmez) |
 | `07_staff_members.sql` | Personel kartları: personeller bir kez tanımlanır, ödemeler karta bağlanır; maaş bilgileri yalnız admin'e açık |
 | `08_roles_permissions.sql` | Kurucu admin ve personel kısıtlamaları (aşağıda) |
+| `09_no_show_status.sql` | "Öğrenci gelmedi" ders durumu: ders paket hakkından düşer ve öğretmen hakedişine girer |
 
 ## Sıfırdan kurulum
 
 SQL Editor'de her dosyayı ayrı sorgu olarak, sırayla çalıştırın:
-`01` → `02` → `03` → `04` → (Auth'ta kullanıcı oluşturun) → `05` → `07` → `08` → `06`.
+`01` → `02` → `03` → `04` → (Auth'ta kullanıcı oluşturun) → `05` → `07` → `08` → `09` → `06`.
 Ardından `manage-user` Edge Function'ını güncelleyin (aşağıda).
 
 ## Mevcut kuruluma personel kartlarını ekleme
@@ -75,7 +76,8 @@ O dalın kurulumu (01, 02_frontend_compat, 03, 04) yapılmış bir projede yaln�
 1. `02_post_dump_migrations.sql`
 2. `07_staff_members.sql`
 3. `08_roles_permissions.sql` ve Edge Function güncellemesi
-4. `06_verify_setup.sql` — 14 satırın hepsi `TAMAM` olmalı
+4. `09_no_show_status.sql`
+5. `06_verify_setup.sql` — 15 satırın hepsi `TAMAM` olmalı
 
 Örnek veriler korunur. `02_frontend_compat.sql`'in verdiği tahsilat silme
 yetkisi bu adımda kaldırılır; teslim sürümünde tahsilatlar silinmez, gerekçeyle
